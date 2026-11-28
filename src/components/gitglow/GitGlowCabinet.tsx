@@ -725,11 +725,11 @@ export const GitGlowCabinet: React.FC<GitGlowCabinetProps> = ({
                   }`}
                 />
 
-                {/* Top Metadata Strip (Clean difficulty + blueprint mode, zero time-cost clocks or fake tags) */}
+                {/* Top Metadata Strip (Clean difficulty + 1-Click claim tag) */}
                 <div className="w-full flex items-center justify-between text-xs text-muted-foreground min-h-[20px]">
                   <span className="font-semibold">{badge.difficulty}</span>
                   <span className="font-code text-[11px] text-muted-foreground/80">
-                    {isEarned ? 'Verified' : 'Blueprint'}
+                    {isEarned ? 'Verified' : '1-Click'}
                   </span>
                 </div>
 
@@ -814,12 +814,12 @@ export const GitGlowCabinet: React.FC<GitGlowCabinetProps> = ({
                       </Badge>
                     ) : isPreScan ? (
                       <span className="inline-flex items-center justify-center gap-1.5 w-full h-10 px-4 rounded-full bg-secondary/75 border border-border text-[11px] font-bold uppercase tracking-widest text-foreground/90 group-hover:bg-primary group-hover:text-primary-foreground group-hover:border-primary transition-all duration-200">
-                        <span>Open Blueprint</span>
+                        <span>Claim It</span>
                         <ArrowRight className="size-3.5" />
                       </span>
                     ) : (
                       <span className="inline-flex items-center justify-center gap-1.5 w-full h-10 px-4 rounded-full bg-secondary/80 border border-border text-[11px] font-bold uppercase tracking-widest text-foreground group-hover:bg-primary group-hover:text-primary-foreground group-hover:border-primary transition-all duration-200">
-                        <span>Claim Blueprint</span>
+                        <span>Claim It</span>
                         <ArrowRight className="size-3.5" />
                       </span>
                     )}
@@ -922,7 +922,7 @@ export const GitGlowCabinet: React.FC<GitGlowCabinetProps> = ({
                     <div className="text-xs text-muted-foreground/80 flex items-center gap-1.5 mt-0.5">
                       <span>{badge.difficulty}</span>
                       <span>·</span>
-                      <span>{isEarned ? 'Verified' : 'Blueprint'}</span>
+                      <span>{isEarned ? 'Verified' : '1-Click'}</span>
                     </div>
                   </div>
                 </div>
