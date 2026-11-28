@@ -255,18 +255,34 @@ export const GitGlowCabinet: React.FC<GitGlowCabinetProps> = ({
       id="cabinet"
       className="relative overflow-hidden scroll-mt-20 sm:scroll-mt-24 py-16 md:py-24 bg-background text-foreground"
     >
-      {/* Subtle Ambient Stage Glow + GitHub Mark Watermark */}
+      {/* Multi-Layer Ambient Refraction Orbs (gives frosted glassmorphism real depth) */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -top-24 right-[-8%] w-[640px] h-[420px] rounded-full opacity-60 blur-3xl"
+        className="pointer-events-none absolute -top-28 right-[-6%] w-[680px] h-[480px] rounded-full opacity-80 blur-3xl"
         style={{
           background:
-            'radial-gradient(circle at 60% 40%, oklch(0.895 0.165 122 / 0.14) 0%, oklch(0.895 0.165 122 / 0.04) 45%, transparent 72%)',
+            'radial-gradient(circle at 60% 40%, oklch(0.895 0.165 122 / 0.2) 0%, oklch(0.895 0.165 122 / 0.06) 45%, transparent 72%)',
         }}
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none hidden lg:block absolute top-10 right-[max(2%,calc(50%-640px))] text-primary/[0.045]"
+        className="pointer-events-none absolute bottom-0 left-[8%] w-[560px] h-[360px] rounded-full opacity-75 blur-3xl"
+        style={{
+          background:
+            'radial-gradient(circle at 40% 60%, oklch(0.62 0.16 250 / 0.14) 0%, oklch(0.55 0.12 220 / 0.05) 45%, transparent 72%)',
+        }}
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -bottom-16 right-[12%] w-[520px] h-[340px] rounded-full opacity-70 blur-3xl"
+        style={{
+          background:
+            'radial-gradient(circle at 55% 55%, oklch(0.895 0.165 122 / 0.12) 0%, transparent 70%)',
+        }}
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none hidden lg:block absolute top-10 right-[max(2%,calc(50%-640px))] text-primary/[0.055]"
       >
         <Github className="size-56 stroke-[1.25]" />
       </div>
@@ -419,7 +435,7 @@ export const GitGlowCabinet: React.FC<GitGlowCabinetProps> = ({
 
           {/* Pre-scan Inline Quick-Check Card OR Audited Profile Score Card */}
           {isPreScan && !isScanning && onAuditUsername ? (
-            <Card className="relative p-5 gap-3 shrink-0 rounded-3xl bg-card/75 backdrop-blur-xl border-white/10 shadow-[0_20px_50px_-15px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.06)] w-full md:w-[400px]">
+            <Card className="relative p-5 gap-3 shrink-0 rounded-3xl bg-transparent gitglow-glass-panel w-full md:w-[400px]">
               <div className="flex items-center justify-between gap-2">
                 <span className="inline-flex items-center gap-1.5 text-xs font-bold text-foreground">
                   <Search className="size-3.5 text-primary shrink-0" />
@@ -469,7 +485,7 @@ export const GitGlowCabinet: React.FC<GitGlowCabinetProps> = ({
               </div>
             </Card>
           ) : (
-            <Card className="py-3.5 px-4 gap-0 shrink-0 rounded-xl shadow-xs">
+            <Card className="py-3.5 px-4 gap-0 shrink-0 rounded-2xl bg-transparent gitglow-glass-panel">
               <div className="flex items-center gap-4">
                 {scannedUser?.avatarUrl ? (
                   <img
@@ -735,12 +751,12 @@ export const GitGlowCabinet: React.FC<GitGlowCabinetProps> = ({
                     onSelectBadge(badge.id);
                   }
                 }}
-                className={`group relative overflow-hidden p-6 gap-0 justify-between min-h-[308px] rounded-3xl items-center text-center cursor-pointer transition-all duration-300 backdrop-blur-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+                className={`group relative overflow-hidden p-6 gap-0 justify-between min-h-[308px] rounded-3xl items-center text-center cursor-pointer transition-[transform,border-color,box-shadow,background] duration-300 bg-transparent gitglow-glass-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                   isEarned
-                    ? 'bg-card/85 border-white/10 hover:border-[var(--success-border)] hover:bg-card'
+                    ? 'hover:border-[var(--success-border)]'
                     : isProcessing
-                      ? 'bg-card border-[var(--info-border)]'
-                      : 'bg-gradient-to-b from-white/[0.045] via-card/90 to-card border-white/10 shadow-[0_14px_34px_-14px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.06)] hover:border-primary/70 hover:-translate-y-1.5 hover:shadow-[0_20px_44px_-12px_rgba(209,243,77,0.2)]'
+                      ? 'border-[var(--info-border)]'
+                      : 'gitglow-glass-card-claimable hover:-translate-y-1.5'
                 }`}
               >
                 {/* Top Specular Jewel-Case Rim */}
@@ -909,12 +925,12 @@ export const GitGlowCabinet: React.FC<GitGlowCabinetProps> = ({
                     onSelectBadge(badge.id);
                   }
                 }}
-                className={`p-4 flex-row items-center justify-between gap-3 transition-colors duration-150 active:scale-[0.99] cursor-pointer min-h-[64px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+                className={`p-4 rounded-2xl flex-row items-center justify-between gap-3 transition-all duration-150 active:scale-[0.99] cursor-pointer min-h-[64px] bg-transparent gitglow-glass-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                   isEarned
-                    ? 'bg-card/85 border-border'
+                    ? 'hover:border-[var(--success-border)]'
                     : isProcessing
-                      ? 'bg-card border-[var(--info-border)]'
-                      : 'bg-card border-border hover:bg-accent/35'
+                      ? 'border-[var(--info-border)]'
+                      : 'gitglow-glass-card-claimable'
                 }`}
               >
                 <div className="flex items-center gap-3.5 min-w-0">
