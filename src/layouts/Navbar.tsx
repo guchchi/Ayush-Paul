@@ -418,7 +418,7 @@ export const Navbar = () => {
           /* Floating Dynamic Island Capsule Navbar */
           <div
             ref={gitGlowNavRef}
-            className="pointer-events-auto transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] select-none w-auto max-w-[min(96vw,860px)] bg-[#14161F]/90 sm:bg-[#161822]/90 backdrop-blur-xl border border-white/10 rounded-full shadow-[0_16px_40px_rgba(0,0,0,0.5),0_2px_8px_rgba(0,0,0,0.25)] px-3 py-1.5 sm:px-5 sm:py-2"
+            className="pointer-events-auto transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] select-none w-auto max-w-[min(96vw,860px)] bg-[#131923]/90 backdrop-blur-xl border border-white/10 rounded-full shadow-[0_16px_40px_rgba(0,0,0,0.45)] px-3 py-1.5 sm:px-5 sm:py-2"
           >
             {/* Top Bar Row */}
             <div className="flex items-center justify-between gap-1.5 sm:gap-6 md:gap-8 w-full">
@@ -468,22 +468,22 @@ export const Navbar = () => {
               {/* 5. Right Action Area: [ Connect GitHub ] */}
               <div className="flex items-center gap-1 sm:gap-3 shrink-0">
                 {gitGlowUser ? (
-                  <div className="flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3.5 py-1 sm:py-1.5 rounded-full bg-[#161B22] border border-[#D7FF36]/40 text-xs text-[#E6EDF3] shrink-0">
+                  <div className="flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3.5 py-1 sm:py-1.5 rounded-full bg-[#131923] border border-white/15 text-xs text-[#eef2f7] shrink-0">
                     {gitGlowUser.avatarUrl ? (
                       <img src={gitGlowUser.avatarUrl} alt={gitGlowUser.githubUsername} className="w-3.5 h-3.5 sm:w-4 sm:h-4 rounded-full" />
                     ) : (
-                      <User className="w-3.5 h-3.5 text-[#D7FF36]" />
+                      <User className="w-3.5 h-3.5 text-[#cbee4a]" />
                     )}
-                    <span className="font-bold text-[#D7FF36] truncate max-w-[80px] sm:max-w-none">@{gitGlowUser.githubUsername}</span>
+                    <span className="font-semibold text-[#cbee4a] truncate max-w-[80px] sm:max-w-none">@{gitGlowUser.githubUsername}</span>
                   </div>
                 ) : (
                   <button
                     type="button"
                     onClick={handleGitGlowConnect}
-                    className="h-7 min-[380px]:h-8 sm:h-9 px-2.5 min-[380px]:px-3 sm:px-4 rounded-full bg-white/5 hover:bg-white/10 border border-white/15 hover:border-[#D7FF36]/50 text-[#E6EDF3] hover:text-white text-[11px] min-[380px]:text-xs sm:text-sm font-semibold inline-flex items-center gap-1 min-[380px]:gap-1.5 sm:gap-2 transition-all duration-200 hover:scale-[1.02] active:scale-[0.98] cursor-pointer select-none shrink-0"
+                    className="h-7 min-[380px]:h-8 sm:h-9 px-2.5 min-[380px]:px-3 sm:px-4 rounded-full bg-white/5 hover:bg-white/10 border border-white/15 hover:border-white/25 text-[#eef2f7] hover:text-white text-[11px] min-[380px]:text-xs sm:text-sm font-semibold inline-flex items-center gap-1 min-[380px]:gap-1.5 sm:gap-2 transition-all duration-200 hover:scale-[1.02] active:scale-[0.98] cursor-pointer select-none shrink-0"
                     aria-label="Connect GitHub Account"
                   >
-                    <Github className="w-3 h-3 sm:w-4 sm:h-4 text-[#D7FF36] shrink-0" />
+                    <Github className="w-3 h-3 sm:w-4 sm:h-4 text-[#95a0b3] shrink-0" />
                     <span className="hidden min-[420px]:inline">Connect GitHub</span>
                     <span className="min-[420px]:hidden">Connect</span>
                   </button>

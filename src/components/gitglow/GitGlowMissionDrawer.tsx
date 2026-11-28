@@ -15,7 +15,8 @@ import {
   Share2
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { GITHUB_BADGES, GitHubBadge } from '../../data/gitglow/github-badges';
+import { GITHUB_BADGES } from '../../data/gitglow/github-badges';
+import { Badge } from '../ui/badge';
 
 interface GitGlowMissionDrawerProps {
   badgeId: string | null;
@@ -105,13 +106,13 @@ export const GitGlowMissionDrawer: React.FC<GitGlowMissionDrawerProps> = ({
           animate={{ x: 0 }}
           exit={{ x: '100%' }}
           transition={{ type: 'spring', damping: 28, stiffness: 300 }}
-          className="w-screen max-w-md md:max-w-[460px] bg-[#161B22] border-l border-[#30363D] shadow-2xl flex flex-col justify-between overflow-hidden"
+          className="w-screen max-w-md md:max-w-[460px] bg-card border-l border-border shadow-2xl flex flex-col justify-between overflow-hidden"
         >
           {/* Header */}
-          <div className="p-6 border-b border-[#30363D] flex items-center justify-between">
+          <div className="p-6 border-b border-border flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <div className="w-12 h-12 rounded-xl bg-[#0D1117] border border-[#30363D] flex items-center justify-center p-1.5 shrink-0 shadow-inner">
-                <picture className="w-full h-full flex items-center justify-center">
+              <div className="size-12 rounded-full gitglow-medal-stage flex items-center justify-center shrink-0">
+                <picture className="size-full flex items-center justify-center">
                   <source type="image/webp" srcSet={`/images/badges/${badge.id}.webp`} />
                   <img
                     src={`/images/badges/${badge.id}.png`}
@@ -120,7 +121,7 @@ export const GitGlowMissionDrawer: React.FC<GitGlowMissionDrawerProps> = ({
                     height={40}
                     loading="lazy"
                     decoding="async"
-                    className="w-10 h-10 object-contain drop-shadow-sm"
+                    className="size-10 object-contain drop-shadow-sm"
                     onError={(e) => {
                       (e.currentTarget as HTMLElement).style.display = 'none';
                     }}
@@ -128,37 +129,37 @@ export const GitGlowMissionDrawer: React.FC<GitGlowMissionDrawerProps> = ({
                 </picture>
               </div>
               <div>
-                <h3 className="text-lg font-bold text-[#E6EDF3] font-heading">{badge.name}</h3>
-                <span className="text-xs text-[#8B949E]">{badge.difficulty} • ~2–5 Mins</span>
+                <h3 className="text-lg font-bold text-foreground font-heading">{badge.name}</h3>
+                <span className="text-xs text-muted-foreground">{badge.difficulty} · ~2–5 Mins</span>
               </div>
             </div>
             <button
               onClick={onClose}
-              className="p-2 rounded-lg bg-[#21262D] hover:bg-[#30363D] text-[#8B949E] hover:text-[#E6EDF3] transition-colors cursor-pointer"
+              className="p-2 rounded-lg bg-secondary hover:bg-accent text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
             >
-              <X className="w-5 h-5" />
+              <X className="size-5" />
             </button>
           </div>
 
           {/* Drawer Body (Scrollable) */}
-          <div className="p-6 overflow-y-auto space-y-6 flex-1 text-sm text-[#8B949E]">
+          <div className="p-6 overflow-y-auto flex flex-col gap-6 flex-1 text-sm text-muted-foreground">
             
             {/* Tagline / Overview */}
-            <div className="p-4 rounded-xl bg-[#0D1117] border border-[#30363D]">
-              <div className="text-xs font-bold text-[#D7FF36] uppercase tracking-wider mb-1">Objective</div>
-              <p className="text-xs text-[#E6EDF3] leading-relaxed">{badge.tagline}</p>
+            <div className="p-4 rounded-xl bg-background border border-border">
+              <div className="text-[11px] font-semibold text-primary uppercase tracking-wider mb-1">Objective</div>
+              <p className="text-xs text-foreground font-normal leading-relaxed">{badge.tagline}</p>
             </div>
 
             {/* Qualification Rules */}
-            <div className="space-y-2">
-              <h4 className="text-xs font-bold text-[#E6EDF3] font-heading uppercase tracking-wider flex items-center gap-1.5">
-                <ShieldCheck className="w-4 h-4 text-[#D7FF36]" />
+            <div className="flex flex-col gap-2">
+              <h4 className="text-xs font-semibold text-foreground font-heading uppercase tracking-wider flex items-center gap-1.5">
+                <ShieldCheck className="size-4 text-primary" />
                 <span>Qualification Requirements</span>
               </h4>
-              <ul className="space-y-1.5 text-xs">
+              <ul className="flex flex-col gap-1.5 text-xs">
                 {badge.requirements.map((req, i) => (
                   <li key={i} className="flex items-start gap-2">
-                    <span className="text-[#D7FF36] font-bold">•</span>
+                    <span className="text-primary font-bold">•</span>
                     <span>{req}</span>
                   </li>
                 ))}
@@ -166,12 +167,12 @@ export const GitGlowMissionDrawer: React.FC<GitGlowMissionDrawerProps> = ({
             </div>
 
             {/* Gotchas & Failure Modes */}
-            <div className="space-y-2">
-              <h4 className="text-xs font-bold text-amber-400 font-heading uppercase tracking-wider flex items-center gap-1.5">
-                <AlertTriangle className="w-4 h-4 text-amber-400" />
+            <div className="flex flex-col gap-2">
+              <h4 className="text-xs font-semibold text-amber-400 font-heading uppercase tracking-wider flex items-center gap-1.5">
+                <AlertTriangle className="size-4 text-amber-400" />
                 <span>Common Gotchas</span>
               </h4>
-              <ul className="space-y-1.5 text-xs text-[#8B949E]">
+              <ul className="flex flex-col gap-1.5 text-xs text-muted-foreground">
                 {badge.gotchas.map((gotcha, i) => (
                   <li key={i} className="flex items-start gap-2">
                     <span className="text-amber-400 font-bold">!</span>
@@ -182,49 +183,49 @@ export const GitGlowMissionDrawer: React.FC<GitGlowMissionDrawerProps> = ({
             </div>
 
             {/* What the Bot Does (Full Transparency) */}
-            <div className="p-4 rounded-xl bg-[#0D1117] border border-[#30363D] space-y-2">
-              <h4 className="text-xs font-bold text-[#E6EDF3] font-heading uppercase tracking-wider flex items-center gap-1.5">
-                <GitBranch className="w-4 h-4 text-[#388BFD]" />
+            <div className="p-4 rounded-xl bg-background border border-border flex flex-col gap-2">
+              <h4 className="text-xs font-semibold text-foreground font-heading uppercase tracking-wider flex items-center gap-1.5">
+                <GitBranch className="size-4 text-[var(--info)]" />
                 <span>What The 1-Click Bot Does</span>
               </h4>
-              <div className="space-y-1.5 text-xs">
-                <p>1. Creates a temporary public sandbox repo in your account.</p>
-                <p>2. Stages standard RFC git commits / pull requests.</p>
-                <p>3. Merges the branch cleanly and triggers GitHub's official event.</p>
-                <p className="text-[11px] text-emerald-400 pt-1">✓ Your existing repos, stars, and tokens are never touched.</p>
+              <div className="flex flex-col gap-1.5 text-xs">
+                <p className="text-xs text-muted-foreground font-normal">1. Creates a temporary public sandbox repo in your account.</p>
+                <p className="text-xs text-muted-foreground font-normal">2. Stages standard RFC git commits / pull requests.</p>
+                <p className="text-xs text-muted-foreground font-normal">3. Merges the branch cleanly and triggers GitHub&apos;s official event.</p>
+                <p className="text-[11px] text-[var(--success)] font-normal pt-1">✓ Your existing repos, stars, and tokens are never touched.</p>
               </div>
             </div>
 
             {/* Live Bot Execution Log (If Running) */}
             {isRunningBot && (
-              <div className="p-4 rounded-xl bg-[#0D1117] border border-[#D7FF36]/40 font-code text-xs space-y-2">
-                <div className="flex items-center justify-between text-[#D7FF36] font-bold">
+              <div className="p-4 rounded-xl bg-background border border-primary/40 font-code text-xs flex flex-col gap-2">
+                <div className="flex items-center justify-between text-primary font-semibold">
                   <span>Running Sandbox Automation...</span>
-                  <div className="w-3.5 h-3.5 border-2 border-[#D7FF36] border-t-transparent rounded-full animate-spin" />
+                  <div className="size-3.5 border-2 border-primary border-t-transparent rounded-full animate-spin" />
                 </div>
-                <div className="text-[#8B949E] text-[11px]">{botStep || 'Initializing GitHub API credentials...'}</div>
+                <div className="text-muted-foreground text-[11px]">{botStep || 'Initializing GitHub API credentials...'}</div>
               </div>
             )}
 
             {/* Link to Dedicated SEO Guide Page */}
-            <div className="pt-2">
+            <div className="pt-1">
               <Link
                 to={`/blueprints/gitglow/badges/${badge.id}`}
-                className="inline-flex items-center gap-1.5 text-xs text-[#D7FF36] hover:underline font-medium"
+                className="inline-flex items-center gap-1.5 text-xs text-primary hover:underline font-medium"
               >
-                <span>Read complete 800-word guide & RFC specifications</span>
-                <ExternalLink className="w-3.5 h-3.5" />
+                <span>Read complete 800-word guide &amp; RFC specifications</span>
+                <ExternalLink className="size-3.5" />
               </Link>
             </div>
           </div>
 
           {/* Drawer Footer (Sticky Primary Action) */}
-          <div className="p-6 border-t border-[#30363D] bg-[#161B22] space-y-3">
+          <div className="p-6 border-t border-border bg-card flex flex-col gap-3">
             {isEarned ? (
-              <div className="space-y-2">
-                <div className="p-3 rounded-xl bg-[#F1E05A]/10 border border-[#F1E05A]/30 text-center text-xs font-bold text-[#F1E05A]">
+              <div className="flex flex-col gap-2">
+                <Badge variant="success" className="w-full py-2.5 justify-center text-xs font-medium rounded-xl">
                   Achievement Already On Your Profile ✓
-                </div>
+                </Badge>
                 <button
                   type="button"
                   onClick={() => {
@@ -239,34 +240,34 @@ export const GitGlowMissionDrawer: React.FC<GitGlowMissionDrawerProps> = ({
                       alert('Share link copied to clipboard!');
                     }
                   }}
-                  className="w-full py-3 rounded-xl bg-[#21262D] hover:bg-[#30363D] text-[#E6EDF3] font-bold text-xs flex items-center justify-center gap-2 cursor-pointer transition-colors"
+                  className="w-full py-3 rounded-xl bg-secondary hover:bg-accent border border-border text-foreground font-semibold text-xs flex items-center justify-center gap-2 cursor-pointer transition-colors"
                 >
-                  <Share2 className="w-4 h-4" />
+                  <Share2 className="size-4" />
                   <span>Share Achievement Card</span>
                 </button>
               </div>
             ) : isProcessing ? (
-              <div className="p-3 rounded-xl bg-[#388BFD]/10 border border-[#388BFD]/30 text-center text-xs font-bold text-[#388BFD] animate-pulse">
+              <Badge variant="info" className="w-full py-2.5 justify-center text-xs font-medium rounded-xl animate-pulse">
                 Action Completed! Waiting for GitHub indexing (hours to days).
-              </div>
+              </Badge>
             ) : !isLoggedIn ? (
               <button
                 type="button"
                 onClick={onLogin}
-                className="w-full py-3.5 rounded-xl bg-[#D7FF36] hover:bg-[#cbf42e] text-[#0D1117] font-bold text-sm transition-all flex items-center justify-center gap-2 cursor-pointer shadow-lg"
+                className="w-full py-3.5 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground font-semibold text-sm transition-colors flex items-center justify-center gap-2 cursor-pointer shadow-xs"
               >
                 <span>Connect GitHub to Claim</span>
-                <ArrowRight className="w-4 h-4" />
+                <ArrowRight className="size-4" />
               </button>
             ) : (
               <button
                 type="button"
                 disabled={isRunningBot}
                 onClick={() => onRunBot(badge.id)}
-                className="w-full py-3.5 rounded-xl bg-[#D7FF36] hover:bg-[#cbf42e] text-[#0D1117] font-bold text-sm transition-all flex items-center justify-center gap-2 cursor-pointer shadow-lg disabled:opacity-50"
+                className="w-full py-3.5 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground font-semibold text-sm transition-colors flex items-center justify-center gap-2 cursor-pointer shadow-xs disabled:opacity-50"
               >
                 <span>Claim {badge.name} in 1-Click</span>
-                <ArrowRight className="w-4 h-4" />
+                <ArrowRight className="size-4" />
               </button>
             )}
 
@@ -274,7 +275,7 @@ export const GitGlowMissionDrawer: React.FC<GitGlowMissionDrawerProps> = ({
             <div className="text-center">
               <Link
                 to="/blueprints/gitglow/engine"
-                className="text-[11px] text-[#8B949E] hover:text-[#E6EDF3] transition-colors"
+                className="text-[11px] text-muted-foreground hover:text-foreground transition-colors"
               >
                 Prefer using the terminal? Open Interactive CLI Engine →
               </Link>

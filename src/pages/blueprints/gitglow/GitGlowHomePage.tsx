@@ -18,6 +18,7 @@ import { GitGlowMissionDrawer } from '../../../components/gitglow/GitGlowMission
 import { GitGlowTrustSection } from '../../../components/gitglow/GitGlowTrustSection';
 import { GitGlowRoadmapFAQ } from '../../../components/gitglow/GitGlowRoadmapFAQ';
 import { GitGlowFooter } from '../../../components/gitglow/GitGlowFooter';
+import '../../../components/gitglow/gitglow-theme.css';
 import { Sparkles, ArrowUp } from 'lucide-react';
 
 export const GitGlowHomePage: React.FC = () => {
@@ -205,7 +206,7 @@ export const GitGlowHomePage: React.FC = () => {
   }, [connectedUser, targetUsername, handleConnectGitHub, markBadgeIndexingQueued]);
 
   return (
-    <div className="min-h-screen bg-[#0D1117] text-[#E6EDF3] selection:bg-[#D7FF36] selection:text-[#0D1117] overflow-x-hidden font-sans">
+    <div className="gitglow-theme min-h-screen bg-background text-foreground selection:bg-primary selection:text-primary-foreground overflow-x-hidden font-sans">
       
       {/* Split Hero with Upper-Middle Scan Box */}
       <GitGlowHero
@@ -283,7 +284,7 @@ export const GitGlowHomePage: React.FC = () => {
           <button
             type="button"
             onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-            className="px-4 py-3 rounded-full bg-[#D7FF36] text-[#0D1117] font-bold text-xs uppercase tracking-wider shadow-2xl flex items-center gap-1.5 cursor-pointer active:scale-95 transition-transform"
+            className="px-4 py-3 rounded-full bg-primary text-primary-foreground font-bold text-xs uppercase tracking-wider shadow-xl flex items-center gap-1.5 cursor-pointer active:scale-95 transition-transform"
           >
             <Sparkles className="w-4 h-4" />
             <span>Audit Profile</span>

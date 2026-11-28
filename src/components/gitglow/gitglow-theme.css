@@ -1,0 +1,78 @@
+/* Scoped OKLCH Dark Obsidian-Slate + Chartreuse Accent Theme for GitGlow */
+.gitglow-theme {
+  color-scheme: dark;
+
+  /* Reset radius scale inside GitGlow so shadcn components render crisp proportions
+     instead of inheriting the portfolio root's 3.5rem capsule radii. */
+  --radius: 0.625rem;
+  --radius-sm: 0.375rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+  --radius-xl: 0.875rem;
+
+  /* Harmonize base typography & background tokens inherited from src/index.css */
+  --bg-primary: oklch(0.145 0.012 256);
+  --bg-secondary: oklch(0.182 0.014 256);
+  --bg-elevated: oklch(0.215 0.014 256);
+  --bg-elevated-hover: oklch(0.245 0.016 256);
+  --text-primary: oklch(0.955 0.006 256);
+  --text-secondary: oklch(0.71 0.014 256);
+  --text-muted: oklch(0.58 0.012 256);
+  --border-color: oklch(0.285 0.015 256 / 0.72);
+
+  /* shadcn Semantic Tokens (Cool Obsidian-Slate Neutrals, hue 256) */
+  --background: oklch(0.145 0.012 256);
+  --foreground: oklch(0.955 0.006 256);
+
+  --card: oklch(0.182 0.014 256);
+  --card-foreground: oklch(0.955 0.006 256);
+
+  --popover: oklch(0.198 0.015 256);
+  --popover-foreground: oklch(0.955 0.006 256);
+
+  /* Restrained Signature Accent (<=10% of viewport: primary CTA + active highlight only) */
+  --primary: oklch(0.885 0.142 124);
+  --primary-foreground: oklch(0.15 0.018 130);
+
+  --secondary: oklch(0.228 0.014 256);
+  --secondary-foreground: oklch(0.91 0.008 256);
+
+  --muted: oklch(0.212 0.013 256);
+  --muted-foreground: oklch(0.69 0.014 256);
+
+  --accent: oklch(0.242 0.016 256);
+  --accent-foreground: oklch(0.96 0.006 256);
+
+  /* Calm semantic tokens for Verified / Queued / Danger states */
+  --success: oklch(0.78 0.125 158);
+  --success-surface: oklch(0.68 0.12 158 / 0.11);
+  --success-border: oklch(0.68 0.12 158 / 0.24);
+
+  --info: oklch(0.76 0.12 246);
+  --info-surface: oklch(0.68 0.12 246 / 0.11);
+  --info-border: oklch(0.68 0.12 246 / 0.25);
+
+  --destructive: oklch(0.64 0.185 22);
+  --destructive-foreground: oklch(0.97 0.006 22);
+
+  --border: oklch(0.285 0.015 256 / 0.72);
+  --input: oklch(0.295 0.015 256 / 0.85);
+  --ring: oklch(0.885 0.142 124 / 0.55);
+}
+
+/* Soft pedestal depth behind official full-color GitHub medal illustrations */
+.gitglow-medal-stage {
+  background: radial-gradient(
+    circle at 50% 45%,
+    oklch(0.25 0.016 256 / 0.55) 0%,
+    oklch(0.182 0.014 256 / 0) 70%
+  );
+}
+
+.gitglow-medal-stage-earned {
+  background: radial-gradient(
+    circle at 50% 45%,
+    oklch(0.68 0.12 158 / 0.14) 0%,
+    oklch(0.182 0.014 256 / 0) 72%
+  );
+}

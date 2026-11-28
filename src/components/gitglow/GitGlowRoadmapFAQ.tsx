@@ -1,13 +1,13 @@
 import React, { useState } from 'react';
-import { 
-  HelpCircle, 
-  ChevronDown, 
-  ChevronUp, 
-  Bell, 
-  Sparkles, 
-  CheckCircle2, 
-  ExternalLink 
+import {
+  HelpCircle,
+  ChevronDown,
+  ChevronUp,
+  Bell,
+  Sparkles,
 } from 'lucide-react';
+import { Card } from '../ui/card';
+import { Badge } from '../ui/badge';
 
 interface FAQItem {
   question: string;
@@ -88,29 +88,28 @@ export const GitGlowRoadmapFAQ: React.FC = () => {
   };
 
   return (
-    <section className="py-16 md:py-24 bg-[#0D1117] text-[#E6EDF3]">
-      <div className="max-w-[1200px] mx-auto px-4 sm:px-6 space-y-20">
-        
-        {/* ─── Part 1: Coming Soon Roadmap (Only Achievable Badges) ─── */}
+    <section className="py-16 md:py-24 bg-background text-foreground border-t border-border/40">
+      <div className="max-w-[1200px] mx-auto px-4 sm:px-6 flex flex-col gap-20">
+        {/* Part 1: Coming Soon Roadmap */}
         <div>
-          <div className="text-center max-w-xl mx-auto mb-10">
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#161B22] border border-[#30363D] text-xs font-bold text-[#388BFD] uppercase tracking-wider mb-3">
-              <Sparkles className="w-3.5 h-3.5" />
+          <div className="text-center max-w-xl mx-auto mb-10 flex flex-col items-center gap-3">
+            <Badge variant="info" className="px-3 py-1 rounded-full text-xs font-medium uppercase tracking-wider">
+              <Sparkles className="size-3.5" />
               <span>Expansion Roadmap</span>
-            </div>
-            <h3 className="text-2xl sm:text-3xl font-bold font-heading text-[#E6EDF3]">
+            </Badge>
+            <h3 className="text-2xl sm:text-3xl font-bold font-heading text-foreground">
               Upcoming Verified Tracks
             </h3>
-            <p className="mt-2 text-xs sm:text-sm text-[#8B949E]">
+            <p className="text-xs sm:text-sm text-muted-foreground font-normal">
               We only build automation for truly achievable GitHub badges. No archived trophies or artificial star trades.
             </p>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {UPCOMING_BADGES.map((item) => (
-              <div
+              <Card
                 key={item.name}
-                className="p-6 rounded-2xl bg-[#161B22] border border-[#30363D] flex flex-col justify-between space-y-4 hover:border-[#388BFD]/40 transition-colors"
+                className="p-6 flex flex-col justify-between gap-4 hover:border-foreground/20 transition-colors"
               >
                 <div>
                   <div className="flex items-center justify-between mb-3">
@@ -123,81 +122,80 @@ export const GitGlowRoadmapFAQ: React.FC = () => {
                         height={44}
                         loading="lazy"
                         decoding="async"
-                        className="w-11 h-11 object-contain drop-shadow-md"
+                        className="size-11 object-contain drop-shadow-md"
                       />
                     </picture>
-                    <span className="px-2.5 py-0.5 rounded-full bg-[#0D1117] border border-[#30363D] text-[10px] font-bold text-[#388BFD]">
+                    <Badge variant="info" className="text-[10px] font-medium">
                       {item.status}
-                    </span>
+                    </Badge>
                   </div>
-                  <h4 className="font-bold text-base text-[#E6EDF3] font-heading">{item.name}</h4>
-                  <div className="text-[11px] text-[#8B949E] mt-0.5">{item.category} • {item.difficulty}</div>
-                  <p className="text-xs text-[#8B949E] mt-3 leading-relaxed">{item.description}</p>
+                  <h4 className="font-semibold text-base text-foreground font-heading">{item.name}</h4>
+                  <div className="text-[11px] text-muted-foreground mt-0.5">{item.category} · {item.difficulty}</div>
+                  <p className="text-xs text-muted-foreground font-normal mt-3 leading-relaxed">{item.description}</p>
                 </div>
 
                 <button
                   type="button"
                   onClick={() => handleNotify(item.name)}
-                  className={`w-full py-2.5 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
+                  className={`w-full py-2.5 rounded-lg text-xs font-medium transition-colors flex items-center justify-center gap-1.5 cursor-pointer border ${
                     notifiedBadges[item.name]
-                      ? 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/30'
-                      : 'bg-[#21262D] hover:bg-[#30363D] text-[#E6EDF3] border border-[#30363D]'
+                      ? 'bg-[var(--success-surface)] text-[var(--success)] border-[var(--success-border)]'
+                      : 'bg-secondary hover:bg-accent text-foreground border-border'
                   }`}
                 >
-                  <Bell className="w-3.5 h-3.5" />
-                  <span>{notifiedBadges[item.name] ? 'We’ll Notify You! ✓' : 'Notify Me When Ready'}</span>
+                  <Bell className="size-3.5" />
+                  <span>{notifiedBadges[item.name] ? 'Notification Enabled' : 'Notify Me When Ready'}</span>
                 </button>
-              </div>
+              </Card>
             ))}
           </div>
         </div>
 
-        {/* ─── Part 2: Honest FAQ (Objection Busters) ─── */}
-        <div id="faq" className="max-w-3xl mx-auto">
-          <div className="text-center mb-10">
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#161B22] border border-[#30363D] text-xs font-bold text-[#D7FF36] uppercase tracking-wider mb-3">
-              <HelpCircle className="w-4 h-4" />
+        {/* Part 2: Honest FAQ */}
+        <div id="faq" className="max-w-3xl mx-auto w-full">
+          <div className="text-center mb-10 flex flex-col items-center gap-3">
+            <Badge variant="outline" className="px-3 py-1 rounded-full bg-card border-border text-xs font-medium text-muted-foreground uppercase tracking-wider">
+              <HelpCircle className="size-3.5 text-primary" />
               <span>Honest Answers</span>
-            </div>
-            <h3 className="text-2xl sm:text-3xl font-bold font-heading text-[#E6EDF3]">
+            </Badge>
+            <h3 className="text-2xl sm:text-3xl font-bold font-heading text-foreground">
               Frequently Asked Questions
             </h3>
-            <p className="mt-2 text-xs sm:text-sm text-[#8B949E]">
+            <p className="text-xs sm:text-sm text-muted-foreground font-normal">
               Zero marketing fluff. Direct, transparent answers to every technical and security doubt.
             </p>
           </div>
 
-          <div className="space-y-3">
+          <div className="flex flex-col gap-3">
             {FAQS.map((faq, index) => {
               const isOpen = openIndex === index;
               return (
-                <div
+                <Card
                   key={index}
-                  className="rounded-2xl bg-[#161B22] border border-[#30363D] overflow-hidden transition-colors"
+                  className="py-0 gap-0 overflow-hidden transition-colors"
                 >
                   <button
                     type="button"
                     onClick={() => toggleFAQ(index)}
-                    className="w-full p-5 text-left flex items-center justify-between gap-4 cursor-pointer hover:bg-[#21262D]/50 transition-colors"
+                    className="w-full p-5 text-left flex items-center justify-between gap-4 cursor-pointer hover:bg-accent/40 transition-colors"
                   >
-                    <span className="font-bold text-sm sm:text-base text-[#E6EDF3] font-heading">
+                    <span className="font-semibold text-sm sm:text-base text-foreground font-heading">
                       {faq.question}
                     </span>
-                    <span className="p-1 rounded-lg bg-[#0D1117] text-[#8B949E] shrink-0">
-                      {isOpen ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+                    <span className="p-1 rounded-md bg-secondary text-muted-foreground shrink-0">
+                      {isOpen ? <ChevronUp className="size-4" /> : <ChevronDown className="size-4" />}
                     </span>
                   </button>
                   {isOpen && (
-                    <div className="px-5 pb-5 pt-1 text-xs sm:text-sm text-[#8B949E] leading-relaxed border-t border-[#30363D]/60">
+                    <div className="px-5 pb-5 pt-3 text-xs sm:text-sm text-muted-foreground leading-relaxed border-t border-border">
                       {faq.answer}
                     </div>
                   )}
-                </div>
+                </Card>
               );
             })}
           </div>
         </div>
-
       </div>
     </section>
   );
