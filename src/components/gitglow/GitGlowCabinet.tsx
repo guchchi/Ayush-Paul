@@ -14,6 +14,8 @@ import {
   FolderGit2,
   MessageSquare,
   Search,
+  Zap,
+  Github,
 } from 'lucide-react';
 import { BadgeStatusEvaluation } from '../../lib/gitglow/gitglow-api';
 import { Card, CardContent } from '../ui/card';
@@ -251,9 +253,25 @@ export const GitGlowCabinet: React.FC<GitGlowCabinetProps> = ({
   return (
     <section
       id="cabinet"
-      className="scroll-mt-20 sm:scroll-mt-24 py-16 md:py-24 bg-background text-foreground"
+      className="relative overflow-hidden scroll-mt-20 sm:scroll-mt-24 py-16 md:py-24 bg-background text-foreground"
     >
-      <div className="max-w-[1200px] mx-auto px-4 sm:px-6 flex flex-col gap-8">
+      {/* Subtle Ambient Stage Glow + GitHub Mark Watermark */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -top-24 right-[-8%] w-[640px] h-[420px] rounded-full opacity-60 blur-3xl"
+        style={{
+          background:
+            'radial-gradient(circle at 60% 40%, oklch(0.895 0.165 122 / 0.14) 0%, oklch(0.895 0.165 122 / 0.04) 45%, transparent 72%)',
+        }}
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none hidden lg:block absolute top-10 right-[max(2%,calc(50%-640px))] text-primary/[0.045]"
+      >
+        <Github className="size-56 stroke-[1.25]" />
+      </div>
+
+      <div className="relative max-w-[1200px] mx-auto px-4 sm:px-6 flex flex-col gap-8">
         {/* Section Header */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
           <div className="flex flex-col gap-2.5">
@@ -275,12 +293,19 @@ export const GitGlowCabinet: React.FC<GitGlowCabinetProps> = ({
             </div>
 
             <div className="flex flex-wrap items-center gap-3">
-              <h2 className="text-3xl sm:text-4xl font-extrabold font-heading text-foreground tracking-tight">
-                {isScanning
-                  ? 'Auditing GitHub Profile...'
-                  : isPreScan
-                    ? 'Claim Your Missing GitHub Badges'
-                    : `@${username}’s Achievement Cabinet`}
+              <h2 className="text-3xl sm:text-4xl lg:text-[42px] font-extrabold font-heading text-foreground tracking-tight leading-[1.1]">
+                {isScanning ? (
+                  'Auditing GitHub Profile...'
+                ) : isPreScan ? (
+                  <>
+                    Claim Your Missing{' '}
+                    <span className="font-editorial-serif italic font-normal text-primary">
+                      GitHub Badges
+                    </span>
+                  </>
+                ) : (
+                  `@${username}’s Achievement Cabinet`
+                )}
               </h2>
 
               {!isPreScan && !isScanning && onAuditUsername && !isSwitchingHandle && (
@@ -394,44 +419,54 @@ export const GitGlowCabinet: React.FC<GitGlowCabinetProps> = ({
 
           {/* Pre-scan Inline Quick-Check Card OR Audited Profile Score Card */}
           {isPreScan && !isScanning && onAuditUsername ? (
-            <Card className="p-5 gap-3 shrink-0 rounded-3xl shadow-xs w-full md:w-[380px]">
+            <Card className="relative p-5 gap-3 shrink-0 rounded-3xl bg-card/75 backdrop-blur-xl border-white/10 shadow-[0_20px_50px_-15px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.06)] w-full md:w-[400px]">
               <div className="flex items-center justify-between gap-2">
                 <span className="inline-flex items-center gap-1.5 text-xs font-bold text-foreground">
                   <Search className="size-3.5 text-primary shrink-0" />
                   <span>Check your score in 3s</span>
                 </span>
-                <span className="text-xs text-muted-foreground font-medium">Free · No login</span>
+                <span className="text-[11px] text-muted-foreground font-medium">
+                  Free · Zero OAuth
+                </span>
               </div>
               <form onSubmit={handleQuickAuditSubmit} className="flex items-center gap-2">
                 <label htmlFor="cabinet-quick-audit" className="sr-only">
                   GitHub username to audit
                 </label>
-                <input
-                  id="cabinet-quick-audit"
-                  type="text"
-                  value={quickAuditInput}
-                  onChange={(e) => setQuickAuditInput(e.target.value)}
-                  placeholder="your-github-handle"
-                  className="flex-1 min-w-0 h-10 px-4 bg-background border border-input focus:border-primary rounded-full text-xs text-foreground placeholder:text-muted-foreground outline-none transition-colors"
-                  autoCapitalize="none"
-                  autoCorrect="off"
-                  spellCheck="false"
-                />
+                <div className="flex-1 min-w-0 flex items-center gap-2 h-10 px-3.5 bg-background/80 border border-white/10 focus-within:border-primary/70 rounded-full transition-colors">
+                  <Github className="size-3.5 text-muted-foreground shrink-0" />
+                  <input
+                    id="cabinet-quick-audit"
+                    type="text"
+                    value={quickAuditInput}
+                    onChange={(e) => setQuickAuditInput(e.target.value)}
+                    placeholder="your-github-handle"
+                    className="w-full min-w-0 bg-transparent text-xs text-foreground placeholder:text-muted-foreground/80 outline-none"
+                    autoCapitalize="none"
+                    autoCorrect="off"
+                    spellCheck="false"
+                  />
+                </div>
                 <button
                   type="submit"
-                  className="h-10 px-4 rounded-full bg-primary hover:bg-primary/90 text-primary-foreground font-bold text-[11px] uppercase tracking-wider shrink-0 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  className="h-10 px-4 rounded-full bg-primary hover:bg-primary/90 text-primary-foreground font-bold text-[11px] uppercase tracking-wider shrink-0 inline-flex items-center gap-1 shadow-[0_0_20px_rgba(209,243,77,0.22)] transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
-                  Check
+                  <span>Check</span>
+                  <ArrowRight className="size-3" />
                 </button>
                 <button
                   type="button"
                   onClick={() => onAuditUsername('torvalds')}
                   title="Preview live audit with @torvalds"
-                  className="h-10 px-3.5 rounded-full bg-secondary hover:bg-accent border border-border text-xs font-semibold text-muted-foreground hover:text-foreground shrink-0 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  className="h-10 px-3.5 rounded-full bg-secondary/80 hover:bg-accent border border-white/10 text-xs font-semibold text-muted-foreground hover:text-foreground shrink-0 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   Demo
                 </button>
               </form>
+              <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground/80">
+                <ShieldCheck className="size-3 text-primary/80 shrink-0" />
+                <span>Uses public GitHub API — no password or write token required</span>
+              </div>
             </Card>
           ) : (
             <Card className="py-3.5 px-4 gap-0 shrink-0 rounded-xl shadow-xs">
@@ -700,28 +735,43 @@ export const GitGlowCabinet: React.FC<GitGlowCabinetProps> = ({
                     onSelectBadge(badge.id);
                   }
                 }}
-                className={`group relative overflow-hidden p-6 gap-0 justify-between min-h-[304px] rounded-3xl items-center text-center cursor-pointer transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+                className={`group relative overflow-hidden p-6 gap-0 justify-between min-h-[308px] rounded-3xl items-center text-center cursor-pointer transition-all duration-300 backdrop-blur-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                   isEarned
-                    ? 'bg-card/85 border-border hover:border-[var(--success-border)] hover:bg-card'
+                    ? 'bg-card/85 border-white/10 hover:border-[var(--success-border)] hover:bg-card'
                     : isProcessing
                       ? 'bg-card border-[var(--info-border)]'
-                      : 'bg-card border-border hover:border-primary/70 hover:-translate-y-1.5 hover:shadow-[0_16px_40px_-10px_rgba(209,243,77,0.18)]'
+                      : 'bg-gradient-to-b from-white/[0.045] via-card/90 to-card border-white/10 shadow-[0_14px_34px_-14px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.06)] hover:border-primary/70 hover:-translate-y-1.5 hover:shadow-[0_20px_44px_-12px_rgba(209,243,77,0.2)]'
                 }`}
               >
                 {/* Top Specular Jewel-Case Rim */}
                 <div
                   className={`pointer-events-none absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent to-transparent transition-all duration-300 ${
                     isClaimableHoverable
-                      ? 'via-foreground/15 group-hover:via-primary/80'
-                      : 'via-foreground/10'
+                      ? 'via-white/20 group-hover:via-primary/90'
+                      : 'via-white/10'
                   }`}
                 />
 
-                {/* Top Metadata Strip (Clean difficulty + 1-Click claim tag) */}
-                <div className="w-full flex items-center justify-between text-xs text-muted-foreground min-h-[20px]">
-                  <span className="font-semibold">{badge.difficulty}</span>
-                  <span className="font-code text-[11px] text-muted-foreground/80">
-                    {isEarned ? 'Verified' : '1-Click'}
+                {/* Top Metadata Strip (Color-coded difficulty pill + 1-Click zap indicator) */}
+                <div className="w-full flex items-center justify-between text-xs min-h-[22px]">
+                  <span
+                    className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${
+                      badge.difficulty === 'Medium'
+                        ? 'bg-amber-500/10 text-amber-300 border-amber-500/20'
+                        : 'bg-emerald-500/10 text-emerald-300 border-emerald-500/20'
+                    }`}
+                  >
+                    {badge.difficulty}
+                  </span>
+                  <span className="inline-flex items-center gap-1 font-code text-[11px] text-foreground/80">
+                    {isEarned ? (
+                      <span className="text-[var(--success)]">Verified</span>
+                    ) : (
+                      <>
+                        <Zap className="size-3 text-primary fill-primary/25 shrink-0" />
+                        <span>1-Click</span>
+                      </>
+                    )}
                   </span>
                 </div>
 
@@ -805,14 +855,14 @@ export const GitGlowCabinet: React.FC<GitGlowCabinetProps> = ({
                         <span>Indexing (hours)</span>
                       </Badge>
                     ) : isPreScan ? (
-                      <span className="inline-flex items-center justify-center gap-1.5 w-full h-10 px-4 rounded-full bg-secondary/75 border border-border text-[11px] font-bold uppercase tracking-widest text-foreground/90 group-hover:bg-primary group-hover:text-primary-foreground group-hover:border-primary transition-all duration-200">
+                      <span className="inline-flex items-center justify-center gap-1.5 w-full h-10 px-4 rounded-full bg-white/[0.06] border border-white/12 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] text-[11px] font-bold uppercase tracking-widest text-foreground group-hover:bg-primary group-hover:text-primary-foreground group-hover:border-primary group-hover:shadow-[0_0_24px_rgba(209,243,77,0.3)] transition-all duration-200">
                         <span>Claim It</span>
-                        <ArrowRight className="size-3.5" />
+                        <ArrowRight className="size-3.5 transition-transform duration-200 group-hover:translate-x-0.5" />
                       </span>
                     ) : (
-                      <span className="inline-flex items-center justify-center gap-1.5 w-full h-10 px-4 rounded-full bg-secondary/80 border border-border text-[11px] font-bold uppercase tracking-widest text-foreground group-hover:bg-primary group-hover:text-primary-foreground group-hover:border-primary transition-all duration-200">
+                      <span className="inline-flex items-center justify-center gap-1.5 w-full h-10 px-4 rounded-full bg-white/[0.06] border border-white/12 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] text-[11px] font-bold uppercase tracking-widest text-foreground group-hover:bg-primary group-hover:text-primary-foreground group-hover:border-primary group-hover:shadow-[0_0_24px_rgba(209,243,77,0.3)] transition-all duration-200">
                         <span>Claim It</span>
-                        <ArrowRight className="size-3.5" />
+                        <ArrowRight className="size-3.5 transition-transform duration-200 group-hover:translate-x-0.5" />
                       </span>
                     )}
                   </div>
