@@ -92,15 +92,15 @@ export const GitGlowRoadmapFAQ: React.FC = () => {
       <div className="max-w-[1200px] mx-auto px-4 sm:px-6 flex flex-col gap-16">
         {/* Part 1: Coming Soon Roadmap */}
         <div>
-          <div className="text-center max-w-xl mx-auto mb-10 flex flex-col items-center gap-2.5">
-            <div className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--info)] uppercase tracking-wider">
-              <Sparkles className="size-3.5" />
+          <div className="text-center max-w-xl mx-auto mb-12 flex flex-col items-center gap-4">
+            <span className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-primary text-primary-foreground text-[10px] font-bold uppercase tracking-[0.2em] shadow-xs">
+              <Sparkles className="size-3" />
               <span>Expansion Roadmap</span>
-            </div>
-            <h3 className="text-2xl sm:text-3xl font-bold font-heading text-foreground">
+            </span>
+            <h3 className="text-3xl sm:text-4xl font-extrabold font-heading text-foreground tracking-tight">
               Upcoming Verified Tracks
             </h3>
-            <p className="text-sm text-muted-foreground font-normal">
+            <p className="text-sm sm:text-base text-muted-foreground font-medium leading-relaxed">
               We only build automation for truly achievable GitHub badges. No archived trophies or artificial star trades.
             </p>
           </div>
@@ -109,38 +109,47 @@ export const GitGlowRoadmapFAQ: React.FC = () => {
             {UPCOMING_BADGES.map((item) => (
               <Card
                 key={item.name}
-                className="p-6 flex flex-col justify-between gap-4 hover:border-foreground/20 transition-colors"
+                className="group p-7 rounded-3xl flex flex-col justify-between gap-6 transition-all duration-300 hover:bg-primary hover:border-primary hover:-translate-y-1 hover:shadow-xl"
               >
                 <div>
-                  <div className="flex items-center justify-between mb-3">
+                  <div className="flex items-center justify-between mb-5">
                     <picture>
                       <source type="image/webp" srcSet={item.webpImage} />
                       <img
                         src={item.image}
                         alt={`GitHub ${item.name} Achievement Badge`}
-                        width={44}
-                        height={44}
+                        width={48}
+                        height={48}
                         loading="lazy"
                         decoding="async"
-                        className="size-11 object-contain drop-shadow-md"
+                        className="size-12 object-contain drop-shadow-md"
                       />
                     </picture>
-                    <Badge variant="info" className="text-xs font-medium">
+                    <Badge
+                      variant="info"
+                      className="rounded-full px-3 py-1 text-[11px] font-semibold group-hover:bg-primary-foreground group-hover:text-primary group-hover:border-primary-foreground transition-colors"
+                    >
                       {item.status}
                     </Badge>
                   </div>
-                  <h4 className="font-semibold text-base text-foreground font-heading">{item.name}</h4>
-                  <div className="text-xs text-muted-foreground mt-0.5">{item.category} · {item.difficulty}</div>
-                  <p className="text-xs text-muted-foreground font-normal mt-3 leading-relaxed">{item.description}</p>
+                  <h4 className="font-extrabold text-xl text-foreground font-heading group-hover:text-primary-foreground transition-colors">
+                    {item.name}
+                  </h4>
+                  <div className="text-xs font-medium text-muted-foreground mt-1 group-hover:text-primary-foreground/80 transition-colors">
+                    {item.category} · {item.difficulty}
+                  </div>
+                  <p className="text-sm text-muted-foreground font-medium mt-4 leading-relaxed group-hover:text-primary-foreground/85 transition-colors">
+                    {item.description}
+                  </p>
                 </div>
 
                 <button
                   type="button"
                   onClick={() => handleNotify(item.name)}
-                  className={`w-full h-10 rounded-lg text-xs font-medium transition-colors flex items-center justify-center gap-1.5 cursor-pointer border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+                  className={`w-full h-11 rounded-full text-[11px] font-bold uppercase tracking-widest transition-colors flex items-center justify-center gap-1.5 cursor-pointer border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                     notifiedBadges[item.name]
                       ? 'bg-[var(--success-surface)] text-[var(--success)] border-[var(--success-border)]'
-                      : 'bg-secondary hover:bg-accent text-foreground border-border'
+                      : 'bg-secondary border-border text-foreground group-hover:bg-primary-foreground group-hover:text-primary group-hover:border-primary-foreground'
                   }`}
                 >
                   <Bell className="size-3.5" />
@@ -153,15 +162,15 @@ export const GitGlowRoadmapFAQ: React.FC = () => {
 
         {/* Part 2: Unified Single-Container FAQ Accordion */}
         <div id="faq" className="max-w-3xl mx-auto w-full">
-          <div className="text-center mb-8 flex flex-col items-center gap-2.5">
-            <div className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground uppercase tracking-wider">
-              <HelpCircle className="size-3.5 text-primary" />
+          <div className="text-center mb-10 flex flex-col items-center gap-4">
+            <span className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-primary text-primary-foreground text-[10px] font-bold uppercase tracking-[0.2em] shadow-xs">
+              <HelpCircle className="size-3" />
               <span>Honest Answers</span>
-            </div>
-            <h3 className="text-2xl sm:text-3xl font-bold font-heading text-foreground">
+            </span>
+            <h3 className="text-3xl sm:text-4xl font-extrabold font-heading text-foreground tracking-tight">
               Frequently Asked Questions
             </h3>
-            <p className="text-sm text-muted-foreground font-normal">
+            <p className="text-sm sm:text-base text-muted-foreground font-medium leading-relaxed">
               Zero marketing fluff. Direct, transparent answers to every technical and security doubt.
             </p>
           </div>

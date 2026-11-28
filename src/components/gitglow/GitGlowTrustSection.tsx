@@ -18,15 +18,15 @@ export const GitGlowTrustSection: React.FC = () => {
     >
       <div className="max-w-[1200px] mx-auto px-4 sm:px-6">
         {/* Section Heading */}
-        <div className="text-center max-w-2xl mx-auto mb-10 flex flex-col items-center gap-3">
-          <div className="inline-flex items-center gap-2 text-xs font-medium text-muted-foreground uppercase tracking-wider">
-            <ShieldCheck className="size-3.5 text-primary" />
-            <span>Trust &amp; Security Architecture</span>
-          </div>
-          <h2 className="text-2xl sm:text-3xl font-bold font-heading tracking-tight text-foreground">
+        <div className="text-center max-w-2xl mx-auto mb-12 flex flex-col items-center gap-4">
+          <span className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-primary text-primary-foreground text-[10px] font-bold uppercase tracking-[0.2em] shadow-xs">
+            <ShieldCheck className="size-3" />
+            <span>Trust &amp; Security</span>
+          </span>
+          <h2 className="text-3xl sm:text-4xl font-extrabold font-heading tracking-tight text-foreground">
             How It Works: Transparent, Safe, &amp; Legal
           </h2>
-          <p className="text-sm sm:text-base text-muted-foreground font-normal">
+          <p className="text-sm sm:text-base text-muted-foreground font-medium leading-relaxed">
             GitGlow never asks for your password or alters existing code. Every achievement is
             earned by executing genuine git workflows inside your own sandbox repository.
           </p>

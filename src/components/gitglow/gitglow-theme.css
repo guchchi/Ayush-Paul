@@ -1,13 +1,13 @@
-/* Scoped OKLCH Dark Obsidian-Slate + Chartreuse Accent Theme for GitGlow */
+/* Scoped OKLCH Dark Obsidian-Slate + Signature Chartreuse-Lime Theme for GitGlow */
 .gitglow-theme {
   color-scheme: dark;
 
-  /* Coherent radius scale inside GitGlow (overrides portfolio :root 3.5rem capsule radii) */
-  --radius: 0.5rem;
-  --radius-sm: 0.375rem;
-  --radius-md: 0.5rem;
-  --radius-lg: 0.5rem;
-  --radius-xl: 0.75rem;
+  /* Smooth curvy radius scale matching the portfolio's signature architectural feel */
+  --radius: 0.75rem;
+  --radius-sm: 0.5rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1rem;
+  --radius-xl: 1.5rem; /* 24px smooth card curves inside .gitglow-theme */
 
   /* Harmonize base typography & background tokens inherited from src/index.css */
   --bg-primary: oklch(0.145 0.012 256);
@@ -29,15 +29,15 @@
   --popover: oklch(0.198 0.015 256);
   --popover-foreground: oklch(0.955 0.006 256);
 
-  /* Restrained Signature Accent (<=10% of viewport: primary CTA + active highlight only) */
-  --primary: oklch(0.885 0.142 124);
-  --primary-foreground: oklch(0.15 0.018 130);
+  /* Signature Electric Lime (#d1f34d family in OKLCH) */
+  --primary: oklch(0.895 0.165 122);
+  --primary-foreground: oklch(0.16 0.025 245);
 
   --secondary: oklch(0.228 0.014 256);
   --secondary-foreground: oklch(0.91 0.008 256);
 
   --muted: oklch(0.212 0.013 256);
-  --muted-foreground: oklch(0.7 0.014 256);
+  --muted-foreground: oklch(0.72 0.014 256);
 
   --accent: oklch(0.242 0.016 256);
   --accent-foreground: oklch(0.96 0.006 256);
@@ -56,16 +56,16 @@
 
   --border: oklch(0.285 0.015 256 / 0.72);
   --input: oklch(0.295 0.015 256 / 0.85);
-  --ring: oklch(0.885 0.142 124 / 0.55);
+  --ring: oklch(0.895 0.165 122 / 0.55);
 }
 
-/* Override overly tight portfolio global heading tracking (-0.03em) inside GitGlow */
+/* Bold architectural heading cadence inside GitGlow */
 .gitglow-theme h1,
 .gitglow-theme h2,
 .gitglow-theme h3,
 .gitglow-theme h4 {
-  letter-spacing: -0.02em;
-  line-height: 1.18;
+  letter-spacing: -0.025em;
+  line-height: 1.12;
 }
 
 /* Soft pedestal depth behind official full-color GitHub medal illustrations */

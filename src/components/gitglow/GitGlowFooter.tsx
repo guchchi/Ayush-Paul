@@ -23,17 +23,17 @@ export const GitGlowFooter: React.FC<GitGlowFooterProps> = ({ onScan, isScanning
       <div className="max-w-[1200px] mx-auto px-4 sm:px-6 flex flex-col gap-14">
         
         {/* Bottom Final CTA */}
-        <Card className="p-8 md:p-10 rounded-xl text-center max-w-3xl w-full mx-auto flex flex-col gap-5 relative overflow-hidden">
-          <div className="flex flex-col gap-2">
-            <h3 className="text-2xl sm:text-3xl font-bold font-heading text-foreground">
+        <Card className="p-8 md:p-12 rounded-3xl text-center max-w-3xl w-full mx-auto flex flex-col gap-6 relative overflow-hidden">
+          <div className="flex flex-col gap-2.5">
+            <h3 className="text-2xl sm:text-4xl font-extrabold font-heading text-foreground tracking-tight">
               Ready to Upgrade Your GitHub Profile?
             </h3>
-            <p className="text-xs sm:text-sm text-muted-foreground font-normal max-w-lg mx-auto">
+            <p className="text-sm sm:text-base text-muted-foreground font-medium max-w-lg mx-auto leading-relaxed">
               Scan your profile in 3 seconds. Uncover missing achievements and unlock your first badge in minutes.
             </p>
           </div>
 
-          <form onSubmit={handleBottomScan} className="flex flex-col sm:flex-row items-center justify-center gap-2.5 max-w-md w-full mx-auto">
+          <form onSubmit={handleBottomScan} className="flex flex-col sm:flex-row items-center justify-center gap-3 max-w-md w-full mx-auto">
             <div className="relative w-full">
               <label htmlFor="footer-github-handle" className="sr-only">
                 GitHub username or profile URL
@@ -44,7 +44,7 @@ export const GitGlowFooter: React.FC<GitGlowFooterProps> = ({ onScan, isScanning
                 value={footerUsername}
                 onChange={(e) => setFooterUsername(e.target.value)}
                 placeholder="github.com/your-username"
-                className="w-full h-11 px-4 bg-background border border-input focus:border-ring rounded-lg text-sm text-foreground placeholder:text-muted-foreground outline-none transition-colors"
+                className="w-full h-12 px-5 bg-background border border-input focus:border-ring rounded-full text-sm text-foreground placeholder:text-muted-foreground outline-none transition-colors"
                 autoCapitalize="none"
                 spellCheck="false"
               />
@@ -52,7 +52,7 @@ export const GitGlowFooter: React.FC<GitGlowFooterProps> = ({ onScan, isScanning
             <button
               type="submit"
               disabled={isScanning}
-              className="w-full sm:w-auto h-11 px-6 bg-foreground hover:bg-foreground/90 text-background font-semibold text-xs rounded-lg transition-colors duration-150 flex items-center justify-center gap-1.5 shrink-0 cursor-pointer shadow-xs disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="w-full sm:w-auto h-12 px-7 bg-foreground hover:bg-foreground/90 text-background font-bold text-xs uppercase tracking-widest rounded-full transition-colors duration-150 flex items-center justify-center gap-1.5 shrink-0 cursor-pointer shadow-xs disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               <span>Scan Free</span>
               <ArrowRight className="size-3.5" />
