@@ -14,7 +14,6 @@ import {
   FolderGit2,
   MessageSquare,
   Search,
-  Zap,
 } from 'lucide-react';
 import { BadgeStatusEvaluation } from '../../lib/gitglow/gitglow-api';
 import { Card, CardContent } from '../ui/card';
@@ -388,7 +387,7 @@ export const GitGlowCabinet: React.FC<GitGlowCabinetProps> = ({
               </div>
             ) : (
               <p className="text-sm sm:text-base text-muted-foreground max-w-xl font-normal">
-                Click any badge to view the exact{' '}
+                Click any badge to launch its 1-click sandbox blueprint or copy the{' '}
                 <code className="text-foreground font-code text-xs bg-secondary px-1.5 py-0.5 rounded">
                   git
                 </code>{' '}
@@ -396,7 +395,7 @@ export const GitGlowCabinet: React.FC<GitGlowCabinetProps> = ({
                 <code className="text-foreground font-code text-xs bg-secondary px-1.5 py-0.5 rounded">
                   gh
                 </code>{' '}
-                steps, or enter your GitHub handle to check which ones you’re missing.
+                commands, or enter your handle to check which ones you’re missing.
               </p>
             )}
           </div>
@@ -714,9 +713,7 @@ export const GitGlowCabinet: React.FC<GitGlowCabinetProps> = ({
                     ? 'bg-card/85 border-border hover:border-[var(--success-border)] hover:bg-card'
                     : isProcessing
                       ? 'bg-card border-[var(--info-border)]'
-                      : isPreScan && badge.id === 'quickdraw'
-                        ? 'bg-card border-primary/35 hover:border-primary/80 hover:-translate-y-1.5 hover:shadow-[0_16px_40px_-10px_rgba(209,243,77,0.22)]'
-                        : 'bg-card border-border hover:border-primary/70 hover:-translate-y-1.5 hover:shadow-[0_16px_40px_-10px_rgba(209,243,77,0.18)]'
+                      : 'bg-card border-border hover:border-primary/70 hover:-translate-y-1.5 hover:shadow-[0_16px_40px_-10px_rgba(209,243,77,0.18)]'
                 }`}
               >
                 {/* Top Specular Jewel-Case Rim */}
@@ -728,24 +725,11 @@ export const GitGlowCabinet: React.FC<GitGlowCabinetProps> = ({
                   }`}
                 />
 
-                {/* Top Metadata Strip (Cleanly houses Fastest / Tier tags instead of overlapping medal) */}
-                <div className="w-full flex items-center justify-between text-xs text-muted-foreground min-h-[22px]">
-                  {isPreScan && badge.id === 'quickdraw' ? (
-                    <Badge
-                      variant="success"
-                      className="rounded-full px-2 py-0.5 text-[11px] font-semibold gap-1"
-                    >
-                      <Zap className="size-3" />
-                      <span>Fastest</span>
-                    </Badge>
-                  ) : isPreScan && badge.id === 'pull-shark' ? (
-                    <span className="font-semibold text-foreground/85">Easy · Up to ×4</span>
-                  ) : (
-                    <span className="font-semibold">{badge.difficulty}</span>
-                  )}
-                  <span className="inline-flex items-center gap-1 font-code tabular-nums">
-                    <Clock className="size-3 opacity-75" />
-                    <span>{badge.time}</span>
+                {/* Top Metadata Strip (Clean difficulty + blueprint mode, zero time-cost clocks or fake tags) */}
+                <div className="w-full flex items-center justify-between text-xs text-muted-foreground min-h-[20px]">
+                  <span className="font-semibold">{badge.difficulty}</span>
+                  <span className="font-code text-[11px] text-muted-foreground/80">
+                    {isEarned ? 'Verified' : 'Blueprint'}
                   </span>
                 </div>
 
@@ -829,19 +813,13 @@ export const GitGlowCabinet: React.FC<GitGlowCabinetProps> = ({
                         <span>Indexing (hours)</span>
                       </Badge>
                     ) : isPreScan ? (
-                      <span
-                        className={`inline-flex items-center justify-center gap-1.5 w-full h-10 px-4 rounded-full border text-[11px] font-bold uppercase tracking-widest transition-all duration-200 ${
-                          badge.id === 'quickdraw'
-                            ? 'bg-secondary border-primary/40 text-foreground group-hover:bg-primary group-hover:text-primary-foreground group-hover:border-primary'
-                            : 'bg-secondary/70 border-border text-foreground/90 group-hover:bg-primary group-hover:text-primary-foreground group-hover:border-primary'
-                        }`}
-                      >
-                        <span>Preview Steps</span>
+                      <span className="inline-flex items-center justify-center gap-1.5 w-full h-10 px-4 rounded-full bg-secondary/75 border border-border text-[11px] font-bold uppercase tracking-widest text-foreground/90 group-hover:bg-primary group-hover:text-primary-foreground group-hover:border-primary transition-all duration-200">
+                        <span>Open Blueprint</span>
                         <ArrowRight className="size-3.5" />
                       </span>
                     ) : (
                       <span className="inline-flex items-center justify-center gap-1.5 w-full h-10 px-4 rounded-full bg-secondary/80 border border-border text-[11px] font-bold uppercase tracking-widest text-foreground group-hover:bg-primary group-hover:text-primary-foreground group-hover:border-primary transition-all duration-200">
-                        <span>Preview &amp; Claim</span>
+                        <span>Claim Blueprint</span>
                         <ArrowRight className="size-3.5" />
                       </span>
                     )}
@@ -941,10 +919,10 @@ export const GitGlowCabinet: React.FC<GitGlowCabinetProps> = ({
                     <div className="text-xs text-muted-foreground truncate mt-0.5">
                       {cardCopy}
                     </div>
-                    <div className="text-xs text-muted-foreground/80 flex items-center gap-1.5 mt-0.5 tabular-nums">
+                    <div className="text-xs text-muted-foreground/80 flex items-center gap-1.5 mt-0.5">
                       <span>{badge.difficulty}</span>
                       <span>·</span>
-                      <span>{badge.time}</span>
+                      <span>{isEarned ? 'Verified' : 'Blueprint'}</span>
                     </div>
                   </div>
                 </div>
