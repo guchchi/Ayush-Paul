@@ -74,7 +74,7 @@ const AUTOMATED_BADGES: {
     time: '~5 min',
     minutes: 5,
     difficulty: 'Easy',
-    description: 'Merged 2+ pull requests into public repos.',
+    description: 'Merge 2+ PRs in a public repo.',
   },
   {
     id: 'quickdraw',
@@ -85,7 +85,7 @@ const AUTOMATED_BADGES: {
     time: '~2 min',
     minutes: 2,
     difficulty: 'Very Easy',
-    description: 'Closed an issue or pull request within 5 minutes.',
+    description: 'Close an issue within 5 minutes.',
   },
   {
     id: 'yolo',
@@ -96,7 +96,7 @@ const AUTOMATED_BADGES: {
     time: '~2 min',
     minutes: 2,
     difficulty: 'Easy',
-    description: 'Merged a pull request directly without code review.',
+    description: 'Merge a PR without code review.',
   },
   {
     id: 'pair-extraordinaire',
@@ -107,7 +107,7 @@ const AUTOMATED_BADGES: {
     time: '~5 min',
     minutes: 5,
     difficulty: 'Medium',
-    description: 'Co-authored a commit in a merged pull request.',
+    description: 'Co-author a merged pull request.',
   },
   {
     id: 'galaxy-brain',
@@ -118,7 +118,7 @@ const AUTOMATED_BADGES: {
     time: '~5 min',
     minutes: 5,
     difficulty: 'Medium',
-    description: 'Accepted answer on a repository discussion.',
+    description: 'Get an accepted discussion answer.',
   },
 ];
 
@@ -709,37 +709,50 @@ export const GitGlowCabinet: React.FC<GitGlowCabinetProps> = ({
                     onSelectBadge(badge.id);
                   }
                 }}
-                className={`group relative p-6 gap-0 justify-between min-h-[304px] rounded-3xl items-center text-center cursor-pointer transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+                className={`group relative overflow-hidden p-6 gap-0 justify-between min-h-[304px] rounded-3xl items-center text-center cursor-pointer transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                   isEarned
                     ? 'bg-card/85 border-border hover:border-[var(--success-border)] hover:bg-card'
                     : isProcessing
                       ? 'bg-card border-[var(--info-border)]'
                       : isPreScan && badge.id === 'quickdraw'
-                        ? 'bg-card border-primary/40 hover:bg-primary hover:border-primary hover:-translate-y-1 hover:shadow-xl'
-                        : 'bg-card border-border hover:bg-primary hover:border-primary hover:-translate-y-1 hover:shadow-xl'
+                        ? 'bg-card border-primary/35 hover:border-primary/80 hover:-translate-y-1.5 hover:shadow-[0_16px_40px_-10px_rgba(209,243,77,0.22)]'
+                        : 'bg-card border-border hover:border-primary/70 hover:-translate-y-1.5 hover:shadow-[0_16px_40px_-10px_rgba(209,243,77,0.18)]'
                 }`}
               >
-                {/* Top Metadata Line (Readable >= 12px floor) */}
+                {/* Top Specular Jewel-Case Rim */}
                 <div
-                  className={`w-full flex items-center justify-between text-xs transition-colors duration-200 ${
+                  className={`pointer-events-none absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent to-transparent transition-all duration-300 ${
                     isClaimableHoverable
-                      ? 'text-muted-foreground group-hover:text-primary-foreground/80'
-                      : 'text-muted-foreground'
+                      ? 'via-foreground/15 group-hover:via-primary/80'
+                      : 'via-foreground/10'
                   }`}
-                >
-                  <span className="font-semibold">{badge.difficulty}</span>
+                />
+
+                {/* Top Metadata Strip (Cleanly houses Fastest / Tier tags instead of overlapping medal) */}
+                <div className="w-full flex items-center justify-between text-xs text-muted-foreground min-h-[22px]">
+                  {isPreScan && badge.id === 'quickdraw' ? (
+                    <Badge
+                      variant="success"
+                      className="rounded-full px-2 py-0.5 text-[11px] font-semibold gap-1"
+                    >
+                      <Zap className="size-3" />
+                      <span>Fastest</span>
+                    </Badge>
+                  ) : isPreScan && badge.id === 'pull-shark' ? (
+                    <span className="font-semibold text-foreground/85">Easy · Up to ×4</span>
+                  ) : (
+                    <span className="font-semibold">{badge.difficulty}</span>
+                  )}
                   <span className="inline-flex items-center gap-1 font-code tabular-nums">
                     <Clock className="size-3 opacity-75" />
                     <span>{badge.time}</span>
                   </span>
                 </div>
 
-                {/* Central Official Badge Artwork on Unboxed Radial Stage */}
+                {/* Central Official Badge Artwork on Clean Dark Stage (pops forward on hover) */}
                 <div
-                  className={`relative size-20 rounded-full flex items-center justify-center my-3 transition-all duration-300 group-hover:scale-105 ${
-                    isEarned
-                      ? 'gitglow-medal-stage-earned'
-                      : 'gitglow-medal-stage group-hover:bg-primary-foreground/15'
+                  className={`relative size-20 rounded-full flex items-center justify-center my-3 transition-transform duration-300 group-hover:scale-110 ${
+                    isEarned ? 'gitglow-medal-stage-earned' : 'gitglow-medal-stage'
                   }`}
                 >
                   <picture className="size-full flex items-center justify-center">
@@ -751,14 +764,12 @@ export const GitGlowCabinet: React.FC<GitGlowCabinetProps> = ({
                       height={64}
                       loading="lazy"
                       decoding="async"
-                      className={`size-16 object-contain transition-all duration-300 drop-shadow-[0_6px_14px_rgba(0,0,0,0.45)] ${
+                      className={`size-16 object-contain transition-all duration-300 drop-shadow-[0_6px_14px_rgba(0,0,0,0.45)] group-hover:drop-shadow-[0_12px_24px_rgba(0,0,0,0.65)] ${
                         isEarned
                           ? 'opacity-100'
                           : isProcessing
                             ? 'scale-95 opacity-80'
-                            : isPreScan
-                              ? 'opacity-90 group-hover:opacity-100'
-                              : 'opacity-90 group-hover:opacity-100'
+                            : 'opacity-90 group-hover:opacity-100'
                       }`}
                     />
                   </picture>
@@ -767,25 +778,6 @@ export const GitGlowCabinet: React.FC<GitGlowCabinetProps> = ({
                     <div className="absolute inset-0 flex items-center justify-center bg-background/60 rounded-full backdrop-blur-xs">
                       <Clock className="size-5 text-[var(--info)] animate-spin" />
                     </div>
-                  )}
-
-                  {isPreScan && !isEarned && !isProcessing && badge.id === 'quickdraw' && (
-                    <Badge
-                      variant="success"
-                      className="absolute -top-1.5 -right-2 rounded-full px-2 py-0.5 text-[10px] font-bold bg-card border-[var(--success-border)] shadow-xs gap-1 group-hover:bg-primary-foreground group-hover:text-primary group-hover:border-primary-foreground transition-colors"
-                    >
-                      <Zap className="size-3" />
-                      <span>Fastest</span>
-                    </Badge>
-                  )}
-
-                  {isPreScan && !isEarned && !isProcessing && badge.id === 'pull-shark' && (
-                    <Badge
-                      variant="outline"
-                      className="absolute -top-1.5 -right-2 rounded-full px-2 py-0.5 text-[10px] font-bold bg-card border-border text-muted-foreground shadow-xs group-hover:bg-primary-foreground group-hover:text-primary group-hover:border-primary-foreground transition-colors"
-                    >
-                      Up to ×4
-                    </Badge>
                   )}
 
                   {!isPreScan && isEarned && (
@@ -806,25 +798,13 @@ export const GitGlowCabinet: React.FC<GitGlowCabinetProps> = ({
                   )}
                 </div>
 
-                {/* Title, Personalized Diagnostic & Curvy Pill Footer Action */}
-                <CardContent className="w-full px-0 flex flex-col gap-3.5">
+                {/* Strong Title Hierarchy, Present-Tense Goal & Lime CTA Snap */}
+                <CardContent className="w-full px-0 flex flex-col gap-4">
                   <div>
-                    <h3
-                      className={`font-extrabold text-base font-heading tracking-tight transition-colors duration-200 ${
-                        isClaimableHoverable
-                          ? 'text-foreground group-hover:text-primary-foreground'
-                          : 'text-foreground'
-                      }`}
-                    >
+                    <h3 className="font-extrabold text-lg font-heading text-foreground tracking-tight">
                       {badge.name}
                     </h3>
-                    <p
-                      className={`text-xs font-medium mt-1.5 leading-relaxed line-clamp-2 min-h-[36px] transition-colors duration-200 ${
-                        isClaimableHoverable
-                          ? 'text-muted-foreground group-hover:text-primary-foreground/85'
-                          : 'text-muted-foreground'
-                      }`}
-                    >
+                    <p className="text-xs font-medium text-muted-foreground mt-1.5 leading-relaxed line-clamp-2 min-h-[36px]">
                       {cardCopy}
                     </p>
                   </div>
@@ -850,17 +830,17 @@ export const GitGlowCabinet: React.FC<GitGlowCabinetProps> = ({
                       </Badge>
                     ) : isPreScan ? (
                       <span
-                        className={`inline-flex items-center justify-center gap-1.5 w-full h-10 px-4 rounded-full border text-[11px] font-bold uppercase tracking-widest transition-colors duration-200 ${
+                        className={`inline-flex items-center justify-center gap-1.5 w-full h-10 px-4 rounded-full border text-[11px] font-bold uppercase tracking-widest transition-all duration-200 ${
                           badge.id === 'quickdraw'
-                            ? 'bg-secondary border-primary/35 text-foreground group-hover:bg-primary-foreground group-hover:text-primary group-hover:border-primary-foreground'
-                            : 'bg-secondary/65 border-border text-foreground/90 group-hover:bg-primary-foreground group-hover:text-primary group-hover:border-primary-foreground'
+                            ? 'bg-secondary border-primary/40 text-foreground group-hover:bg-primary group-hover:text-primary-foreground group-hover:border-primary'
+                            : 'bg-secondary/70 border-border text-foreground/90 group-hover:bg-primary group-hover:text-primary-foreground group-hover:border-primary'
                         }`}
                       >
                         <span>Preview Steps</span>
                         <ArrowRight className="size-3.5" />
                       </span>
                     ) : (
-                      <span className="inline-flex items-center justify-center gap-1.5 w-full h-10 px-4 rounded-full bg-secondary/80 border border-border text-[11px] font-bold uppercase tracking-widest text-foreground group-hover:bg-primary-foreground group-hover:text-primary group-hover:border-primary-foreground transition-colors duration-200">
+                      <span className="inline-flex items-center justify-center gap-1.5 w-full h-10 px-4 rounded-full bg-secondary/80 border border-border text-[11px] font-bold uppercase tracking-widest text-foreground group-hover:bg-primary group-hover:text-primary-foreground group-hover:border-primary transition-all duration-200">
                         <span>Preview &amp; Claim</span>
                         <ArrowRight className="size-3.5" />
                       </span>

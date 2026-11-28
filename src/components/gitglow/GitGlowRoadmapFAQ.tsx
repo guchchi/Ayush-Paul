@@ -109,8 +109,9 @@ export const GitGlowRoadmapFAQ: React.FC = () => {
             {UPCOMING_BADGES.map((item) => (
               <Card
                 key={item.name}
-                className="group p-7 rounded-3xl flex flex-col justify-between gap-6 transition-all duration-300 hover:bg-primary hover:border-primary hover:-translate-y-1 hover:shadow-xl"
+                className="group relative overflow-hidden p-7 rounded-3xl flex flex-col justify-between gap-6 transition-all duration-300 hover:border-primary/70 hover:-translate-y-1.5 hover:shadow-[0_16px_40px_-10px_rgba(209,243,77,0.18)]"
               >
+                <div className="pointer-events-none absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent via-foreground/15 group-hover:via-primary/80 to-transparent transition-all duration-300" />
                 <div>
                   <div className="flex items-center justify-between mb-5">
                     <picture>
@@ -122,23 +123,23 @@ export const GitGlowRoadmapFAQ: React.FC = () => {
                         height={48}
                         loading="lazy"
                         decoding="async"
-                        className="size-12 object-contain drop-shadow-md"
+                        className="size-12 object-contain drop-shadow-md transition-transform duration-300 group-hover:scale-110"
                       />
                     </picture>
                     <Badge
                       variant="info"
-                      className="rounded-full px-3 py-1 text-[11px] font-semibold group-hover:bg-primary-foreground group-hover:text-primary group-hover:border-primary-foreground transition-colors"
+                      className="rounded-full px-3 py-1 text-[11px] font-semibold"
                     >
                       {item.status}
                     </Badge>
                   </div>
-                  <h4 className="font-extrabold text-xl text-foreground font-heading group-hover:text-primary-foreground transition-colors">
+                  <h4 className="font-extrabold text-xl text-foreground font-heading">
                     {item.name}
                   </h4>
-                  <div className="text-xs font-medium text-muted-foreground mt-1 group-hover:text-primary-foreground/80 transition-colors">
+                  <div className="text-xs font-medium text-muted-foreground mt-1">
                     {item.category} · {item.difficulty}
                   </div>
-                  <p className="text-sm text-muted-foreground font-medium mt-4 leading-relaxed group-hover:text-primary-foreground/85 transition-colors">
+                  <p className="text-sm text-muted-foreground font-medium mt-4 leading-relaxed">
                     {item.description}
                   </p>
                 </div>
@@ -146,10 +147,10 @@ export const GitGlowRoadmapFAQ: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => handleNotify(item.name)}
-                  className={`w-full h-11 rounded-full text-[11px] font-bold uppercase tracking-widest transition-colors flex items-center justify-center gap-1.5 cursor-pointer border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+                  className={`w-full h-11 rounded-full text-[11px] font-bold uppercase tracking-widest transition-all duration-200 flex items-center justify-center gap-1.5 cursor-pointer border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                     notifiedBadges[item.name]
                       ? 'bg-[var(--success-surface)] text-[var(--success)] border-[var(--success-border)]'
-                      : 'bg-secondary border-border text-foreground group-hover:bg-primary-foreground group-hover:text-primary group-hover:border-primary-foreground'
+                      : 'bg-secondary border-border text-foreground group-hover:bg-primary group-hover:text-primary-foreground group-hover:border-primary'
                   }`}
                 >
                   <Bell className="size-3.5" />
