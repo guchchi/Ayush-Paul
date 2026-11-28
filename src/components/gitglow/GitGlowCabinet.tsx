@@ -2,7 +2,6 @@ import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import {
   Trophy,
-  Lock,
   CheckCircle2,
   Clock,
   ChevronDown,
@@ -14,6 +13,8 @@ import {
   GitPullRequest,
   FolderGit2,
   MessageSquare,
+  Search,
+  Zap,
 } from 'lucide-react';
 import { BadgeStatusEvaluation } from '../../lib/gitglow/gitglow-api';
 import { Card, CardContent } from '../ui/card';
@@ -143,6 +144,7 @@ export const GitGlowCabinet: React.FC<GitGlowCabinetProps> = ({
   const [filterTab, setFilterTab] = useState<'all' | 'claimable' | 'earned'>('all');
   const [isSwitchingHandle, setIsSwitchingHandle] = useState(false);
   const [switchInput, setSwitchInput] = useState('');
+  const [quickAuditInput, setQuickAuditInput] = useState('');
 
   const isPreScan = !scannedUser;
   const username = scannedUser ? scannedUser.username : '';
@@ -206,6 +208,20 @@ export const GitGlowCabinet: React.FC<GitGlowCabinetProps> = ({
     onAuditUsername(cleaned);
   };
 
+  const handleQuickAuditSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!onAuditUsername) return;
+    const cleaned = quickAuditInput
+      .trim()
+      .replace(/^https?:\/\/(www\.)?github\.com\//i, '')
+      .replace(/^@/, '')
+      .split('/')[0]
+      .split('?')[0];
+    if (!cleaned) return;
+    setQuickAuditInput('');
+    onAuditUsername(cleaned);
+  };
+
   const getPersonalizedCardCopy = (badge: typeof AUTOMATED_BADGES[number], isEarned: boolean): string => {
     if (isPreScan) return badge.description;
     const evalData = scannedUser?.badgeEvaluations?.[badge.id];
@@ -262,7 +278,7 @@ export const GitGlowCabinet: React.FC<GitGlowCabinetProps> = ({
                 {isScanning
                   ? 'Auditing GitHub Profile...'
                   : isPreScan
-                    ? 'Trophy Cabinet (5 Verified Slots)'
+                    ? '5 Official Badges You Can Unlock Today'
                     : `@${username}’s Achievement Cabinet`}
               </h2>
 
@@ -370,64 +386,113 @@ export const GitGlowCabinet: React.FC<GitGlowCabinetProps> = ({
               </div>
             ) : (
               <p className="text-sm sm:text-base text-muted-foreground max-w-xl font-normal">
-                Official GitHub achievements verified through transparent git events. Click any
-                trophy to inspect requirements or run the 1-click sandbox claim.
+                Click any badge to view the exact{' '}
+                <code className="text-foreground font-code text-xs bg-secondary px-1.5 py-0.5 rounded">
+                  git
+                </code>{' '}
+                &amp;{' '}
+                <code className="text-foreground font-code text-xs bg-secondary px-1.5 py-0.5 rounded">
+                  gh
+                </code>{' '}
+                steps, or enter your GitHub handle to check which ones you’re missing.
               </p>
             )}
           </div>
 
-          {/* Score & Potential Uplift Card */}
-          <Card className="py-3.5 px-4 gap-0 shrink-0 rounded-xl shadow-xs">
-            <div className="flex items-center gap-4">
-              {scannedUser?.avatarUrl ? (
-                <img
-                  src={scannedUser.avatarUrl}
-                  alt={username}
-                  className="size-10 rounded-full bg-secondary border border-border object-cover shrink-0"
-                />
-              ) : (
-                <div className="size-10 rounded-full bg-secondary border border-border flex items-center justify-center shrink-0">
-                  <Trophy className="size-4 text-muted-foreground" />
-                </div>
-              )}
-              <div className="min-w-0">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-[11px] text-muted-foreground font-medium uppercase tracking-wider whitespace-nowrap">
-                    Profile Score
-                  </span>
-                  {!isPreScan && !isScanning && scoreGain > 0 && (
-                    <Badge variant="success" className="text-[10px] font-medium tabular-nums">
-                      +{scoreGain} pts available
-                    </Badge>
-                  )}
-                </div>
-                <div className="text-2xl font-bold font-heading text-foreground tabular-nums leading-none mt-1">
-                  {isScanning ? (
-                    <Skeleton className="w-12 h-6 align-middle inline-block" />
-                  ) : (
-                    <>
-                      {score !== null ? score : '--'}{' '}
-                      <span className="text-xs text-muted-foreground font-normal">/ 100</span>
-                    </>
-                  )}
-                </div>
+          {/* Pre-scan Inline Quick-Check Card OR Audited Profile Score Card */}
+          {isPreScan && !isScanning && onAuditUsername ? (
+            <Card className="py-3.5 px-4 gap-2.5 shrink-0 rounded-xl shadow-xs w-full md:w-[360px]">
+              <div className="flex items-center justify-between gap-2">
+                <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-foreground">
+                  <Search className="size-3.5 text-primary shrink-0" />
+                  <span>Check your score in 3s</span>
+                </span>
+                <span className="text-xs text-muted-foreground">Free · No login</span>
               </div>
-              <button
-                type="button"
-                onClick={() => setShowFormula(!showFormula)}
-                className="ml-1 px-2.5 py-1.5 rounded-md bg-secondary/70 hover:bg-secondary border border-border text-muted-foreground hover:text-foreground transition-colors cursor-pointer text-xs flex items-center gap-1"
-                title="How is score calculated?"
-              >
-                <HelpCircle className="size-3.5" />
-                <span className="hidden sm:inline text-[11px] font-medium">Formula</span>
-                {showFormula ? (
-                  <ChevronUp className="size-3.5" />
+              <form onSubmit={handleQuickAuditSubmit} className="flex items-center gap-2">
+                <label htmlFor="cabinet-quick-audit" className="sr-only">
+                  GitHub username to audit
+                </label>
+                <input
+                  id="cabinet-quick-audit"
+                  type="text"
+                  value={quickAuditInput}
+                  onChange={(e) => setQuickAuditInput(e.target.value)}
+                  placeholder="your-github-handle"
+                  className="flex-1 min-w-0 h-9 px-3 bg-background border border-input focus:border-primary rounded-lg text-xs text-foreground placeholder:text-muted-foreground outline-none transition-colors"
+                  autoCapitalize="none"
+                  autoCorrect="off"
+                  spellCheck="false"
+                />
+                <button
+                  type="submit"
+                  className="h-9 px-3.5 rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground font-semibold text-xs shrink-0 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                  Check
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onAuditUsername('torvalds')}
+                  title="Preview live audit with @torvalds"
+                  className="h-9 px-2.5 rounded-lg bg-secondary hover:bg-accent border border-border text-xs font-medium text-muted-foreground hover:text-foreground shrink-0 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                  Demo
+                </button>
+              </form>
+            </Card>
+          ) : (
+            <Card className="py-3.5 px-4 gap-0 shrink-0 rounded-xl shadow-xs">
+              <div className="flex items-center gap-4">
+                {scannedUser?.avatarUrl ? (
+                  <img
+                    src={scannedUser.avatarUrl}
+                    alt={username}
+                    className="size-10 rounded-full bg-secondary border border-border object-cover shrink-0"
+                  />
                 ) : (
-                  <ChevronDown className="size-3.5" />
+                  <div className="size-10 rounded-full bg-secondary border border-border flex items-center justify-center shrink-0">
+                    <Trophy className="size-4 text-muted-foreground" />
+                  </div>
                 )}
-              </button>
-            </div>
-          </Card>
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="text-[11px] text-muted-foreground font-medium uppercase tracking-wider whitespace-nowrap">
+                      Profile Score
+                    </span>
+                    {!isPreScan && !isScanning && scoreGain > 0 && (
+                      <Badge variant="success" className="text-[10px] font-medium tabular-nums">
+                        +{scoreGain} pts available
+                      </Badge>
+                    )}
+                  </div>
+                  <div className="text-2xl font-bold font-heading text-foreground tabular-nums leading-none mt-1">
+                    {isScanning ? (
+                      <Skeleton className="w-12 h-6 align-middle inline-block" />
+                    ) : (
+                      <>
+                        {score !== null ? score : '--'}{' '}
+                        <span className="text-xs text-muted-foreground font-normal">/ 100</span>
+                      </>
+                    )}
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setShowFormula(!showFormula)}
+                  className="ml-1 px-2.5 py-1.5 rounded-[10px] bg-secondary/70 hover:bg-secondary border border-border text-muted-foreground hover:text-foreground transition-colors cursor-pointer text-xs flex items-center gap-1"
+                  title="How is score calculated?"
+                >
+                  <HelpCircle className="size-3.5" />
+                  <span className="hidden sm:inline text-[11px] font-medium">Formula</span>
+                  {showFormula ? (
+                    <ChevronUp className="size-3.5" />
+                  ) : (
+                    <ChevronDown className="size-3.5" />
+                  )}
+                </button>
+              </div>
+            </Card>
+          )}
         </div>
 
         {/* Formula Accordion */}
@@ -645,7 +710,9 @@ export const GitGlowCabinet: React.FC<GitGlowCabinetProps> = ({
                     ? 'bg-card/85 border-border hover:border-[var(--success-border)] hover:bg-card'
                     : isProcessing
                       ? 'bg-card border-[var(--info-border)]'
-                      : 'bg-card border-border hover:border-foreground/20 hover:bg-accent/35'
+                      : isPreScan && badge.id === 'quickdraw'
+                        ? 'bg-card border-primary/35 hover:border-primary/65 hover:bg-accent/35'
+                        : 'bg-card border-border hover:border-foreground/20 hover:bg-accent/35'
                 }`}
               >
                 {/* Top Metadata Line (Readable >= 12px floor) */}
@@ -690,10 +757,23 @@ export const GitGlowCabinet: React.FC<GitGlowCabinetProps> = ({
                     </div>
                   )}
 
-                  {isPreScan && !isEarned && !isProcessing && (
-                    <div className="absolute -top-0.5 -right-0.5 size-5 rounded-md bg-card border border-border flex items-center justify-center text-muted-foreground group-hover:text-foreground shadow-xs transition-colors">
-                      <Lock className="size-3" />
-                    </div>
+                  {isPreScan && !isEarned && !isProcessing && badge.id === 'quickdraw' && (
+                    <Badge
+                      variant="success"
+                      className="absolute -top-1.5 -right-2 rounded-md px-1.5 py-0.5 text-[11px] font-medium bg-card border-[var(--success-border)] shadow-xs gap-1"
+                    >
+                      <Zap className="size-3" />
+                      <span>Fastest</span>
+                    </Badge>
+                  )}
+
+                  {isPreScan && !isEarned && !isProcessing && badge.id === 'pull-shark' && (
+                    <Badge
+                      variant="outline"
+                      className="absolute -top-1.5 -right-2 rounded-md px-1.5 py-0.5 text-[11px] font-medium bg-card border-border text-muted-foreground shadow-xs"
+                    >
+                      Up to ×4
+                    </Badge>
                   )}
 
                   {!isPreScan && isEarned && (
@@ -745,9 +825,15 @@ export const GitGlowCabinet: React.FC<GitGlowCabinetProps> = ({
                         <span>Indexing (hours)</span>
                       </Badge>
                     ) : isPreScan ? (
-                      <span className="inline-flex items-center justify-center gap-1.5 w-full h-9 px-3 rounded-lg bg-secondary/45 border border-border text-xs font-medium text-muted-foreground group-hover:text-foreground group-hover:bg-secondary transition-colors">
+                      <span
+                        className={`inline-flex items-center justify-center gap-1.5 w-full h-9 px-3 rounded-lg border text-xs font-medium transition-colors ${
+                          badge.id === 'quickdraw'
+                            ? 'bg-secondary border-primary/35 text-foreground group-hover:bg-primary group-hover:text-primary-foreground group-hover:border-primary'
+                            : 'bg-secondary/55 border-border text-foreground/90 group-hover:text-foreground group-hover:bg-secondary'
+                        }`}
+                      >
+                        <span>Preview Steps</span>
                         <ArrowRight className="size-3.5" />
-                        <span>Inspect ({badge.time})</span>
                       </span>
                     ) : (
                       <span className="inline-flex items-center justify-center gap-1.5 w-full h-9 px-3 rounded-lg bg-secondary/75 border border-border text-xs font-medium text-foreground group-hover:bg-primary group-hover:text-primary-foreground group-hover:border-primary transition-colors">
