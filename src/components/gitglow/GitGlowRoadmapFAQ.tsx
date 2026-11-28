@@ -88,19 +88,19 @@ export const GitGlowRoadmapFAQ: React.FC = () => {
   };
 
   return (
-    <section className="py-16 md:py-24 bg-background text-foreground border-t border-border/40">
-      <div className="max-w-[1200px] mx-auto px-4 sm:px-6 flex flex-col gap-20">
+    <section className="py-14 md:py-20 bg-background text-foreground border-t border-border/40">
+      <div className="max-w-[1200px] mx-auto px-4 sm:px-6 flex flex-col gap-16">
         {/* Part 1: Coming Soon Roadmap */}
         <div>
-          <div className="text-center max-w-xl mx-auto mb-10 flex flex-col items-center gap-3">
-            <Badge variant="info" className="px-3 py-1 rounded-full text-xs font-medium uppercase tracking-wider">
+          <div className="text-center max-w-xl mx-auto mb-10 flex flex-col items-center gap-2.5">
+            <div className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--info)] uppercase tracking-wider">
               <Sparkles className="size-3.5" />
               <span>Expansion Roadmap</span>
-            </Badge>
+            </div>
             <h3 className="text-2xl sm:text-3xl font-bold font-heading text-foreground">
               Upcoming Verified Tracks
             </h3>
-            <p className="text-xs sm:text-sm text-muted-foreground font-normal">
+            <p className="text-sm text-muted-foreground font-normal">
               We only build automation for truly achievable GitHub badges. No archived trophies or artificial star trades.
             </p>
           </div>
@@ -125,19 +125,19 @@ export const GitGlowRoadmapFAQ: React.FC = () => {
                         className="size-11 object-contain drop-shadow-md"
                       />
                     </picture>
-                    <Badge variant="info" className="text-[10px] font-medium">
+                    <Badge variant="info" className="text-xs font-medium">
                       {item.status}
                     </Badge>
                   </div>
                   <h4 className="font-semibold text-base text-foreground font-heading">{item.name}</h4>
-                  <div className="text-[11px] text-muted-foreground mt-0.5">{item.category} · {item.difficulty}</div>
+                  <div className="text-xs text-muted-foreground mt-0.5">{item.category} · {item.difficulty}</div>
                   <p className="text-xs text-muted-foreground font-normal mt-3 leading-relaxed">{item.description}</p>
                 </div>
 
                 <button
                   type="button"
                   onClick={() => handleNotify(item.name)}
-                  className={`w-full py-2.5 rounded-lg text-xs font-medium transition-colors flex items-center justify-center gap-1.5 cursor-pointer border ${
+                  className={`w-full h-10 rounded-lg text-xs font-medium transition-colors flex items-center justify-center gap-1.5 cursor-pointer border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                     notifiedBadges[item.name]
                       ? 'bg-[var(--success-surface)] text-[var(--success)] border-[var(--success-border)]'
                       : 'bg-secondary hover:bg-accent text-foreground border-border'
@@ -151,50 +151,48 @@ export const GitGlowRoadmapFAQ: React.FC = () => {
           </div>
         </div>
 
-        {/* Part 2: Honest FAQ */}
+        {/* Part 2: Unified Single-Container FAQ Accordion */}
         <div id="faq" className="max-w-3xl mx-auto w-full">
-          <div className="text-center mb-10 flex flex-col items-center gap-3">
-            <Badge variant="outline" className="px-3 py-1 rounded-full bg-card border-border text-xs font-medium text-muted-foreground uppercase tracking-wider">
+          <div className="text-center mb-8 flex flex-col items-center gap-2.5">
+            <div className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground uppercase tracking-wider">
               <HelpCircle className="size-3.5 text-primary" />
               <span>Honest Answers</span>
-            </Badge>
+            </div>
             <h3 className="text-2xl sm:text-3xl font-bold font-heading text-foreground">
               Frequently Asked Questions
             </h3>
-            <p className="text-xs sm:text-sm text-muted-foreground font-normal">
+            <p className="text-sm text-muted-foreground font-normal">
               Zero marketing fluff. Direct, transparent answers to every technical and security doubt.
             </p>
           </div>
 
-          <div className="flex flex-col gap-3">
+          <Card className="py-0 gap-0 divide-y divide-border overflow-hidden">
             {FAQS.map((faq, index) => {
               const isOpen = openIndex === index;
               return (
-                <Card
-                  key={index}
-                  className="py-0 gap-0 overflow-hidden transition-colors"
-                >
+                <div key={index}>
                   <button
                     type="button"
+                    aria-expanded={isOpen}
                     onClick={() => toggleFAQ(index)}
-                    className="w-full p-5 text-left flex items-center justify-between gap-4 cursor-pointer hover:bg-accent/40 transition-colors"
+                    className="w-full px-5 py-4 min-h-[56px] text-left flex items-center justify-between gap-4 cursor-pointer hover:bg-accent/35 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
                   >
                     <span className="font-semibold text-sm sm:text-base text-foreground font-heading">
                       {faq.question}
                     </span>
-                    <span className="p-1 rounded-md bg-secondary text-muted-foreground shrink-0">
+                    <span className="p-1.5 rounded-md bg-secondary text-muted-foreground shrink-0">
                       {isOpen ? <ChevronUp className="size-4" /> : <ChevronDown className="size-4" />}
                     </span>
                   </button>
                   {isOpen && (
-                    <div className="px-5 pb-5 pt-3 text-xs sm:text-sm text-muted-foreground leading-relaxed border-t border-border">
+                    <div className="px-5 pb-5 pt-2 text-xs sm:text-sm text-muted-foreground leading-relaxed">
                       {faq.answer}
                     </div>
                   )}
-                </Card>
+                </div>
               );
             })}
-          </div>
+          </Card>
         </div>
       </div>
     </section>

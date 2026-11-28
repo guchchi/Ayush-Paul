@@ -19,11 +19,11 @@ export const GitGlowFooter: React.FC<GitGlowFooterProps> = ({ onScan, isScanning
   };
 
   return (
-    <footer className="bg-background text-foreground pt-16 pb-12 border-t border-border/40">
-      <div className="max-w-[1200px] mx-auto px-4 sm:px-6 flex flex-col gap-16">
+    <footer className="bg-background text-foreground pt-14 pb-12 border-t border-border/40">
+      <div className="max-w-[1200px] mx-auto px-4 sm:px-6 flex flex-col gap-14">
         
         {/* Bottom Final CTA */}
-        <Card className="p-8 md:p-12 rounded-2xl text-center max-w-3xl w-full mx-auto flex flex-col gap-6 relative overflow-hidden">
+        <Card className="p-8 md:p-10 rounded-xl text-center max-w-3xl w-full mx-auto flex flex-col gap-5 relative overflow-hidden">
           <div className="flex flex-col gap-2">
             <h3 className="text-2xl sm:text-3xl font-bold font-heading text-foreground">
               Ready to Upgrade Your GitHub Profile?
@@ -33,14 +33,18 @@ export const GitGlowFooter: React.FC<GitGlowFooterProps> = ({ onScan, isScanning
             </p>
           </div>
 
-          <form onSubmit={handleBottomScan} className="flex flex-col sm:flex-row items-center justify-center gap-2 max-w-md w-full mx-auto">
+          <form onSubmit={handleBottomScan} className="flex flex-col sm:flex-row items-center justify-center gap-2.5 max-w-md w-full mx-auto">
             <div className="relative w-full">
+              <label htmlFor="footer-github-handle" className="sr-only">
+                GitHub username or profile URL
+              </label>
               <input
+                id="footer-github-handle"
                 type="text"
                 value={footerUsername}
                 onChange={(e) => setFooterUsername(e.target.value)}
                 placeholder="github.com/your-username"
-                className="w-full px-4 py-3 bg-background border border-input focus:border-ring rounded-xl text-sm text-foreground placeholder:text-muted-foreground outline-none transition-colors"
+                className="w-full h-11 px-4 bg-background border border-input focus:border-ring rounded-lg text-sm text-foreground placeholder:text-muted-foreground outline-none transition-colors"
                 autoCapitalize="none"
                 spellCheck="false"
               />
@@ -48,14 +52,14 @@ export const GitGlowFooter: React.FC<GitGlowFooterProps> = ({ onScan, isScanning
             <button
               type="submit"
               disabled={isScanning}
-              className="w-full sm:w-auto px-6 py-3 bg-primary hover:bg-primary/90 text-primary-foreground font-semibold text-xs uppercase tracking-wider rounded-xl transition-colors duration-150 flex items-center justify-center gap-1.5 shrink-0 cursor-pointer shadow-xs disabled:opacity-50"
+              className="w-full sm:w-auto h-11 px-6 bg-foreground hover:bg-foreground/90 text-background font-semibold text-xs rounded-lg transition-colors duration-150 flex items-center justify-center gap-1.5 shrink-0 cursor-pointer shadow-xs disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               <span>Scan Free</span>
               <ArrowRight className="size-3.5" />
             </button>
           </form>
 
-          <div className="text-[11px] text-muted-foreground flex items-center justify-center gap-2">
+          <div className="text-xs text-muted-foreground flex items-center justify-center gap-2">
             <ShieldCheck className="size-3.5 text-[var(--success)]" />
             <span>100% Free · No password needed · Official verified git events</span>
           </div>
@@ -142,7 +146,7 @@ export const GitGlowFooter: React.FC<GitGlowFooterProps> = ({ onScan, isScanning
         {/* Bottom Legal Disclaimer */}
         <div className="pt-8 border-t border-border flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-muted-foreground">
           <p className="text-xs text-muted-foreground font-normal">© 2026 GitGlow. An independent open-source blueprint project by Ayush Paul.</p>
-          <p className="text-[11px] text-muted-foreground font-normal">
+          <p className="text-xs text-muted-foreground font-normal">
             GitHub and the GitHub logo are registered trademarks of GitHub, Inc. GitGlow is not affiliated with GitHub, Inc.
           </p>
         </div>

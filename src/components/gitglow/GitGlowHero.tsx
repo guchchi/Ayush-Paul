@@ -143,7 +143,7 @@ export const GitGlowHero: React.FC<GitGlowHeroProps> = ({
   };
 
   return (
-    <section className="relative lg:min-h-[100svh] flex flex-col justify-center pt-[88px] pb-14 sm:pt-28 sm:pb-16 lg:pt-[108px] lg:pb-14 overflow-hidden bg-background text-foreground">
+    <section className="relative lg:min-h-[100svh] flex flex-col justify-center pt-[96px] pb-12 sm:pt-32 sm:pb-16 lg:pt-[112px] lg:pb-14 overflow-hidden bg-background text-foreground">
       {/* Subtle atmospheric glow */}
       <div
         className={`absolute top-1/3 right-1/4 w-[520px] h-[340px] blur-[120px] pointer-events-none rounded-full transition-opacity duration-500 ${
@@ -157,15 +157,12 @@ export const GitGlowHero: React.FC<GitGlowHeroProps> = ({
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
           {/* Left Column: High-Desire Copy & Scan Box */}
           <div className="lg:col-span-7 max-w-2xl mx-auto lg:mx-0 lg:max-w-none text-left">
-            <Badge
-              variant="outline"
-              className="px-3 py-1 rounded-full bg-card border-border text-xs font-medium text-muted-foreground"
-            >
+            <div className="inline-flex items-center gap-2 text-xs font-medium text-muted-foreground tracking-wide">
               <Sparkles className="size-3.5 text-primary shrink-0" />
               <span>Official GitHub Achievement Accelerator · Free Audit</span>
-            </Badge>
+            </div>
 
-            <h1 className="mt-4 sm:mt-5 text-[28px] sm:text-4xl lg:text-[36px] xl:text-[42px] font-bold font-heading tracking-tight text-foreground leading-[1.12]">
+            <h1 className="mt-3.5 sm:mt-4 text-[30px] sm:text-4xl lg:text-[42px] xl:text-[46px] font-bold font-heading tracking-tight text-foreground leading-[1.12]">
               Claim Official GitHub Badges.{' '}
               <br className="hidden sm:inline" />
               <span className="text-primary">
@@ -186,10 +183,14 @@ export const GitGlowHero: React.FC<GitGlowHeroProps> = ({
                 className="flex flex-col sm:flex-row items-stretch gap-3 max-w-xl"
               >
                 <div className="relative flex-1">
+                  <label htmlFor="hero-github-handle" className="sr-only">
+                    GitHub username or profile URL
+                  </label>
                   <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-muted-foreground">
-                    <Search className="size-5" />
+                    <Search className="size-4" />
                   </div>
                   <input
+                    id="hero-github-handle"
                     type="text"
                     value={usernameInput}
                     onChange={(e) => {
@@ -197,7 +198,7 @@ export const GitGlowHero: React.FC<GitGlowHeroProps> = ({
                       if (errorMsg) setErrorMsg('');
                     }}
                     placeholder="github.com/your-username"
-                    className="w-full pl-10 pr-4 py-3.5 bg-card border border-input focus:border-primary focus:ring-1 focus:ring-ring text-foreground placeholder:text-muted-foreground rounded-xl text-base transition-colors duration-200 outline-none"
+                    className="w-full h-12 pl-10 pr-4 bg-card border border-input focus:border-primary focus:ring-1 focus:ring-ring text-foreground placeholder:text-muted-foreground rounded-lg text-base transition-colors duration-200 outline-none"
                     autoCapitalize="none"
                     autoCorrect="off"
                     spellCheck="false"
@@ -206,7 +207,7 @@ export const GitGlowHero: React.FC<GitGlowHeroProps> = ({
                 <button
                   type="submit"
                   disabled={isScanning}
-                  className="px-6 py-3.5 bg-primary hover:bg-primary/90 text-primary-foreground font-semibold rounded-xl text-sm transition-all duration-150 flex items-center justify-center gap-2 shrink-0 active:scale-[0.98] disabled:opacity-50 cursor-pointer shadow-xs"
+                  className="h-12 px-6 bg-primary hover:bg-primary/90 text-primary-foreground font-semibold rounded-lg text-sm transition-all duration-150 flex items-center justify-center gap-2 shrink-0 active:scale-[0.98] disabled:opacity-50 cursor-pointer shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   {isScanning ? (
                     <>
@@ -229,14 +230,14 @@ export const GitGlowHero: React.FC<GitGlowHeroProps> = ({
                 <button
                   type="button"
                   onClick={() => handleQuickTry('octocat')}
-                  className="px-2.5 py-0.5 rounded-md bg-card hover:bg-secondary border border-border text-foreground transition-colors cursor-pointer"
+                  className="px-3 py-1.5 rounded-md bg-card hover:bg-secondary border border-border text-foreground transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   @octocat
                 </button>
                 <button
                   type="button"
                   onClick={() => handleQuickTry('torvalds')}
-                  className="px-2.5 py-0.5 rounded-md bg-card hover:bg-secondary border border-border text-foreground transition-colors cursor-pointer"
+                  className="px-3 py-1.5 rounded-md bg-card hover:bg-secondary border border-border text-foreground transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   @torvalds
                 </button>
@@ -268,7 +269,7 @@ export const GitGlowHero: React.FC<GitGlowHeroProps> = ({
                 setIsAutoPaused(false);
                 setHoveredBadgeId(null);
               }}
-              className={`relative w-full max-w-md py-0 gap-0 rounded-2xl overflow-hidden transition-all duration-500 ${
+              className={`relative w-full max-w-md py-0 gap-0 rounded-xl overflow-hidden transition-all duration-500 ${
                 isLitState
                   ? 'bg-card border-border hover:border-foreground/20 shadow-[0_24px_60px_rgba(0,0,0,0.5)]'
                   : 'bg-card/75 border-border/70 shadow-[0_14px_34px_rgba(0,0,0,0.4)]'
@@ -415,7 +416,7 @@ export const GitGlowHero: React.FC<GitGlowHeroProps> = ({
                   ) : (
                     <Badge
                       variant={previewMode === 'after' ? 'success' : 'outline'}
-                      className="uppercase tracking-wider text-[10px] font-semibold shrink-0"
+                      className="text-[11px] font-medium shrink-0"
                     >
                       {previewMode === 'after' ? '5 / 5 Unlocked' : 'Empty Shelf'}
                     </Badge>

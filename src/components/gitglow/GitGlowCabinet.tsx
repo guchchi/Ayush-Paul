@@ -182,6 +182,15 @@ export const GitGlowCabinet: React.FC<GitGlowCabinetProps> = ({
         ? AUTOMATED_BADGES.filter((b) => !earnedIds.includes(b.id))
         : AUTOMATED_BADGES.filter((b) => earnedIds.includes(b.id));
 
+  const desktopGridCols =
+    visibleBadges.length <= 2
+      ? 'md:grid-cols-2 max-w-2xl'
+      : visibleBadges.length === 3
+        ? 'md:grid-cols-3 max-w-4xl'
+        : visibleBadges.length === 4
+          ? 'md:grid-cols-4'
+          : 'md:grid-cols-5';
+
   const handleSwitchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!onAuditUsername) return;
@@ -227,26 +236,21 @@ export const GitGlowCabinet: React.FC<GitGlowCabinetProps> = ({
   return (
     <section
       id="cabinet"
-      className="scroll-mt-20 sm:scroll-mt-24 py-16 md:py-24 bg-background text-foreground"
+      className="scroll-mt-20 sm:scroll-mt-24 py-14 md:py-20 bg-background text-foreground"
     >
       <div className="max-w-[1200px] mx-auto px-4 sm:px-6 flex flex-col gap-7">
         {/* Section Header */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
           <div className="flex flex-col gap-3">
-            <div className="flex flex-wrap items-center gap-2 text-xs font-medium text-muted-foreground uppercase tracking-wider">
+            <div className="flex flex-wrap items-center gap-2 text-xs font-medium text-muted-foreground tracking-wide">
               <Trophy className="size-3.5 text-muted-foreground" />
-              <span>Achievement Trophies</span>
-              {isPreScan && !isScanning && (
-                <Badge variant="outline" className="text-[10px] font-medium">
-                  Ready to Audit
-                </Badge>
-              )}
+              <span className="uppercase tracking-wider">Achievement Trophies</span>
               {!isPreScan && !isScanning && (
-                <div className="inline-flex items-center gap-1.5 ml-0.5 normal-case tracking-normal">
-                  <Badge variant="success" className="text-[11px] font-medium">
+                <div className="inline-flex items-center gap-1.5 ml-0.5 tracking-normal">
+                  <Badge variant="success" className="text-xs font-medium">
                     {earnedCount} On Profile
                   </Badge>
-                  <Badge variant="outline" className="text-[11px] font-medium text-foreground/80">
+                  <Badge variant="outline" className="text-xs font-medium text-foreground/85">
                     {claimableCount} Claimable
                   </Badge>
                 </div>
@@ -254,7 +258,7 @@ export const GitGlowCabinet: React.FC<GitGlowCabinetProps> = ({
             </div>
 
             <div className="flex flex-wrap items-center gap-3">
-              <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold font-heading text-foreground tracking-tight">
+              <h2 className="text-2xl sm:text-3xl font-bold font-heading text-foreground tracking-tight">
                 {isScanning
                   ? 'Auditing GitHub Profile...'
                   : isPreScan
@@ -266,9 +270,9 @@ export const GitGlowCabinet: React.FC<GitGlowCabinetProps> = ({
                 <button
                   type="button"
                   onClick={() => setIsSwitchingHandle(true)}
-                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-secondary/55 hover:bg-secondary border border-border text-xs font-medium text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[34px] rounded-lg bg-secondary/55 hover:bg-secondary border border-border text-xs font-medium text-muted-foreground hover:text-foreground transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
-                  <RefreshCw className="size-3" />
+                  <RefreshCw className="size-3.5" />
                   <span>Switch handle</span>
                 </button>
               )}
@@ -276,27 +280,31 @@ export const GitGlowCabinet: React.FC<GitGlowCabinetProps> = ({
 
             {isSwitchingHandle && (
               <form onSubmit={handleSwitchSubmit} className="flex items-center gap-2 max-w-sm">
+                <label htmlFor="cabinet-switch-handle" className="sr-only">
+                  Enter GitHub username to audit
+                </label>
                 <input
+                  id="cabinet-switch-handle"
                   type="text"
                   value={switchInput}
                   onChange={(e) => setSwitchInput(e.target.value)}
                   placeholder="Enter your GitHub handle"
                   autoFocus
-                  className="flex-1 px-3 py-2 bg-card border border-input focus:border-ring rounded-lg text-sm text-foreground placeholder:text-muted-foreground outline-none transition-colors"
+                  className="flex-1 h-10 px-3 bg-card border border-input focus:border-ring rounded-lg text-sm text-foreground placeholder:text-muted-foreground outline-none transition-colors"
                   autoCapitalize="none"
                   autoCorrect="off"
                   spellCheck="false"
                 />
                 <button
                   type="submit"
-                  className="px-3.5 py-2 rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground font-semibold text-xs transition-colors cursor-pointer"
+                  className="h-10 px-4 rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground font-semibold text-xs transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   Audit
                 </button>
                 <button
                   type="button"
                   onClick={() => setIsSwitchingHandle(false)}
-                  className="px-2.5 py-2 rounded-lg bg-secondary hover:bg-accent border border-border text-xs text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
+                  className="h-10 px-3 rounded-lg bg-secondary hover:bg-accent border border-border text-xs text-muted-foreground hover:text-foreground transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   Cancel
                 </button>
@@ -471,7 +479,7 @@ export const GitGlowCabinet: React.FC<GitGlowCabinetProps> = ({
           )}
         </AnimatePresence>
 
-        {/* Recommended Quick Win Banner */}
+        {/* Recommended Quick Win Banner (Post-Audit State Only — avoids repeating Hero scan CTA) */}
         {isScanning ? (
           <Card className="py-4 px-5 gap-0 flex-row items-center">
             <Skeleton className="size-10 rounded-lg mr-3.5" />
@@ -480,41 +488,7 @@ export const GitGlowCabinet: React.FC<GitGlowCabinetProps> = ({
               <Skeleton className="w-64 max-w-full h-4" />
             </div>
           </Card>
-        ) : isPreScan ? (
-          <Card className="py-4 px-5 gap-4">
-            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-              <div className="flex items-center gap-3.5">
-                <div className="size-10 shrink-0 rounded-lg bg-secondary border border-border flex items-center justify-center">
-                  <Trophy className="size-4 text-primary" />
-                </div>
-                <div>
-                  <div className="text-[11px] font-medium text-muted-foreground uppercase tracking-wider">
-                    Start Your Free Audit
-                  </div>
-                  <div className="text-sm font-semibold text-foreground font-heading mt-0.5">
-                    Enter your GitHub username above to audit your profile &amp; claim missing
-                    badges
-                  </div>
-                </div>
-              </div>
-              <button
-                type="button"
-                onClick={() => {
-                  window.scrollTo({ top: 0, behavior: 'smooth' });
-                  setTimeout(() => {
-                    const input =
-                      document.querySelector<HTMLInputElement>('section input[type="text"]');
-                    input?.focus();
-                  }, 400);
-                }}
-                className="w-full sm:w-auto px-4 py-2.5 rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground font-semibold text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer shrink-0"
-              >
-                <span>Audit My Profile</span>
-                <ArrowRight className="size-3.5" />
-              </button>
-            </div>
-          </Card>
-        ) : isViewingAnotherAccount && connectedUsername && onAuditUsername ? (
+        ) : isPreScan ? null : isViewingAnotherAccount && connectedUsername && onAuditUsername ? (
           <Card className="py-4 px-5 gap-4 border-[var(--info-border)]">
             <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
               <div className="flex items-center gap-3.5">
@@ -628,7 +602,7 @@ export const GitGlowCabinet: React.FC<GitGlowCabinetProps> = ({
         )}
 
         {/* ─── DESKTOP: Restrained shadcn Gallery Grid ─── */}
-        <div className="hidden md:grid grid-cols-5 gap-4">
+        <div className={`hidden md:grid gap-4 ${desktopGridCols}`}>
           {visibleBadges.map((badge) => {
             if (isScanning) {
               return (
@@ -641,7 +615,7 @@ export const GitGlowCabinet: React.FC<GitGlowCabinetProps> = ({
                   <div className="w-full flex flex-col gap-2 items-center">
                     <Skeleton className="w-24 h-4" />
                     <Skeleton className="w-32 h-3" />
-                    <Skeleton className="w-full h-8 rounded-lg" />
+                    <Skeleton className="w-full h-9 rounded-lg" />
                   </div>
                 </Card>
               );
@@ -656,8 +630,17 @@ export const GitGlowCabinet: React.FC<GitGlowCabinetProps> = ({
             return (
               <Card
                 key={badge.id}
+                role="button"
+                tabIndex={0}
+                aria-label={`${badge.name}: ${cardCopy}`}
                 onClick={() => onSelectBadge(badge.id)}
-                className={`group relative p-5 gap-0 justify-between min-h-[282px] items-center text-center cursor-pointer transition-all duration-200 ${
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    onSelectBadge(badge.id);
+                  }
+                }}
+                className={`group relative p-5 gap-0 justify-between min-h-[282px] items-center text-center cursor-pointer transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                   isEarned
                     ? 'bg-card/85 border-border hover:border-[var(--success-border)] hover:bg-card'
                     : isProcessing
@@ -665,8 +648,8 @@ export const GitGlowCabinet: React.FC<GitGlowCabinetProps> = ({
                       : 'bg-card border-border hover:border-foreground/20 hover:bg-accent/35'
                 }`}
               >
-                {/* Top Metadata Line (Clean typographic contrast — zero extra boxes) */}
-                <div className="w-full flex items-center justify-between text-[11px] text-muted-foreground">
+                {/* Top Metadata Line (Readable >= 12px floor) */}
+                <div className="w-full flex items-center justify-between text-xs text-muted-foreground">
                   <span className="font-medium">{badge.difficulty}</span>
                   <span className="inline-flex items-center gap-1 font-code tabular-nums">
                     <Clock className="size-3 text-muted-foreground/75" />
@@ -695,7 +678,7 @@ export const GitGlowCabinet: React.FC<GitGlowCabinetProps> = ({
                           : isProcessing
                             ? 'scale-95 opacity-80'
                             : isPreScan
-                              ? 'grayscale opacity-75 group-hover:grayscale-0 group-hover:opacity-100'
+                              ? 'opacity-85 group-hover:opacity-100'
                               : 'opacity-90 group-hover:opacity-100'
                       }`}
                     />
@@ -708,10 +691,8 @@ export const GitGlowCabinet: React.FC<GitGlowCabinetProps> = ({
                   )}
 
                   {isPreScan && !isEarned && !isProcessing && (
-                    <div className="absolute inset-0 flex items-center justify-center rounded-full bg-background/30 group-hover:bg-transparent transition-colors">
-                      <div className="size-7 rounded-full bg-card border border-border flex items-center justify-center text-muted-foreground group-hover:text-foreground shadow-xs transition-colors">
-                        <Lock className="size-3.5" />
-                      </div>
+                    <div className="absolute -top-0.5 -right-0.5 size-5 rounded-md bg-card border border-border flex items-center justify-center text-muted-foreground group-hover:text-foreground shadow-xs transition-colors">
+                      <Lock className="size-3" />
                     </div>
                   )}
 
@@ -720,7 +701,7 @@ export const GitGlowCabinet: React.FC<GitGlowCabinetProps> = ({
                       {pullSharkShortTier ? (
                         <Badge
                           variant="success"
-                          className="rounded-full px-1.5 py-0.5 text-[10px] font-bold bg-card border-[var(--success-border)] shadow-xs"
+                          className="rounded-md px-1.5 py-0.5 text-[11px] font-bold bg-card border-[var(--success-border)] shadow-xs"
                         >
                           {pullSharkShortTier}
                         </Badge>
@@ -739,7 +720,7 @@ export const GitGlowCabinet: React.FC<GitGlowCabinetProps> = ({
                     <h3 className="font-semibold text-sm font-heading text-foreground tracking-tight">
                       {badge.name}
                     </h3>
-                    <p className="text-[11px] text-muted-foreground font-normal mt-1 leading-snug line-clamp-2 min-h-[30px]">
+                    <p className="text-xs text-muted-foreground font-normal mt-1 leading-snug line-clamp-2 min-h-[34px]">
                       {cardCopy}
                     </p>
                   </div>
@@ -748,7 +729,7 @@ export const GitGlowCabinet: React.FC<GitGlowCabinetProps> = ({
                     {isEarned ? (
                       <Badge
                         variant="success"
-                        className="w-full py-1.5 rounded-lg text-[11px] font-medium justify-center"
+                        className="w-full h-9 rounded-lg text-xs font-medium justify-center"
                       >
                         <CheckCircle2 className="size-3.5" />
                         <span>
@@ -758,20 +739,20 @@ export const GitGlowCabinet: React.FC<GitGlowCabinetProps> = ({
                     ) : isProcessing ? (
                       <Badge
                         variant="info"
-                        className="w-full py-1.5 rounded-lg text-[11px] font-medium justify-center animate-pulse"
+                        className="w-full h-9 rounded-lg text-xs font-medium justify-center animate-pulse"
                       >
                         <span className="size-1.5 rounded-full bg-[var(--info)]" />
                         <span>Indexing (hours)</span>
                       </Badge>
                     ) : isPreScan ? (
-                      <span className="inline-flex items-center justify-center gap-1.5 w-full py-1.5 px-3 rounded-lg bg-secondary/45 border border-border text-[11px] font-medium text-muted-foreground group-hover:text-foreground group-hover:bg-secondary transition-colors">
-                        <ArrowRight className="size-3" />
+                      <span className="inline-flex items-center justify-center gap-1.5 w-full h-9 px-3 rounded-lg bg-secondary/45 border border-border text-xs font-medium text-muted-foreground group-hover:text-foreground group-hover:bg-secondary transition-colors">
+                        <ArrowRight className="size-3.5" />
                         <span>Inspect ({badge.time})</span>
                       </span>
                     ) : (
-                      <span className="inline-flex items-center justify-center gap-1.5 w-full py-2 px-3 rounded-lg bg-secondary/75 border border-border text-xs font-medium text-foreground group-hover:bg-primary group-hover:text-primary-foreground group-hover:border-primary transition-colors">
+                      <span className="inline-flex items-center justify-center gap-1.5 w-full h-9 px-3 rounded-lg bg-secondary/75 border border-border text-xs font-medium text-foreground group-hover:bg-primary group-hover:text-primary-foreground group-hover:border-primary transition-colors">
                         <span>Preview &amp; Claim</span>
-                        <ArrowRight className="size-3" />
+                        <ArrowRight className="size-3.5" />
                       </span>
                     )}
                   </div>
@@ -794,7 +775,7 @@ export const GitGlowCabinet: React.FC<GitGlowCabinetProps> = ({
                       <Skeleton className="w-36 h-3" />
                     </div>
                   </div>
-                  <Skeleton className="w-16 h-7 rounded-md" />
+                  <Skeleton className="w-16 h-8 rounded-lg" />
                 </Card>
               );
             }
@@ -808,8 +789,17 @@ export const GitGlowCabinet: React.FC<GitGlowCabinetProps> = ({
             return (
               <Card
                 key={badge.id}
+                role="button"
+                tabIndex={0}
+                aria-label={`${badge.name}: ${cardCopy}`}
                 onClick={() => onSelectBadge(badge.id)}
-                className={`p-4 flex-row items-center justify-between gap-3 transition-colors duration-150 active:scale-[0.99] cursor-pointer min-h-[56px] ${
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    onSelectBadge(badge.id);
+                  }
+                }}
+                className={`p-4 flex-row items-center justify-between gap-3 transition-colors duration-150 active:scale-[0.99] cursor-pointer min-h-[64px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                   isEarned
                     ? 'bg-card/85 border-border'
                     : isProcessing
@@ -838,7 +828,7 @@ export const GitGlowCabinet: React.FC<GitGlowCabinetProps> = ({
                             : isProcessing
                               ? 'opacity-85'
                               : isPreScan
-                                ? 'grayscale opacity-75'
+                                ? 'opacity-85'
                                 : 'opacity-95'
                         }`}
                       />
@@ -853,15 +843,15 @@ export const GitGlowCabinet: React.FC<GitGlowCabinetProps> = ({
                     <div className="font-semibold text-sm text-foreground font-heading truncate flex items-center gap-1.5">
                       <span>{badge.name}</span>
                       {isEarned && pullSharkShortTier && (
-                        <Badge variant="success" className="text-[10px] px-1.5 py-0">
+                        <Badge variant="success" className="text-[11px] px-1.5 py-0">
                           {pullSharkShortTier}
                         </Badge>
                       )}
                     </div>
-                    <div className="text-[11px] text-muted-foreground truncate mt-0.5">
+                    <div className="text-xs text-muted-foreground truncate mt-0.5">
                       {cardCopy}
                     </div>
-                    <div className="text-[10px] text-muted-foreground/80 flex items-center gap-1.5 mt-0.5 tabular-nums">
+                    <div className="text-xs text-muted-foreground/80 flex items-center gap-1.5 mt-0.5 tabular-nums">
                       <span>{badge.difficulty}</span>
                       <span>·</span>
                       <span>{badge.time}</span>
@@ -871,17 +861,17 @@ export const GitGlowCabinet: React.FC<GitGlowCabinetProps> = ({
 
                 <div className="shrink-0">
                   {isEarned ? (
-                    <Badge variant="success" className="px-2.5 py-1 text-[11px] font-medium">
+                    <Badge variant="success" className="px-3 h-9 text-xs font-medium">
                       Earned
                     </Badge>
                   ) : isProcessing ? (
-                    <Badge variant="info" className="px-2.5 py-1 text-[11px] font-medium">
+                    <Badge variant="info" className="px-3 h-9 text-xs font-medium">
                       Pending
                     </Badge>
                   ) : (
-                    <span className="px-3 py-1.5 rounded-lg bg-secondary border border-border text-foreground font-medium text-[11px] inline-flex items-center gap-1">
+                    <span className="px-3 h-9 rounded-lg bg-secondary border border-border text-foreground font-medium text-xs inline-flex items-center gap-1">
                       <span>Preview</span>
-                      <ArrowRight className="size-3" />
+                      <ArrowRight className="size-3.5" />
                     </span>
                   )}
                 </div>

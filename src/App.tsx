@@ -134,7 +134,7 @@ export default function App() {
     <ErrorBoundary>
       <ScrollToTop />
       <div className="font-sans selection:bg-brand-primary/30 selection:text-brand-primary bg-bg-primary min-h-screen w-full text-text-primary">
-        <CursorFollower />
+        {!isGitGlowRoute && <CursorFollower />}
         
         {!isConfigured && showConfigWarning && (
             <FirebaseConfigWarning 
