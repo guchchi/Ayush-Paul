@@ -256,9 +256,9 @@ export const GitGlowCabinet: React.FC<GitGlowCabinetProps> = ({
       <div className="max-w-[1200px] mx-auto px-4 sm:px-6 flex flex-col gap-8">
         {/* Section Header */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
-          <div className="flex flex-col gap-3.5">
+          <div className="flex flex-col gap-2.5">
             <div className="flex flex-wrap items-center gap-2.5">
-              <span className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-primary text-primary-foreground text-[10px] font-bold uppercase tracking-[0.2em] shadow-xs w-fit">
+              <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-primary/10 text-primary border border-primary/25 text-[10px] font-bold uppercase tracking-[0.2em] w-fit">
                 <Trophy className="size-3" />
                 <span>Achievement Trophies</span>
               </span>
@@ -279,7 +279,7 @@ export const GitGlowCabinet: React.FC<GitGlowCabinetProps> = ({
                 {isScanning
                   ? 'Auditing GitHub Profile...'
                   : isPreScan
-                    ? '5 Official Badges You Can Unlock Today'
+                    ? 'Claim Your Missing GitHub Badges'
                     : `@${username}’s Achievement Cabinet`}
               </h2>
 
@@ -386,16 +386,8 @@ export const GitGlowCabinet: React.FC<GitGlowCabinetProps> = ({
                 </div>
               </div>
             ) : (
-              <p className="text-sm sm:text-base text-muted-foreground max-w-xl font-normal">
-                Click any badge to launch its 1-click sandbox blueprint or copy the{' '}
-                <code className="text-foreground font-code text-xs bg-secondary px-1.5 py-0.5 rounded">
-                  git
-                </code>{' '}
-                &amp;{' '}
-                <code className="text-foreground font-code text-xs bg-secondary px-1.5 py-0.5 rounded">
-                  gh
-                </code>{' '}
-                commands, or enter your handle to check which ones you’re missing.
+              <p className="text-sm sm:text-base text-muted-foreground max-w-xl font-normal mt-0.5">
+                Pick any badge below to claim in 1 click, or copy the commands to run locally.
               </p>
             )}
           </div>
