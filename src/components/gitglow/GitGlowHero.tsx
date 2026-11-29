@@ -157,7 +157,7 @@ export const GitGlowHero: React.FC<GitGlowHeroProps> = ({
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
           {/* Left Column: High-Desire Copy & Scan Box */}
           <div className="lg:col-span-7 max-w-2xl mx-auto lg:mx-0 lg:max-w-none text-left">
-            <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary text-primary-foreground text-[10px] font-bold uppercase tracking-[0.2em] shadow-xs">
+            <span className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-primary/10 text-primary border border-primary/25 text-[10px] font-bold uppercase tracking-[0.2em]">
               <Sparkles className="size-3 shrink-0" />
               <span>Free GitHub Audit · Zero Private Access</span>
             </span>
@@ -165,7 +165,7 @@ export const GitGlowHero: React.FC<GitGlowHeroProps> = ({
             <h1 className="mt-5 sm:mt-6 text-[32px] sm:text-5xl lg:text-[46px] xl:text-[52px] font-extrabold font-heading tracking-tight text-foreground leading-[1.08]">
               Claim Official GitHub Badges.{' '}
               <br className="hidden sm:inline" />
-              <span className="text-primary">
+              <span className="font-editorial-serif italic font-normal text-primary">
                 Make Your Profile <span className="sm:whitespace-nowrap">Stand Out.</span>
               </span>
             </h1>
@@ -198,7 +198,7 @@ export const GitGlowHero: React.FC<GitGlowHeroProps> = ({
                       if (errorMsg) setErrorMsg('');
                     }}
                     placeholder="github.com/your-username"
-                    className="w-full h-13 pl-11 pr-5 bg-card border border-input focus:border-primary focus:ring-1 focus:ring-ring text-foreground placeholder:text-muted-foreground rounded-full text-sm sm:text-base transition-colors duration-200 outline-none"
+                    className="w-full h-13 pl-11 pr-5 bg-white/[0.045] border border-white/12 focus:border-primary/70 focus:ring-1 focus:ring-ring text-foreground placeholder:text-muted-foreground rounded-full text-sm sm:text-base transition-colors duration-200 outline-none backdrop-blur-md"
                     autoCapitalize="none"
                     autoCorrect="off"
                     spellCheck="false"
@@ -230,14 +230,14 @@ export const GitGlowHero: React.FC<GitGlowHeroProps> = ({
                 <button
                   type="button"
                   onClick={() => handleQuickTry('octocat')}
-                  className="px-3.5 py-1.5 rounded-full bg-card hover:bg-secondary border border-border text-foreground transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  className="px-3.5 py-1.5 rounded-full bg-white/[0.045] hover:bg-white/[0.1] border border-white/12 text-foreground transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   @octocat
                 </button>
                 <button
                   type="button"
                   onClick={() => handleQuickTry('torvalds')}
-                  className="px-3.5 py-1.5 rounded-full bg-card hover:bg-secondary border border-border text-foreground transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  className="px-3.5 py-1.5 rounded-full bg-white/[0.045] hover:bg-white/[0.1] border border-white/12 text-foreground transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   @torvalds
                 </button>
@@ -269,10 +269,10 @@ export const GitGlowHero: React.FC<GitGlowHeroProps> = ({
                 setIsAutoPaused(false);
                 setHoveredBadgeId(null);
               }}
-              className={`relative w-full max-w-md py-0 gap-0 rounded-3xl overflow-hidden transition-all duration-500 ${
+              className={`relative w-full max-w-md py-0 gap-0 rounded-3xl overflow-hidden bg-transparent gitglow-glass-panel transition-all duration-500 ${
                 isLitState
-                  ? 'bg-card border-border hover:border-foreground/20 shadow-[0_24px_60px_rgba(0,0,0,0.5)]'
-                  : 'bg-card/75 border-border/70 shadow-[0_14px_34px_rgba(0,0,0,0.4)]'
+                  ? 'hover:border-primary/40 shadow-[0_24px_60px_rgba(0,0,0,0.55)]'
+                  : 'opacity-90'
               }`}
             >
               {/* Subtle top hairline accent */}

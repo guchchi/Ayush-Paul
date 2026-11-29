@@ -88,19 +88,43 @@ export const GitGlowRoadmapFAQ: React.FC = () => {
   };
 
   return (
-    <section className="py-14 md:py-20 bg-background text-foreground border-t border-border/40">
-      <div className="max-w-[1200px] mx-auto px-4 sm:px-6 flex flex-col gap-16">
+    <section
+      id="roadmap"
+      className="relative overflow-hidden scroll-mt-20 sm:scroll-mt-24 py-16 md:py-24 bg-background text-foreground border-t border-border/40"
+    >
+      {/* Ambient Light Orbs matching Cabinet & How It Works */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute top-16 left-[4%] w-[520px] h-[360px] rounded-full opacity-60 blur-3xl"
+        style={{
+          background:
+            'radial-gradient(circle at 45% 45%, oklch(0.895 0.165 122 / 0.12) 0%, transparent 72%)',
+        }}
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute bottom-16 right-[6%] w-[480px] h-[340px] rounded-full opacity-55 blur-3xl"
+        style={{
+          background:
+            'radial-gradient(circle at 55% 55%, oklch(0.62 0.16 250 / 0.11) 0%, transparent 72%)',
+        }}
+      />
+
+      <div className="relative max-w-[1200px] mx-auto px-4 sm:px-6 flex flex-col gap-16">
         {/* Part 1: Coming Soon Roadmap */}
         <div>
-          <div className="text-center max-w-xl mx-auto mb-12 flex flex-col items-center gap-4">
-            <span className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-primary text-primary-foreground text-[10px] font-bold uppercase tracking-[0.2em] shadow-xs">
+          <div className="text-center max-w-xl mx-auto mb-12 flex flex-col items-center gap-3.5">
+            <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-primary/10 text-primary border border-primary/25 text-[10px] font-bold uppercase tracking-[0.2em]">
               <Sparkles className="size-3" />
               <span>Expansion Roadmap</span>
             </span>
             <h3 className="text-3xl sm:text-4xl font-extrabold font-heading text-foreground tracking-tight">
-              Upcoming Verified Tracks
+              Upcoming{' '}
+              <span className="font-editorial-serif italic font-normal text-primary">
+                Verified Tracks
+              </span>
             </h3>
-            <p className="text-sm sm:text-base text-muted-foreground font-medium leading-relaxed">
+            <p className="text-sm sm:text-base text-muted-foreground font-normal leading-relaxed">
               We only build automation for truly achievable GitHub badges. No archived trophies or artificial star trades.
             </p>
           </div>
@@ -109,23 +133,25 @@ export const GitGlowRoadmapFAQ: React.FC = () => {
             {UPCOMING_BADGES.map((item) => (
               <Card
                 key={item.name}
-                className="group relative overflow-hidden p-7 rounded-3xl flex flex-col justify-between gap-6 transition-all duration-300 hover:border-primary/70 hover:-translate-y-1.5 hover:shadow-[0_16px_40px_-10px_rgba(209,243,77,0.18)]"
+                className="group relative overflow-hidden p-7 rounded-3xl flex flex-col justify-between gap-6 transition-[transform,border-color,box-shadow,background] duration-300 bg-transparent gitglow-glass-card gitglow-glass-card-claimable hover:-translate-y-1.5"
               >
-                <div className="pointer-events-none absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent via-foreground/15 group-hover:via-primary/80 to-transparent transition-all duration-300" />
+                <div className="pointer-events-none absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent via-white/20 group-hover:via-primary/80 to-transparent transition-all duration-300" />
                 <div>
                   <div className="flex items-center justify-between mb-5">
-                    <picture>
-                      <source type="image/webp" srcSet={item.webpImage} />
-                      <img
-                        src={item.image}
-                        alt={`GitHub ${item.name} Achievement Badge`}
-                        width={48}
-                        height={48}
-                        loading="lazy"
-                        decoding="async"
-                        className="size-12 object-contain drop-shadow-md transition-transform duration-300 group-hover:scale-110"
-                      />
-                    </picture>
+                    <div className="size-14 rounded-full gitglow-medal-stage flex items-center justify-center">
+                      <picture>
+                        <source type="image/webp" srcSet={item.webpImage} />
+                        <img
+                          src={item.image}
+                          alt={`GitHub ${item.name} Achievement Badge`}
+                          width={44}
+                          height={44}
+                          loading="lazy"
+                          decoding="async"
+                          className="size-11 object-contain drop-shadow-md transition-transform duration-300 group-hover:scale-110"
+                        />
+                      </picture>
+                    </div>
                     <Badge
                       variant="info"
                       className="rounded-full px-3 py-1 text-[11px] font-semibold"
@@ -139,7 +165,7 @@ export const GitGlowRoadmapFAQ: React.FC = () => {
                   <div className="text-xs font-medium text-muted-foreground mt-1">
                     {item.category} · {item.difficulty}
                   </div>
-                  <p className="text-sm text-muted-foreground font-medium mt-4 leading-relaxed">
+                  <p className="text-sm text-muted-foreground font-normal mt-4 leading-relaxed">
                     {item.description}
                   </p>
                 </div>
@@ -150,7 +176,7 @@ export const GitGlowRoadmapFAQ: React.FC = () => {
                   className={`w-full h-11 rounded-full text-[11px] font-bold uppercase tracking-widest transition-all duration-200 flex items-center justify-center gap-1.5 cursor-pointer border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                     notifiedBadges[item.name]
                       ? 'bg-[var(--success-surface)] text-[var(--success)] border-[var(--success-border)]'
-                      : 'bg-secondary border-border text-foreground group-hover:bg-primary group-hover:text-primary-foreground group-hover:border-primary'
+                      : 'bg-white/[0.06] border-white/12 text-foreground group-hover:bg-primary group-hover:text-primary-foreground group-hover:border-primary'
                   }`}
                 >
                   <Bell className="size-3.5" />
@@ -163,20 +189,23 @@ export const GitGlowRoadmapFAQ: React.FC = () => {
 
         {/* Part 2: Unified Single-Container FAQ Accordion */}
         <div id="faq" className="max-w-3xl mx-auto w-full">
-          <div className="text-center mb-10 flex flex-col items-center gap-4">
-            <span className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-primary text-primary-foreground text-[10px] font-bold uppercase tracking-[0.2em] shadow-xs">
+          <div className="text-center mb-10 flex flex-col items-center gap-3.5">
+            <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-primary/10 text-primary border border-primary/25 text-[10px] font-bold uppercase tracking-[0.2em]">
               <HelpCircle className="size-3" />
               <span>Honest Answers</span>
             </span>
             <h3 className="text-3xl sm:text-4xl font-extrabold font-heading text-foreground tracking-tight">
-              Frequently Asked Questions
+              Frequently Asked{' '}
+              <span className="font-editorial-serif italic font-normal text-primary">
+                Questions
+              </span>
             </h3>
-            <p className="text-sm sm:text-base text-muted-foreground font-medium leading-relaxed">
+            <p className="text-sm sm:text-base text-muted-foreground font-normal leading-relaxed">
               Zero marketing fluff. Direct, transparent answers to every technical and security doubt.
             </p>
           </div>
 
-          <Card className="py-0 gap-0 divide-y divide-border overflow-hidden">
+          <Card className="py-0 gap-0 rounded-3xl bg-transparent gitglow-glass-panel divide-y divide-white/10 overflow-hidden">
             {FAQS.map((faq, index) => {
               const isOpen = openIndex === index;
               return (
