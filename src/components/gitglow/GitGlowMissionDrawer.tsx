@@ -124,7 +124,7 @@ export const GitGlowMissionDrawer: React.FC<GitGlowMissionDrawerProps> = ({
   return createPortal(
     <div
       data-lenis-prevent
-      className="gitglow-theme fixed inset-0 z-[100] overflow-hidden"
+      className="gitglow-theme fixed inset-0 z-[1100] overflow-hidden"
     >
       {/* Backdrop */}
       <motion.div
