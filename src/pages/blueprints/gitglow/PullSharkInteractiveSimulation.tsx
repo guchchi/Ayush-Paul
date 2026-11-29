@@ -69,6 +69,19 @@ export const PullSharkInteractiveSimulation: React.FC<PullSharkInteractiveSimula
   const [prNumber, setPrNumber] = useState<number>(1);
   const [branchName, setBranchName] = useState<string>('feat/contributor-profile');
   const [logs, setLogs] = useState<Array<{ text: string; type?: 'info' | 'success' | 'cmd' | 'error' }>>([]);
+  const appendStoreLog = useGitGlowStore((s) => s.appendLog);
+  const clearStoreLogs = useGitGlowStore((s) => s.clearLogs);
+  const syncedLogCountRef = React.useRef(0);
+  React.useEffect(() => {
+    if (logs.length < syncedLogCountRef.current) {
+      clearStoreLogs('pull-shark');
+      syncedLogCountRef.current = 0;
+    }
+    while (syncedLogCountRef.current < logs.length) {
+      appendStoreLog('pull-shark', logs[syncedLogCountRef.current].text);
+      syncedLogCountRef.current += 1;
+    }
+  }, [logs, appendStoreLog, clearStoreLogs]);
   const [showRewardModal, setShowRewardModal] = useState<boolean>(false);
 
   // Connect GitHub
@@ -270,7 +283,7 @@ export const PullSharkInteractiveSimulation: React.FC<PullSharkInteractiveSimula
                 simState === 'verified'
                   ? 'bg-primary text-primary-foreground'
                   : simState === 'merged' || simState === 'pr_opened'
-                  ? 'bg-blue-100 text-blue-800'
+                  ? 'bg-sky-500/15 text-sky-200'
                   : 'bg-white/[0.03] border border-white/10 text-primary'
               )}
             >
@@ -297,7 +310,7 @@ export const PullSharkInteractiveSimulation: React.FC<PullSharkInteractiveSimula
                     simState === 'verified'
                       ? 'bg-primary text-primary-foreground'
                       : simState === 'merged'
-                      ? 'bg-emerald-100 text-emerald-300'
+                      ? 'bg-emerald-500/15 text-emerald-300'
                       : 'bg-primary/[0.08] text-primary border border-primary/25'
                   )}
                 >
@@ -388,7 +401,7 @@ export const PullSharkInteractiveSimulation: React.FC<PullSharkInteractiveSimula
       </div>
 
       {authError && (
-        <div className="p-3.5 rounded-2xl bg-rose-50 border border-rose-200 text-xs text-rose-700 flex items-center gap-2">
+        <div className="p-3.5 rounded-2xl bg-rose-500/10 border border-rose-500/25 text-xs text-rose-300 flex items-center gap-2">
           <AlertTriangle size={15} className="shrink-0" />
           <span>{authError}</span>
         </div>
@@ -439,7 +452,7 @@ export const PullSharkInteractiveSimulation: React.FC<PullSharkInteractiveSimula
             simState === 'merged' || simState === 'verified'
               ? 'bg-primary/[0.08] border-primary/25'
               : simState === 'pr_opened'
-              ? 'bg-blue-50 border-blue-300 ring-2 ring-blue-300/50 shadow-md'
+              ? 'bg-sky-500/10 border-blue-300 ring-2 ring-blue-300/50 shadow-md'
               : 'bg-white/[0.04] border-white/10 opacity-60'
           )}
         >
@@ -516,7 +529,7 @@ export const PullSharkInteractiveSimulation: React.FC<PullSharkInteractiveSimula
             <span className="w-2.5 h-2.5 rounded-full bg-red-500/80" />
             <span className="w-2.5 h-2.5 rounded-full bg-amber-500/100/80" />
             <span className="w-2.5 h-2.5 rounded-full bg-emerald-500/100/80" />
-            <span className="text-[11px] font-mono text-slate-400 ml-1">
+            <span className="text-[11px] font-mono text-muted-foreground/80 ml-1">
               gitglow-runner@{connectedUser ? connectedUser.githubUsername : targetUsername}:{activeRepoName}
             </span>
           </div>
@@ -524,7 +537,7 @@ export const PullSharkInteractiveSimulation: React.FC<PullSharkInteractiveSimula
           {logs.length > 0 && (
             <button
               onClick={resetSimulation}
-              className="text-[10px] font-mono text-slate-400 hover:text-white flex items-center gap-1 cursor-pointer"
+              className="text-[10px] font-mono text-muted-foreground/80 hover:text-white flex items-center gap-1 cursor-pointer"
             >
               <RotateCcw size={10} />
               <span>Reset</span>
@@ -534,7 +547,7 @@ export const PullSharkInteractiveSimulation: React.FC<PullSharkInteractiveSimula
 
         <div className="h-44 overflow-y-auto font-mono text-[11px] leading-relaxed space-y-1.5 text-slate-300">
           {logs.length === 0 ? (
-            <div className="text-slate-500 py-6 text-center">
+            <div className="text-muted-foreground py-6 text-center">
               {connectedUser
                 ? 'Click "Execute: Open Real PR" above to start live Pull Shark execution!'
                 : 'Connect your GitHub account above to begin.'}
@@ -550,7 +563,7 @@ export const PullSharkInteractiveSimulation: React.FC<PullSharkInteractiveSimula
                     ? 'text-[#D7FF36] font-bold'
                     : log.type === 'error'
                     ? 'text-rose-400'
-                    : 'text-slate-400'
+                    : 'text-muted-foreground/80'
                 )}
               >
                 {log.text}

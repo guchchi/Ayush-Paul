@@ -154,6 +154,19 @@ export const PairExtraordinaireInteractiveSimulation: React.FC<PairExtraordinair
   const [prNumber, setPrNumber] = useState<number>(1);
   const [branchName, setBranchName] = useState<string>('feat/pair-collab');
   const [logs, setLogs] = useState<Array<{ text: string; type?: 'info' | 'success' | 'cmd' | 'error' }>>([]);
+  const appendStoreLog = useGitGlowStore((s) => s.appendLog);
+  const clearStoreLogs = useGitGlowStore((s) => s.clearLogs);
+  const syncedLogCountRef = React.useRef(0);
+  React.useEffect(() => {
+    if (logs.length < syncedLogCountRef.current) {
+      clearStoreLogs('pair-extraordinaire');
+      syncedLogCountRef.current = 0;
+    }
+    while (syncedLogCountRef.current < logs.length) {
+      appendStoreLog('pair-extraordinaire', logs[syncedLogCountRef.current].text);
+      syncedLogCountRef.current += 1;
+    }
+  }, [logs, appendStoreLog, clearStoreLogs]);
   const [showRewardModal, setShowRewardModal] = useState<boolean>(false);
 
   // Connect GitHub
@@ -490,7 +503,7 @@ export const PairExtraordinaireInteractiveSimulation: React.FC<PairExtraordinair
                     LIVE ON PROFILE
                   </span>
                 ) : isQueuedOnGitHub ? (
-                  <span className="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-300 border border-amber-500/30 text-[10px] font-mono font-bold uppercase tracking-wider flex items-center gap-1 shadow-2xs">
+                  <span className="px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30 text-[10px] font-mono font-bold uppercase tracking-wider flex items-center gap-1 shadow-2xs">
                     <Clock size={11} className="text-amber-600" />
                     INDEXING QUEUED (24–72H)
                   </span>
@@ -558,7 +571,7 @@ export const PairExtraordinaireInteractiveSimulation: React.FC<PairExtraordinair
               <button
                 type="button"
                 onClick={() => refreshLiveAchievements(connectedUser?.githubUsername || targetUsername)}
-                className="px-2.5 py-1 rounded-xl bg-white/[0.04] border border-amber-500/30 text-amber-300 hover:bg-amber-100 text-[11px] font-bold flex items-center gap-1 transition-all cursor-pointer shadow-2xs"
+                className="px-2.5 py-1 rounded-xl bg-white/[0.04] border border-amber-500/30 text-amber-300 hover:bg-amber-500/15 text-[11px] font-bold flex items-center gap-1 transition-all cursor-pointer shadow-2xs"
               >
                 <RefreshCw size={11} />
                 <span>Check Live Status</span>
@@ -587,7 +600,7 @@ export const PairExtraordinaireInteractiveSimulation: React.FC<PairExtraordinair
               </span>
             </div>
             <p className="text-[11.5px] text-[#047857] leading-relaxed">
-              No need to find a friend or create a second GitHub account! GitGlow's autonomous partner (<code className="bg-emerald-100/70 px-1 py-0.5 rounded text-emerald-300 font-bold">@gitglow-agent</code>) serves as your official co-author. Clean RFC Git trailers and standard merge commits ensure both accounts are attributed on your default branch.
+              No need to find a friend or create a second GitHub account! GitGlow's autonomous partner (<code className="bg-emerald-500/15 px-1 py-0.5 rounded text-emerald-300 font-bold">@gitglow-agent</code>) serves as your official co-author. Clean RFC Git trailers and standard merge commits ensure both accounts are attributed on your default branch.
             </p>
           </div>
         </div>
@@ -948,12 +961,12 @@ export const PairExtraordinaireInteractiveSimulation: React.FC<PairExtraordinair
             </div>
             <div className="space-y-1">
               <div className="flex items-center gap-2 flex-wrap">
-                <h4 className="text-sm font-extrabold text-slate-900">All Done! PR Successfully Merged</h4>
+                <h4 className="text-sm font-extrabold text-foreground">All Done! PR Successfully Merged</h4>
                 <span className="px-2 py-0.5 rounded-full bg-emerald-200 text-emerald-300 text-[10px] font-mono font-bold uppercase">
                   24–72h Indexing Window
                 </span>
               </div>
-              <p className="text-xs text-slate-700 leading-relaxed max-w-xl">
+              <p className="text-xs text-foreground/85 leading-relaxed max-w-xl">
                 Aapka kaam 100% complete ho chuka hai! PR default branch me successfully merge ho gayi hai aur dono accounts GitHub par verify ho chuke hain. GitHub background me verify karke <strong>24 se 72 hours ke andar</strong> badge aapke profile par araam se display kar dega.
               </p>
             </div>

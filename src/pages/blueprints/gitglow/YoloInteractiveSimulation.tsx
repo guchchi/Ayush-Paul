@@ -95,6 +95,19 @@ export const YoloInteractiveSimulation: React.FC<YoloInteractiveSimulationProps>
   const [prNumber, setPrNumber] = useState<number>(1);
   const [branchName, setBranchName] = useState<string>('hotfix/yolo-direct-merge');
   const [logs, setLogs] = useState<Array<{ text: string; type?: 'info' | 'success' | 'cmd' | 'error' }>>([]);
+  const appendStoreLog = useGitGlowStore((s) => s.appendLog);
+  const clearStoreLogs = useGitGlowStore((s) => s.clearLogs);
+  const syncedLogCountRef = React.useRef(0);
+  React.useEffect(() => {
+    if (logs.length < syncedLogCountRef.current) {
+      clearStoreLogs('yolo');
+      syncedLogCountRef.current = 0;
+    }
+    while (syncedLogCountRef.current < logs.length) {
+      appendStoreLog('yolo', logs[syncedLogCountRef.current].text);
+      syncedLogCountRef.current += 1;
+    }
+  }, [logs, appendStoreLog, clearStoreLogs]);
   const [showRewardModal, setShowRewardModal] = useState<boolean>(false);
 
   // Connect GitHub

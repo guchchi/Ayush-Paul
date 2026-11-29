@@ -70,6 +70,19 @@ export const GalaxyBrainInteractiveSimulation: React.FC<GalaxyBrainInteractiveSi
   const [userAnswerText, setUserAnswerText] = useState<string>('');
   const [commentResult, setCommentResult] = useState<{ commentId: string; commentUrl: string } | null>(null);
   const [logs, setLogs] = useState<Array<{ text: string; type?: 'info' | 'success' | 'cmd' | 'error' }>>([]);
+  const appendStoreLog = useGitGlowStore((s) => s.appendLog);
+  const clearStoreLogs = useGitGlowStore((s) => s.clearLogs);
+  const syncedLogCountRef = React.useRef(0);
+  React.useEffect(() => {
+    if (logs.length < syncedLogCountRef.current) {
+      clearStoreLogs('galaxy-brain');
+      syncedLogCountRef.current = 0;
+    }
+    while (syncedLogCountRef.current < logs.length) {
+      appendStoreLog('galaxy-brain', logs[syncedLogCountRef.current].text);
+      syncedLogCountRef.current += 1;
+    }
+  }, [logs, appendStoreLog, clearStoreLogs]);
   const [isExecutingLive, setIsExecutingLive] = useState<boolean>(false);
   const [isConnecting, setIsConnecting] = useState<boolean>(false);
   const [authError, setAuthError] = useState<string | null>(null);
@@ -630,19 +643,19 @@ export const GalaxyBrainInteractiveSimulation: React.FC<GalaxyBrainInteractiveSi
 
       {/* ── 5. CLEAN REASSURING DELIVERY NOTICE (When Verified) ── */}
       {simState === 'verified' && (
-        <div className="p-4 sm:p-5 rounded-2xl bg-violet-50/90 border border-violet-200 shadow-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div className="p-4 sm:p-5 rounded-2xl bg-violet-500/10 border border-violet-500/25 shadow-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div className="flex items-start gap-3.5">
             <div className="size-10 rounded-2xl bg-violet-600 text-white flex items-center justify-center shrink-0 shadow-xs mt-0.5">
               <CheckCircle2 size={20} />
             </div>
             <div className="space-y-1">
               <div className="flex items-center gap-2 flex-wrap">
-                <h4 className="text-sm font-extrabold text-slate-900">All Done! 2/2 Solutions Accepted</h4>
-                <span className="px-2 py-0.5 rounded-full bg-violet-200 text-violet-900 text-[10px] font-mono font-bold uppercase">
+                <h4 className="text-sm font-extrabold text-foreground">All Done! 2/2 Solutions Accepted</h4>
+                <span className="px-2 py-0.5 rounded-full bg-violet-200 text-violet-200 text-[10px] font-mono font-bold uppercase">
                   Galaxy Brain Qualified
                 </span>
               </div>
-              <p className="text-xs text-slate-700 leading-relaxed max-w-xl">
+              <p className="text-xs text-foreground/85 leading-relaxed max-w-xl">
                 Aapke dono technical answers GitHub Discussions me officially <strong>Accepted Answers</strong> mark ho chuke hain! GitHub ka background worker verify karke <strong>24 se 72 hours ke andar</strong> Galaxy Brain badge aapke profile par araam se display kar dega.
               </p>
             </div>

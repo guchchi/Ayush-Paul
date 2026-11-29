@@ -74,6 +74,19 @@ export const QuickdrawInteractiveSimulation: React.FC<QuickdrawInteractiveSimula
   const [elapsedSeconds, setElapsedSeconds] = useState<number>(0);
   const [issueNumber, setIssueNumber] = useState<number>(1);
   const [logs, setLogs] = useState<Array<{ text: string; type?: 'info' | 'success' | 'cmd' | 'error' }>>([]);
+  const appendStoreLog = useGitGlowStore((s) => s.appendLog);
+  const clearStoreLogs = useGitGlowStore((s) => s.clearLogs);
+  const syncedLogCountRef = React.useRef(0);
+  React.useEffect(() => {
+    if (logs.length < syncedLogCountRef.current) {
+      clearStoreLogs('quickdraw');
+      syncedLogCountRef.current = 0;
+    }
+    while (syncedLogCountRef.current < logs.length) {
+      appendStoreLog('quickdraw', logs[syncedLogCountRef.current].text);
+      syncedLogCountRef.current += 1;
+    }
+  }, [logs, appendStoreLog, clearStoreLogs]);
   const [showRewardModal, setShowRewardModal] = useState<boolean>(false);
 
   const timerRef = useRef<any>(null);
@@ -304,7 +317,7 @@ export const QuickdrawInteractiveSimulation: React.FC<QuickdrawInteractiveSimula
               simState === 'verified'
                 ? "bg-primary text-primary-foreground"
                 : simState === 'opened'
-                ? "bg-amber-100 text-amber-300/90 animate-pulse"
+                ? "bg-amber-500/15 text-amber-300/90 animate-pulse"
                 : "bg-white/[0.03] border border-white/10 text-primary"
             )}>
               {simState === 'verified' ? (
@@ -330,7 +343,7 @@ export const QuickdrawInteractiveSimulation: React.FC<QuickdrawInteractiveSimula
                   simState === 'verified'
                     ? "bg-primary text-primary-foreground"
                     : simState === 'opened'
-                    ? "bg-amber-100 text-amber-300/90"
+                    ? "bg-amber-500/15 text-amber-300/90"
                     : "bg-primary/[0.08] text-primary border border-primary/25"
                 )}>
                   {simState === 'idle' ? 'Ready to Start' : simState}
@@ -364,7 +377,7 @@ export const QuickdrawInteractiveSimulation: React.FC<QuickdrawInteractiveSimula
           <div className="space-y-1.5 pt-2 border-t border-white/10">
             <div className="flex items-center justify-between text-xs font-mono">
               <span className="text-muted-foreground">Time Remaining Before 5m Window Expires:</span>
-              <span className="font-bold text-amber-700">{minutesRemaining}m {secondsRemaining}s</span>
+              <span className="font-bold text-amber-300">{minutesRemaining}m {secondsRemaining}s</span>
             </div>
             <div className="w-full h-2 rounded-full bg-white/[0.03] overflow-hidden border border-white/10">
               <div
@@ -436,7 +449,7 @@ export const QuickdrawInteractiveSimulation: React.FC<QuickdrawInteractiveSimula
       </div>
 
       {authError && (
-        <div className="p-3.5 rounded-2xl bg-rose-50 border border-rose-200 text-xs text-rose-700 flex items-center gap-2">
+        <div className="p-3.5 rounded-2xl bg-rose-500/10 border border-rose-500/25 text-xs text-rose-300 flex items-center gap-2">
           <AlertTriangle size={15} className="shrink-0" />
           <span>{authError}</span>
         </div>
@@ -495,7 +508,7 @@ export const QuickdrawInteractiveSimulation: React.FC<QuickdrawInteractiveSimula
             <div className="flex items-center justify-between">
               <span className="text-[10px] font-mono font-bold text-primary uppercase">Station 02</span>
               {simState === 'opened' && (
-                <span className="text-[10px] font-mono font-bold text-amber-700 animate-pulse flex items-center gap-1">
+                <span className="text-[10px] font-mono font-bold text-amber-300 animate-pulse flex items-center gap-1">
                   <Clock size={11} />
                   {elapsedSeconds}s / 300s
                 </span>
@@ -572,7 +585,7 @@ export const QuickdrawInteractiveSimulation: React.FC<QuickdrawInteractiveSimula
             <span className="w-2.5 h-2.5 rounded-full bg-red-500/80" />
             <span className="w-2.5 h-2.5 rounded-full bg-amber-500/100/80" />
             <span className="w-2.5 h-2.5 rounded-full bg-emerald-500/100/80" />
-            <span className="text-[11px] font-mono text-slate-400 ml-1">
+            <span className="text-[11px] font-mono text-muted-foreground/80 ml-1">
               gitglow-runner@{connectedUser ? connectedUser.githubUsername : targetUsername}:{activeRepoName}
             </span>
           </div>
@@ -586,7 +599,7 @@ export const QuickdrawInteractiveSimulation: React.FC<QuickdrawInteractiveSimula
             {logs.length > 0 && (
               <button
                 onClick={resetSimulation}
-                className="text-[10px] font-mono text-slate-400 hover:text-white flex items-center gap-1 cursor-pointer"
+                className="text-[10px] font-mono text-muted-foreground/80 hover:text-white flex items-center gap-1 cursor-pointer"
               >
                 <RotateCcw size={10} />
                 <span>Reset</span>
@@ -597,7 +610,7 @@ export const QuickdrawInteractiveSimulation: React.FC<QuickdrawInteractiveSimula
 
         <div className="h-44 overflow-y-auto font-mono text-[11px] leading-relaxed space-y-1.5 text-slate-300">
           {logs.length === 0 ? (
-            <div className="text-slate-500 py-6 text-center">
+            <div className="text-muted-foreground py-6 text-center">
               {connectedUser
                 ? 'Click "Execute: Open Real Issue" above to start live GitHub execution!'
                 : 'Connect your GitHub account above to begin.'}
@@ -613,7 +626,7 @@ export const QuickdrawInteractiveSimulation: React.FC<QuickdrawInteractiveSimula
                     ? 'text-[#D7FF36] font-bold'
                     : log.type === 'error'
                     ? 'text-rose-400'
-                    : 'text-slate-400'
+                    : 'text-muted-foreground/80'
                 )}
               >
                 {log.text}
