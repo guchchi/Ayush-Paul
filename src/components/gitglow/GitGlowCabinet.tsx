@@ -16,6 +16,8 @@ import {
   Search,
   Zap,
   Github,
+  BarChart3,
+  Lightbulb,
 } from 'lucide-react';
 import { BadgeStatusEvaluation } from '../../lib/gitglow/gitglow-api';
 import { Card, CardContent } from '../ui/card';
@@ -309,7 +311,7 @@ export const GitGlowCabinet: React.FC<GitGlowCabinetProps> = ({
             </div>
 
             <div className="flex flex-wrap items-center gap-3">
-              <h2 className="text-3xl sm:text-4xl lg:text-[42px] font-extrabold font-heading text-foreground tracking-tight leading-[1.1]">
+              <h2 className="text-3xl sm:text-[34px] lg:text-[38px] font-extrabold font-heading text-foreground tracking-tight leading-[1.12]">
                 {isScanning ? (
                   'Auditing GitHub Profile...'
                 ) : isPreScan ? (
@@ -320,7 +322,13 @@ export const GitGlowCabinet: React.FC<GitGlowCabinetProps> = ({
                     </span>
                   </>
                 ) : (
-                  `@${username}’s Achievement Cabinet`
+                  <>
+                    @{username}’s{' '}
+                    <span className="font-editorial-serif italic font-normal text-primary">
+                      Achievement
+                    </span>{' '}
+                    Cabinet
+                  </>
                 )}
               </h2>
 
@@ -328,7 +336,7 @@ export const GitGlowCabinet: React.FC<GitGlowCabinetProps> = ({
                 <button
                   type="button"
                   onClick={() => setIsSwitchingHandle(true)}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 min-h-[34px] rounded-full bg-secondary/70 hover:bg-secondary border border-border text-xs font-semibold text-muted-foreground hover:text-foreground transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 min-h-[34px] rounded-full bg-white/[0.06] hover:bg-white/[0.1] border border-white/12 text-xs font-semibold text-muted-foreground hover:text-foreground transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   <RefreshCw className="size-3.5" />
                   <span>Switch handle</span>
@@ -390,7 +398,10 @@ export const GitGlowCabinet: React.FC<GitGlowCabinetProps> = ({
                       .
                     </>
                   ) : (
-                    <>All 5 automated GitHub tracks are active or queued on @{username}.</>
+                    <>
+                      All 5 automated GitHub tracks are active or queued on{' '}
+                      <span className="text-primary font-semibold">@{username}</span>.
+                    </>
                   )}
                 </p>
 
@@ -485,20 +496,20 @@ export const GitGlowCabinet: React.FC<GitGlowCabinetProps> = ({
               </div>
             </Card>
           ) : (
-            <Card className="py-3.5 px-4 gap-0 shrink-0 rounded-2xl bg-transparent gitglow-glass-panel">
+            <Card className="py-4 px-5 gap-3 shrink-0 rounded-2xl bg-transparent gitglow-glass-panel min-w-[265px]">
               <div className="flex items-center gap-4">
                 {scannedUser?.avatarUrl ? (
                   <img
                     src={scannedUser.avatarUrl}
                     alt={username}
-                    className="size-10 rounded-full bg-secondary border border-border object-cover shrink-0"
+                    className="size-11 rounded-full bg-secondary border border-white/15 object-cover shrink-0"
                   />
                 ) : (
-                  <div className="size-10 rounded-full bg-secondary border border-border flex items-center justify-center shrink-0">
+                  <div className="size-11 rounded-full bg-secondary border border-white/15 flex items-center justify-center shrink-0">
                     <Trophy className="size-4 text-muted-foreground" />
                   </div>
                 )}
-                <div className="min-w-0">
+                <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="text-[11px] text-muted-foreground font-medium uppercase tracking-wider whitespace-nowrap">
                       Profile Score
@@ -509,7 +520,7 @@ export const GitGlowCabinet: React.FC<GitGlowCabinetProps> = ({
                       </Badge>
                     )}
                   </div>
-                  <div className="text-2xl font-bold font-heading text-foreground tabular-nums leading-none mt-1">
+                  <div className="text-2xl font-extrabold font-heading text-foreground tabular-nums leading-none mt-1">
                     {isScanning ? (
                       <Skeleton className="w-12 h-6 align-middle inline-block" />
                     ) : (
@@ -523,7 +534,7 @@ export const GitGlowCabinet: React.FC<GitGlowCabinetProps> = ({
                 <button
                   type="button"
                   onClick={() => setShowFormula(!showFormula)}
-                  className="ml-1 px-2.5 py-1.5 rounded-[10px] bg-secondary/70 hover:bg-secondary border border-border text-muted-foreground hover:text-foreground transition-colors cursor-pointer text-xs flex items-center gap-1"
+                  className="ml-1 px-3 py-1.5 rounded-full bg-white/[0.06] hover:bg-white/[0.12] border border-white/12 text-muted-foreground hover:text-foreground transition-colors cursor-pointer text-xs flex items-center gap-1 shrink-0"
                   title="How is score calculated?"
                 >
                   <HelpCircle className="size-3.5" />
@@ -535,6 +546,14 @@ export const GitGlowCabinet: React.FC<GitGlowCabinetProps> = ({
                   )}
                 </button>
               </div>
+              {!isScanning && score !== null && (
+                <div className="w-full h-1.5 rounded-full bg-white/10 overflow-hidden">
+                  <div
+                    className="h-full rounded-full bg-primary shadow-[0_0_12px_rgba(209,243,77,0.45)] transition-all duration-500"
+                    style={{ width: `${Math.min(100, Math.max(0, score))}%` }}
+                  />
+                </div>
+              )}
             </Card>
           )}
         </div>
@@ -625,7 +644,7 @@ export const GitGlowCabinet: React.FC<GitGlowCabinetProps> = ({
             </div>
           </Card>
         ) : firstAvailableBadge ? (
-          <Card className="p-5 sm:p-6 gap-4 rounded-3xl">
+          <Card className="p-5 sm:p-6 gap-4 rounded-2xl bg-transparent gitglow-glass-panel">
             <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
               <div className="flex items-center gap-4">
                 <picture className="size-12 shrink-0 flex items-center justify-center rounded-full gitglow-medal-stage">
@@ -672,16 +691,22 @@ export const GitGlowCabinet: React.FC<GitGlowCabinetProps> = ({
             </div>
           </Card>
         ) : (
-          <Card className="py-4 px-5 gap-3.5 border-[var(--success-border)]">
-            <div className="flex items-center gap-3.5">
-              <div className="size-10 shrink-0 rounded-lg bg-[var(--success-surface)] border border-[var(--success-border)] flex items-center justify-center text-[var(--success)]">
-                <CheckCircle2 className="size-5" />
+          <Card className="relative overflow-hidden py-4 px-5 gap-3.5 rounded-2xl bg-gradient-to-r from-[var(--success-surface)] via-white/[0.04] to-primary/[0.14] backdrop-blur-md border-[var(--success-border)] shadow-[0_14px_34px_-16px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.1)]">
+            <div
+              aria-hidden="true"
+              className="pointer-events-none hidden sm:block absolute -right-4 -bottom-6 text-primary/[0.12]"
+            >
+              <Github className="size-28 stroke-[1.5]" />
+            </div>
+            <div className="relative flex items-center gap-3.5">
+              <div className="size-10 shrink-0 rounded-full bg-primary text-primary-foreground flex items-center justify-center shadow-[0_0_20px_rgba(209,243,77,0.35)]">
+                <CheckCircle2 className="size-5 stroke-[2.25]" />
               </div>
               <div>
-                <div className="text-[11px] font-medium text-[var(--success)] uppercase tracking-wider">
+                <div className="text-[11px] font-bold text-primary uppercase tracking-wider">
                   All Tracks Complete
                 </div>
-                <div className="text-sm font-semibold text-foreground font-heading">
+                <div className="text-sm font-semibold text-foreground font-heading mt-0.5">
                   @{username} already holds or queued all 5 official automated badges!
                 </div>
               </div>
@@ -696,10 +721,28 @@ export const GitGlowCabinet: React.FC<GitGlowCabinetProps> = ({
               value={filterTab}
               onValueChange={(value) => setFilterTab(value as 'all' | 'claimable' | 'earned')}
             >
-              <TabsList aria-label="Filter achievement badges">
-                <TabsTrigger value="all">All ({AUTOMATED_BADGES.length})</TabsTrigger>
-                <TabsTrigger value="claimable">Claimable ({claimableCount})</TabsTrigger>
-                <TabsTrigger value="earned">On Profile ({earnedCount})</TabsTrigger>
+              <TabsList
+                aria-label="Filter achievement badges"
+                className="bg-white/[0.04] border-white/10 backdrop-blur-md p-1 rounded-full"
+              >
+                <TabsTrigger
+                  value="all"
+                  className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:border-primary data-[state=active]:shadow-[0_0_16px_rgba(209,243,77,0.28)]"
+                >
+                  All ({AUTOMATED_BADGES.length})
+                </TabsTrigger>
+                <TabsTrigger
+                  value="claimable"
+                  className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:border-primary data-[state=active]:shadow-[0_0_16px_rgba(209,243,77,0.28)]"
+                >
+                  Claimable ({claimableCount})
+                </TabsTrigger>
+                <TabsTrigger
+                  value="earned"
+                  className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:border-primary data-[state=active]:shadow-[0_0_16px_rgba(209,243,77,0.28)]"
+                >
+                  On Profile ({earnedCount})
+                </TabsTrigger>
               </TabsList>
             </Tabs>
 
@@ -753,7 +796,7 @@ export const GitGlowCabinet: React.FC<GitGlowCabinetProps> = ({
                 }}
                 className={`group relative overflow-hidden p-6 gap-0 justify-between min-h-[308px] rounded-3xl items-center text-center cursor-pointer transition-[transform,border-color,box-shadow,background] duration-300 bg-transparent gitglow-glass-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                   isEarned
-                    ? 'hover:border-[var(--success-border)]'
+                    ? 'hover:border-primary/65 hover:-translate-y-1 hover:shadow-[0_18px_42px_-12px_rgba(209,243,77,0.16)]'
                     : isProcessing
                       ? 'border-[var(--info-border)]'
                       : 'gitglow-glass-card-claimable hover:-translate-y-1.5'
@@ -764,24 +807,35 @@ export const GitGlowCabinet: React.FC<GitGlowCabinetProps> = ({
                   className={`pointer-events-none absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent to-transparent transition-all duration-300 ${
                     isClaimableHoverable
                       ? 'via-white/20 group-hover:via-primary/90'
-                      : 'via-white/10'
+                      : isEarned
+                        ? 'via-[var(--success-border)] group-hover:via-primary/70'
+                        : 'via-white/10'
                   }`}
                 />
 
-                {/* Top Metadata Strip (Color-coded difficulty pill + 1-Click zap indicator) */}
+                {/* Top Metadata Strip (Color-coded pill + Verified/1-Click indicator) */}
                 <div className="w-full flex items-center justify-between text-xs min-h-[22px]">
-                  <span
-                    className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${
-                      badge.difficulty === 'Medium'
-                        ? 'bg-amber-500/10 text-amber-300 border-amber-500/20'
-                        : 'bg-emerald-500/10 text-emerald-300 border-emerald-500/20'
-                    }`}
-                  >
-                    {badge.difficulty}
-                  </span>
+                  {isEarned ? (
+                    <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/25">
+                      Earned
+                    </span>
+                  ) : (
+                    <span
+                      className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${
+                        badge.difficulty === 'Medium'
+                          ? 'bg-amber-500/10 text-amber-300 border-amber-500/20'
+                          : 'bg-emerald-500/10 text-emerald-300 border-emerald-500/20'
+                      }`}
+                    >
+                      {badge.difficulty}
+                    </span>
+                  )}
                   <span className="inline-flex items-center gap-1 font-code text-[11px] text-foreground/80">
                     {isEarned ? (
-                      <span className="text-[var(--success)]">Verified</span>
+                      <span className="inline-flex items-center gap-1 text-[var(--success)]">
+                        <span>Verified</span>
+                        <CheckCircle2 className="size-3 shrink-0" />
+                      </span>
                     ) : (
                       <>
                         <Zap className="size-3 text-primary fill-primary/25 shrink-0" />
@@ -853,15 +907,12 @@ export const GitGlowCabinet: React.FC<GitGlowCabinetProps> = ({
 
                   <div>
                     {isEarned ? (
-                      <Badge
-                        variant="success"
-                        className="w-full h-10 rounded-full text-[11px] font-bold uppercase tracking-wider justify-center"
-                      >
-                        <CheckCircle2 className="size-3.5" />
+                      <span className="inline-flex items-center justify-center gap-1.5 w-full h-10 px-4 rounded-full bg-white/[0.05] border border-white/12 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] text-[11px] font-bold uppercase tracking-widest text-foreground/90 group-hover:bg-primary group-hover:text-primary-foreground group-hover:border-primary transition-all duration-200">
                         <span>
-                          {pullSharkShortTier ? `On Profile · ${pullSharkShortTier}` : 'On Profile'}
+                          {pullSharkShortTier ? `View Details · ${pullSharkShortTier}` : 'View Details'}
                         </span>
-                      </Badge>
+                        <ArrowRight className="size-3.5 transition-transform duration-200 group-hover:translate-x-0.5" />
+                      </span>
                     ) : isProcessing ? (
                       <Badge
                         variant="info"
@@ -1005,6 +1056,55 @@ export const GitGlowCabinet: React.FC<GitGlowCabinetProps> = ({
             );
           })}
         </div>
+
+        {/* Post-Audit Journey Insights Bar (links cleanly to upcoming Roadmap badges) */}
+        {!isPreScan && !isScanning && scannedUser && (
+          <Card className="p-5 sm:px-6 rounded-2xl bg-transparent gitglow-glass-panel">
+            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+              <div className="flex items-start sm:items-center gap-3.5 min-w-0 lg:min-w-[270px]">
+                <div className="size-10 rounded-xl bg-primary/15 border border-primary/25 text-primary flex items-center justify-center shrink-0">
+                  <BarChart3 className="size-5" />
+                </div>
+                <div className="min-w-0 flex-1">
+                  <div className="text-sm font-bold text-foreground font-heading">
+                    Your GitHub Journey
+                  </div>
+                  <div className="text-xs text-muted-foreground tabular-nums mt-0.5">
+                    {earnedCount}/5 Tracks Completed · {score ?? 0}% Profile Score
+                  </div>
+                  <div className="w-full max-w-[240px] h-1.5 rounded-full bg-white/10 overflow-hidden mt-2">
+                    <div
+                      className="h-full rounded-full bg-primary shadow-[0_0_10px_rgba(209,243,77,0.45)] transition-all duration-500"
+                      style={{ width: `${Math.min(100, Math.round((earnedCount / 5) * 100))}%` }}
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <Separator orientation="vertical" className="hidden lg:block h-10 bg-white/10" />
+
+              <div className="flex items-start gap-2.5 flex-1 min-w-0">
+                <Lightbulb className="size-4 text-primary shrink-0 mt-0.5" />
+                <div className="text-xs text-muted-foreground leading-relaxed">
+                  <span className="font-semibold text-foreground block">
+                    {claimableCount === 0 ? 'Next Milestone' : 'Quick Tip'}
+                  </span>
+                  {claimableCount === 0
+                    ? 'All 5 automated badges are verified. Explore Starstruck, Heart On Your Sleeve & roadmap tracks below.'
+                    : `Click any remaining track above to inspect the isolated sandbox or copy its git & gh steps.`}
+                </div>
+              </div>
+
+              <a
+                href="#roadmap"
+                className="inline-flex items-center justify-center gap-1.5 px-5 h-10 rounded-full bg-white/[0.06] hover:bg-primary border border-white/12 hover:border-primary text-xs font-bold uppercase tracking-wider text-foreground hover:text-primary-foreground transition-all shrink-0"
+              >
+                <span>Explore More</span>
+                <ArrowRight className="size-3.5" />
+              </a>
+            </div>
+          </Card>
+        )}
       </div>
     </section>
   );
