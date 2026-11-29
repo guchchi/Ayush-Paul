@@ -47,14 +47,21 @@ const SLEEK_STEPS: SleekStep[] = [
   },
 ];
 
-// Fine-grained continuous timeline beats:
-// 0: Hover Pull Shark (left card)
-// 1: Sweep hover to YOLO (right card)
-// 2: Sweep hover to Quickdraw (center card)
-// 3: Click Quickdraw & morph into active card
-// 4: Background sandbox work running (live multi-step pipeline)
-// 5: Claimed & awarded on profile
-const BEAT_DURATIONS_MS = [750, 750, 700, 950, 2600, 2400];
+// Continuous Apple-paced timeline beats:
+// 0: Hover Pull Shark -> 1: Hover YOLO -> 2: Hover Quickdraw
+// 3: Click Quickdraw -> 4: Clean sandbox execution -> 5: Claimed celebration
+const BEAT_DURATIONS_MS = [700, 700, 650, 820, 2200, 2600];
+
+const CELEBRATION_SPARKS = [
+  { angle: 0, dist: 44, color: 'bg-primary' },
+  { angle: 60, dist: 48, color: 'bg-emerald-300' },
+  { angle: 120, dist: 42, color: 'bg-primary' },
+  { angle: 180, dist: 46, color: 'bg-emerald-300' },
+  { angle: 240, dist: 44, color: 'bg-primary' },
+  { angle: 300, dist: 48, color: 'bg-emerald-300' },
+];
+
+const APPLE_EASE = [0.22, 1, 0.36, 1] as const;
 
 const MINI_CARDS = [
   {
@@ -343,24 +350,24 @@ export const GitGlowTrustSection: React.FC = () => {
                       );
                     })}
 
-                    {/* Animated Pointer Sweeping Across All 3 Cards & Clicking Quickdraw */}
+                    {/* Animated Pointer Sweeping Smoothly Across Cards */}
                     <motion.div
                       aria-hidden="true"
                       initial={{ left: '18%', top: '54%', opacity: 0 }}
                       animate={{
                         left: cursorLeft,
                         top: cursorTop,
-                        scale: beat === 3 ? [1, 0.78, 1] : 1,
+                        scale: beat === 3 ? [1, 0.8, 1] : 1,
                         opacity: 1,
                       }}
-                      transition={{ type: 'spring', stiffness: 210, damping: 24 }}
+                      transition={{ duration: 0.45, ease: APPLE_EASE }}
                       className="pointer-events-none absolute -translate-x-1/2 -translate-y-1/2 z-30 will-change-transform"
                     >
                       {beat === 3 && (
                         <motion.span
-                          initial={{ scale: 0.4, opacity: 0.9 }}
-                          animate={{ scale: 2.6, opacity: 0 }}
-                          transition={{ duration: 0.5, ease: 'easeOut' }}
+                          initial={{ scale: 0.35, opacity: 0.9 }}
+                          animate={{ scale: 2.8, opacity: 0 }}
+                          transition={{ duration: 0.5, ease: APPLE_EASE }}
                           className="absolute -inset-2 rounded-full border-2 border-primary"
                         />
                       )}
@@ -368,51 +375,83 @@ export const GitGlowTrustSection: React.FC = () => {
                     </motion.div>
                   </motion.div>
                 ) : (
-                  /* ─── BEATS 4..5: Live Background Execution Pipeline → Claimed ─── */
+                  /* ─── BEATS 4..5: Sleek Working State → Dopamine Claimed Celebration ─── */
                   <motion.div
                     key="stage-process-claim"
-                    initial={{ opacity: 0, scale: 0.95 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    exit={{ opacity: 0, scale: 0.97 }}
-                    transition={{ duration: 0.25, ease: EASING.PREMIUM }}
-                    className={`relative w-full max-w-md p-6 rounded-3xl border transition-colors duration-300 z-10 will-change-transform ${
+                    initial={{ opacity: 0, scale: 0.96, y: 6 }}
+                    animate={{ opacity: 1, scale: 1, y: 0 }}
+                    exit={{ opacity: 0, scale: 0.98 }}
+                    transition={{ duration: 0.28, ease: APPLE_EASE }}
+                    className={`relative w-full max-w-md p-6 rounded-3xl border transition-all duration-500 z-10 will-change-transform ${
                       beat === 5
-                        ? 'bg-primary/[0.08] border-primary/70 shadow-[0_20px_50px_-14px_rgba(209,243,77,0.3)]'
+                        ? 'bg-primary/[0.09] border-primary/75 shadow-[0_24px_60px_-14px_rgba(209,243,77,0.34)]'
                         : 'bg-white/[0.045] border-white/15 shadow-2xl'
                     }`}
                   >
                     {/* Card Header */}
                     <div className="flex items-center justify-between gap-4">
                       <div className="flex items-center gap-3.5">
-                        <motion.div
-                          animate={{ scale: beat === 5 ? [1, 1.1, 1] : 1 }}
-                          transition={{ duration: 0.45, ease: EASING.BOUNCE }}
-                          className="relative size-14 rounded-full gitglow-medal-stage flex items-center justify-center shrink-0"
-                        >
-                          <img
-                            src="/images/badges/quickdraw.webp"
-                            alt="Quickdraw badge"
-                            className="size-11 object-contain"
-                          />
+                        <div className="relative size-14 flex items-center justify-center shrink-0">
+                          {/* Celebration Shockwave Ring + Minimalist Radial Sparks */}
                           {beat === 5 && (
-                            <motion.span
-                              initial={{ scale: 0 }}
-                              animate={{ scale: 1 }}
-                              transition={{ duration: 0.3, ease: EASING.BOUNCE }}
-                              className="absolute -top-0.5 -right-0.5 size-5 rounded-full bg-primary text-primary-foreground flex items-center justify-center shadow"
-                            >
-                              <CheckCircle2 className="size-3.5" />
-                            </motion.span>
+                            <>
+                              <motion.span
+                                initial={{ scale: 0.7, opacity: 0.85 }}
+                                animate={{ scale: 2.2, opacity: 0 }}
+                                transition={{ duration: 0.75, ease: APPLE_EASE }}
+                                className="pointer-events-none absolute inset-0 rounded-full border border-primary/80"
+                              />
+                              {CELEBRATION_SPARKS.map((spark) => {
+                                const rad = (spark.angle * Math.PI) / 180;
+                                return (
+                                  <motion.span
+                                    key={spark.angle}
+                                    initial={{ x: 0, y: 0, scale: 0, opacity: 1 }}
+                                    animate={{
+                                      x: Math.cos(rad) * spark.dist,
+                                      y: Math.sin(rad) * spark.dist,
+                                      scale: [0, 1.15, 0],
+                                      opacity: [1, 0.9, 0],
+                                    }}
+                                    transition={{ duration: 0.7, ease: APPLE_EASE }}
+                                    className={`pointer-events-none absolute size-1.5 rounded-full ${spark.color}`}
+                                  />
+                                );
+                              })}
+                            </>
                           )}
-                        </motion.div>
+
+                          <motion.div
+                            animate={{ scale: beat === 5 ? [1, 1.14, 1] : 1 }}
+                            transition={{ duration: 0.45, ease: EASING.BOUNCE }}
+                            className="relative size-14 rounded-full gitglow-medal-stage flex items-center justify-center"
+                          >
+                            <img
+                              src="/images/badges/quickdraw.webp"
+                              alt="Quickdraw badge"
+                              className="size-11 object-contain"
+                            />
+                            {beat === 5 && (
+                              <motion.span
+                                initial={{ scale: 0 }}
+                                animate={{ scale: 1 }}
+                                transition={{ duration: 0.3, ease: EASING.BOUNCE }}
+                                className="absolute -top-0.5 -right-0.5 size-5 rounded-full bg-primary text-primary-foreground flex items-center justify-center shadow"
+                              >
+                                <CheckCircle2 className="size-3.5" />
+                              </motion.span>
+                            )}
+                          </motion.div>
+                        </div>
+
                         <div>
                           <div className="text-base font-extrabold font-heading text-foreground">
                             Quickdraw
                           </div>
                           <div className="text-xs text-muted-foreground mt-0.5">
                             {beat === 4
-                              ? 'Automated sandbox running in background…'
-                              : 'Claimed & visible on your profile'}
+                              ? 'Running in isolated sandbox…'
+                              : 'Awarded permanently on GitHub'}
                           </div>
                         </div>
                       </div>
@@ -421,14 +460,14 @@ export const GitGlowTrustSection: React.FC = () => {
                         {beat === 4 ? (
                           <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/[0.06] border border-white/12 text-[11px] font-code text-primary">
                             <Loader2 className="size-3 animate-spin" />
-                            <span>Running</span>
+                            <span>Working</span>
                           </span>
                         ) : (
                           <motion.span
-                            initial={{ scale: 0.82, opacity: 0 }}
+                            initial={{ scale: 0.8, opacity: 0 }}
                             animate={{ scale: 1, opacity: 1 }}
-                            transition={{ duration: 0.28, ease: EASING.BOUNCE }}
-                            className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary text-primary-foreground text-[11px] font-bold uppercase tracking-wider"
+                            transition={{ duration: 0.32, ease: EASING.BOUNCE }}
+                            className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-primary text-primary-foreground text-[11px] font-bold uppercase tracking-wider shadow-[0_0_20px_rgba(209,243,77,0.45)]"
                           >
                             <CheckCircle2 className="size-3.5" />
                             <span>Claimed</span>
@@ -437,94 +476,62 @@ export const GitGlowTrustSection: React.FC = () => {
                       </div>
                     </div>
 
-                    {/* Smooth Apple Progress Bar */}
-                    <div className="mt-4 h-1.5 w-full rounded-full bg-white/10 overflow-hidden">
+                    {/* Liquid-Smooth Apple Progress Bar */}
+                    <div className="mt-5 h-1.5 w-full rounded-full bg-white/10 overflow-hidden">
                       <motion.div
-                        initial={{ width: '8%' }}
+                        initial={{ width: '10%' }}
                         animate={{ width: beat === 4 ? '86%' : '100%' }}
-                        transition={{ duration: beat === 4 ? 2.2 : 0.35, ease: EASING.PREMIUM }}
-                        className="h-full rounded-full bg-primary shadow-[0_0_12px_rgba(209,243,77,0.65)]"
+                        transition={{ duration: beat === 4 ? 1.9 : 0.32, ease: APPLE_EASE }}
+                        className="h-full rounded-full bg-primary shadow-[0_0_14px_rgba(209,243,77,0.7)]"
                       />
                     </div>
 
-                    {/* Live Animated Background Execution Steps */}
-                    <div className="mt-4 flex flex-col gap-2">
+                    {/* Minimal Status Pills → Claimed Celebration Payoff */}
+                    <div className="mt-4">
                       {beat === 4 ? (
-                        <>
-                          {[
-                            {
-                              icon: FolderGit2,
-                              label: 'Creating isolated gitglow-sandbox repo',
-                              status: 'Done',
-                              delay: 0.1,
-                              done: true,
-                            },
-                            {
-                              icon: GitPullRequest,
-                              label: 'Opening & closing issue #1 (< 5m)',
-                              status: '14s',
-                              delay: 0.75,
-                              done: true,
-                            },
-                            {
-                              icon: Sparkles,
-                              label: 'Verifying achievement with GitHub',
-                              status: 'Live…',
-                              delay: 1.4,
-                              done: false,
-                            },
-                          ].map((task) => {
-                            const Icon = task.icon;
-                            return (
-                              <motion.div
-                                key={task.label}
-                                initial={{ opacity: 0, x: -8 }}
-                                animate={{ opacity: 1, x: 0 }}
-                                transition={{
-                                  delay: task.delay,
-                                  duration: 0.28,
-                                  ease: EASING.PREMIUM,
-                                }}
-                                className="relative overflow-hidden px-3 py-2 rounded-xl bg-white/[0.03] border border-white/10 flex items-center justify-between gap-2 text-xs"
-                              >
-                                <span className="flex items-center gap-2 text-foreground/90 min-w-0">
-                                  <Icon className="size-3.5 text-primary shrink-0" />
-                                  <span className="truncate font-code text-[11px]">
-                                    {task.label}
-                                  </span>
-                                </span>
-                                <span
-                                  className={`font-code text-[10px] font-semibold shrink-0 flex items-center gap-1 ${
-                                    task.done ? 'text-emerald-300' : 'text-primary'
-                                  }`}
-                                >
-                                  {task.done ? (
-                                    <>
-                                      <CheckCircle2 className="size-3" />
-                                      <span>{task.status}</span>
-                                    </>
-                                  ) : (
-                                    <>
-                                      <span className="size-1.5 rounded-full bg-primary animate-pulse" />
-                                      <span>{task.status}</span>
-                                    </>
-                                  )}
-                                </span>
-                              </motion.div>
-                            );
-                          })}
-                        </>
+                        <div className="grid grid-cols-2 gap-2.5 text-xs">
+                          <motion.div
+                            initial={{ opacity: 0, y: 4 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ delay: 0.15, duration: 0.25, ease: APPLE_EASE }}
+                            className="px-3 py-2.5 rounded-xl bg-white/[0.03] border border-white/10 flex items-center gap-2 text-foreground/90"
+                          >
+                            <FolderGit2 className="size-3.5 text-primary shrink-0" />
+                            <span className="truncate font-code text-[11px]">
+                              Sandbox isolated
+                            </span>
+                          </motion.div>
+                          <motion.div
+                            initial={{ opacity: 0, y: 4 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            transition={{ delay: 0.85, duration: 0.25, ease: APPLE_EASE }}
+                            className="px-3 py-2.5 rounded-xl bg-white/[0.03] border border-white/10 flex items-center gap-2 text-foreground/90"
+                          >
+                            <GitPullRequest className="size-3.5 text-primary shrink-0" />
+                            <span className="truncate font-code text-[11px]">
+                              Event verified
+                            </span>
+                          </motion.div>
+                        </div>
                       ) : (
                         <motion.div
                           initial={{ opacity: 0, y: 6 }}
                           animate={{ opacity: 1, y: 0 }}
-                          transition={{ duration: 0.3, ease: EASING.PREMIUM }}
-                          className="px-4 py-3 rounded-xl bg-emerald-500/12 border border-emerald-500/25 flex items-center justify-between text-xs"
+                          transition={{ duration: 0.3, ease: APPLE_EASE }}
+                          className="px-4 py-2.5 rounded-xl bg-emerald-500/12 border border-emerald-500/30 flex items-center justify-between text-xs"
                         >
-                          <span className="text-emerald-300 font-medium">
-                            Official badge awarded on github.com
+                          <span className="inline-flex items-center gap-1.5 text-emerald-300 font-medium">
+                            <Sparkles className="size-3.5 text-primary shrink-0" />
+                            <span>Live on github.com/you</span>
                           </span>
-                          <span className="font-code font-bold text-primary">+15 pts</span>
+                          <motion.span
+                            initial={{ scale: 0.85 }}
+                            animate={{ scale: [0.85, 1.12, 1] }}
+                            transition={{ delay: 0.12, duration: 0.35, ease: EASING.BOUNCE }}
+                            className="font-code font-bold text-primary"
+                          >
+                            +15 pts
+                          </motion.span>
                         </motion.div>
                       )}
                     </div>
