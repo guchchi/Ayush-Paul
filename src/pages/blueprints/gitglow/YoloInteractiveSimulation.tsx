@@ -450,7 +450,7 @@ export const YoloInteractiveSimulation: React.FC<YoloInteractiveSimulationProps>
   return (
     <div className="space-y-6">
       {/* ── 1. ACTIVE BADGE BANNER ── */}
-      <div className="p-6 rounded-3xl bg-white border border-[#E5E3DA] shadow-xs space-y-4">
+      <div className="p-6 rounded-3xl bg-white/[0.04] border border-white/10 shadow-xs space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-center gap-4">
             <div className="w-16 h-16 rounded-2xl bg-[#FFF1F2] border border-[#FECDD3] p-2 flex items-center justify-center shrink-0">
@@ -465,9 +465,9 @@ export const YoloInteractiveSimulation: React.FC<YoloInteractiveSimulationProps>
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h3 className="text-lg font-black text-[#101114]">YOLO</h3>
+                <h3 className="text-lg font-black text-foreground">YOLO</h3>
                 {isAlreadyEarned ? (
-                  <span className="px-2.5 py-0.5 rounded-full bg-[#D7FF36] text-[#101114] border border-[#84CC16] text-[10px] font-black uppercase tracking-wider flex items-center gap-1 shadow-2xs">
+                  <span className="px-2.5 py-0.5 rounded-full bg-primary text-primary-foreground border border-primary/60 text-[10px] font-black uppercase tracking-wider flex items-center gap-1 shadow-2xs">
                     <Check size={11} strokeWidth={3} />
                     YOU HAVE THIS
                   </span>
@@ -477,7 +477,7 @@ export const YoloInteractiveSimulation: React.FC<YoloInteractiveSimulationProps>
                   </span>
                 )}
               </div>
-              <p className="text-xs text-[#65666A] mt-1">
+              <p className="text-xs text-muted-foreground mt-1">
                 Official GitHub Criteria: <strong>Merged a pull request without code review</strong>
               </p>
             </div>
@@ -487,26 +487,26 @@ export const YoloInteractiveSimulation: React.FC<YoloInteractiveSimulationProps>
             {onOpenLearnModal && (
               <button
                 onClick={onOpenLearnModal}
-                className="px-3 py-1.5 rounded-xl bg-[#FAF9F5] border border-[#E5E3DA] text-xs font-bold text-[#101114] hover:bg-white hover:border-[#DCE89E] transition-all flex items-center gap-1.5 cursor-pointer shadow-2xs"
+                className="px-3 py-1.5 rounded-xl bg-white/[0.03] border border-white/10 text-xs font-bold text-foreground hover:bg-white/[0.08] hover:border-primary/25 transition-all flex items-center gap-1.5 cursor-pointer shadow-2xs"
               >
                 <span>Read Lesson & Concepts</span>
               </button>
             )}
-            <span className="px-3 py-1 rounded-full bg-[#FAF9F5] border border-[#ECEAE1] text-[11px] font-mono text-[#65666A]">
+            <span className="px-3 py-1 rounded-full bg-white/[0.03] border border-white/10 text-[11px] font-mono text-muted-foreground">
               SLA: Immediate Ingestion
             </span>
           </div>
         </div>
 
         {isAlreadyEarned && simState === 'idle' && (
-          <div className="p-3.5 rounded-2xl bg-[#F7F8EF] border border-[#DCE89E] flex items-center justify-between gap-3 text-xs">
-            <div className="flex items-center gap-2 text-[#4D7C0F]">
-              <CheckCircle2 size={16} className="text-[#84CC16] shrink-0" />
+          <div className="p-3.5 rounded-2xl bg-primary/[0.08] border border-primary/25 flex items-center justify-between gap-3 text-xs">
+            <div className="flex items-center gap-2 text-primary">
+              <CheckCircle2 size={16} className="text-primary shrink-0" />
               <span>
                 <strong>Profile Status:</strong> You already have the YOLO achievement on your GitHub profile! You can still test this direct merge loop in the practice sandbox anytime.
               </span>
             </div>
-            <span className="px-2.5 py-0.5 rounded-full bg-[#D7FF36] text-[#101114] text-[9.5px] font-mono font-black shrink-0 shadow-2xs">
+            <span className="px-2.5 py-0.5 rounded-full bg-primary text-primary-foreground text-[9.5px] font-mono font-black shrink-0 shadow-2xs">
               YOU HAVE THIS
             </span>
           </div>
@@ -514,21 +514,21 @@ export const YoloInteractiveSimulation: React.FC<YoloInteractiveSimulationProps>
       </div>
 
       {/* ── 2. GITHUB ACCOUNT CONNECTION BAR ── */}
-      <div className="p-5 rounded-3xl bg-white border border-[#E5E3DA] shadow-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+      <div className="p-5 rounded-3xl bg-white/[0.04] border border-white/10 shadow-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div className="flex items-center gap-3.5">
-          <div className="w-11 h-11 rounded-2xl bg-[#101114] text-white flex items-center justify-center shrink-0 shadow-xs">
+          <div className="w-11 h-11 rounded-2xl bg-black/55 text-foreground flex items-center justify-center shrink-0 shadow-xs">
             <Github size={22} />
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <h4 className="text-xs font-bold text-[#101114]">
+              <h4 className="text-xs font-bold text-foreground">
                 {connectedUser ? `Connected as @${connectedUser.githubUsername}` : 'Connect GitHub for Real YOLO Execution'}
               </h4>
-              <span className="px-2 py-0.2 rounded-md bg-[#84CC16]/15 text-[#4D7C0F] text-[9px] font-mono font-bold">
+              <span className="px-2 py-0.2 rounded-md bg-primary/15 text-primary text-[9px] font-mono font-bold">
                 {connectedUser ? 'Active Session' : 'Zero-Storage'}
               </span>
             </div>
-            <p className="text-[11px] text-[#65666A] mt-0.5">
+            <p className="text-[11px] text-muted-foreground mt-0.5">
               {connectedUser
                 ? `Ready to create a real hotfix branch, commit patch, and direct-merge PR on your GitHub account.`
                 : 'Connect your GitHub account to create and merge a real PR with 1-click.'}
@@ -540,7 +540,7 @@ export const YoloInteractiveSimulation: React.FC<YoloInteractiveSimulationProps>
           {connectedUser ? (
             <button
               onClick={handleDisconnect}
-              className="px-3.5 py-1.5 rounded-xl bg-[#FAF9F5] hover:bg-white text-[#65666A] hover:text-[#101114] border border-[#E5E3DA] text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer shadow-2xs"
+              className="px-3.5 py-1.5 rounded-xl bg-white/[0.03] hover:bg-white/[0.08] text-muted-foreground hover:text-foreground border border-white/10 text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer shadow-2xs"
             >
               <LogOut size={13} />
               <span>Disconnect</span>
@@ -559,19 +559,19 @@ export const YoloInteractiveSimulation: React.FC<YoloInteractiveSimulationProps>
       </div>
 
       {/* ── 2.5 EXECUTION ARCHITECTURE: AUTONOMOUS VS COLLABORATOR ── */}
-      <div className="p-5 rounded-3xl bg-white border border-[#E5E3DA] shadow-xs space-y-4">
+      <div className="p-5 rounded-3xl bg-white/[0.04] border border-white/10 shadow-xs space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-xl bg-[#84CC16]/15 text-[#4D7C0F] flex items-center justify-center shrink-0">
+            <div className="w-8 h-8 rounded-xl bg-primary/15 text-primary flex items-center justify-center shrink-0">
               <Zap size={16} />
             </div>
             <div>
-              <h5 className="text-xs font-bold text-[#101114]">YOLO Execution Engine</h5>
-              <p className="text-[10px] text-[#65666A]">Select how you want to simulate the code review bypass:</p>
+              <h5 className="text-xs font-bold text-foreground">YOLO Execution Engine</h5>
+              <p className="text-[10px] text-muted-foreground">Select how you want to simulate the code review bypass:</p>
             </div>
           </div>
 
-          <div className="flex items-center gap-1.5 p-1 rounded-xl bg-[#FAF9F5] border border-[#ECEAE1]">
+          <div className="flex items-center gap-1.5 p-1 rounded-xl bg-white/[0.03] border border-white/10">
             <button
               onClick={() => {
                 setYoloMode('autonomous');
@@ -580,8 +580,8 @@ export const YoloInteractiveSimulation: React.FC<YoloInteractiveSimulationProps>
               className={cn(
                 'px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer',
                 yoloMode === 'autonomous'
-                  ? 'bg-[#101114] text-white shadow-2xs'
-                  : 'text-[#65666A] hover:text-[#101114]'
+                  ? 'bg-black/55 text-foreground shadow-2xs'
+                  : 'text-muted-foreground hover:text-foreground'
               )}
             >
               ⚡ 1-Click Autonomous (Solo)
@@ -591,8 +591,8 @@ export const YoloInteractiveSimulation: React.FC<YoloInteractiveSimulationProps>
               className={cn(
                 'px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer',
                 yoloMode === 'collaborator'
-                  ? 'bg-[#101114] text-white shadow-2xs'
-                  : 'text-[#65666A] hover:text-[#101114]'
+                  ? 'bg-black/55 text-foreground shadow-2xs'
+                  : 'text-muted-foreground hover:text-foreground'
               )}
             >
               👥 Collaborator Mode (Optional)
@@ -602,12 +602,12 @@ export const YoloInteractiveSimulation: React.FC<YoloInteractiveSimulationProps>
 
         {yoloMode === 'autonomous' ? (
           botConfig?.botConfigured ? (
-            <div className="p-4 rounded-2xl bg-[#F7F8EF] border border-[#DCE89E] space-y-2">
-              <div className="flex items-center gap-2 text-xs font-bold text-[#4D7C0F]">
-                <CheckCircle2 size={15} className="text-[#84CC16]" />
+            <div className="p-4 rounded-2xl bg-primary/[0.08] border border-primary/25 space-y-2">
+              <div className="flex items-center gap-2 text-xs font-bold text-primary">
+                <CheckCircle2 size={15} className="text-primary" />
                 <span>GitGlow Autonomous Companion Bot (@{botConfig.botHandle}) Active!</span>
               </div>
-              <p className="text-[11px] text-[#65A30D] leading-relaxed">
+              <p className="text-[11px] text-primary leading-relaxed">
                 When you click <strong>1-Click Create Real YOLO PR</strong>, GitGlow auto-invites our platform bot, accepts the invitation via backend API, attaches the bot as the reviewer, and merges without review. <strong>Zero manual effort for any end-user!</strong>
               </p>
             </div>
@@ -618,7 +618,7 @@ export const YoloInteractiveSimulation: React.FC<YoloInteractiveSimulationProps>
                 <span>Platform Companion Bot Token Pending in Server (.env.local)</span>
               </div>
               <p className="text-[11px] text-[#713F12] leading-relaxed">
-                GitHub&apos;s achievement daemon strictly requires a real second account to be requested as a reviewer before merging. To make this 1-click autonomous for all visitors, set <code className="px-1.5 py-0.5 rounded-md bg-white border border-[#FEF08A] font-mono text-[10px]">GITGLOW_BOT_TOKEN</code> in <code className="font-mono text-[10px]">.env.local</code>.
+                GitHub&apos;s achievement daemon strictly requires a real second account to be requested as a reviewer before merging. To make this 1-click autonomous for all visitors, set <code className="px-1.5 py-0.5 rounded-md bg-white/[0.04] border border-[#FEF08A] font-mono text-[10px]">GITGLOW_BOT_TOKEN</code> in <code className="font-mono text-[10px]">.env.local</code>.
               </p>
               <div className="pt-1">
                 <button
@@ -631,9 +631,9 @@ export const YoloInteractiveSimulation: React.FC<YoloInteractiveSimulationProps>
             </div>
           )
         ) : (
-          <div className="p-4 rounded-2xl bg-[#FAF9F5] border border-[#ECEAE1] space-y-3">
+          <div className="p-4 rounded-2xl bg-white/[0.03] border border-white/10 space-y-3">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-              <label className="text-[10px] font-bold text-[#101114] uppercase tracking-wider block">
+              <label className="text-[10px] font-bold text-foreground uppercase tracking-wider block">
                 Invite Collaborator or Alt-Account:
               </label>
               {connectedUser && (
@@ -641,7 +641,7 @@ export const YoloInteractiveSimulation: React.FC<YoloInteractiveSimulationProps>
                   href={`https://github.com/${connectedUser.githubUsername}/${activeRepoName}/settings/access`}
                   target="_blank"
                   rel="noreferrer"
-                  className="text-[10px] font-mono font-bold text-[#84CC16] hover:underline flex items-center gap-1"
+                  className="text-[10px] font-mono font-bold text-primary hover:underline flex items-center gap-1"
                 >
                   Open GitHub Access Settings <ExternalLink size={10} />
                 </a>
@@ -654,7 +654,7 @@ export const YoloInteractiveSimulation: React.FC<YoloInteractiveSimulationProps>
                 value={collaboratorReviewer}
                 onChange={(e) => setCollaboratorReviewer(e.target.value)}
                 placeholder="e.g. friend-username or alt-account-username"
-                className="w-full sm:flex-1 h-9 px-3 rounded-xl bg-white border border-[#E5E3DA] text-xs font-bold text-[#101114] focus:outline-hidden focus:border-[#84CC16]"
+                className="w-full sm:flex-1 h-9 px-3 rounded-xl bg-white/[0.04] border border-white/10 text-xs font-bold text-foreground focus:outline-hidden focus:border-primary/60"
               />
               <div className="flex items-center gap-2 w-full sm:w-auto">
                 <button
@@ -669,17 +669,17 @@ export const YoloInteractiveSimulation: React.FC<YoloInteractiveSimulationProps>
                 <button
                   onClick={handleCheckCollaboratorStatus}
                   disabled={isCheckingCollab || !collaboratorReviewer.trim()}
-                  className="flex-1 sm:flex-none h-9 px-3.5 rounded-xl bg-[#FAF9F5] hover:bg-white border border-[#E5E3DA] hover:border-[#84CC16] text-[#101114] text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50 shadow-2xs"
+                  className="flex-1 sm:flex-none h-9 px-3.5 rounded-xl bg-white/[0.03] hover:bg-white/[0.08] border border-white/10 hover:border-primary/60 text-foreground text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50 shadow-2xs"
                 >
-                  <CheckCircle2 size={13} className="text-[#84CC16]" />
+                  <CheckCircle2 size={13} className="text-primary" />
                   <span>{isCheckingCollab ? 'Checking...' : '2. Verify Status'}</span>
                 </button>
               </div>
             </div>
 
             {connectedUser && collaboratorReviewer && (
-              <div className="p-3 rounded-xl bg-white border border-[#ECEAE1] text-xs space-y-1">
-                <span className="text-[10px] font-bold text-[#65666A] uppercase tracking-wider block">
+              <div className="p-3 rounded-xl bg-white/[0.04] border border-white/10 text-xs space-y-1">
+                <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-wider block">
                   Direct Collaborator Acceptance Link:
                 </span>
                 <div className="flex items-center justify-between gap-2">
@@ -696,7 +696,7 @@ export const YoloInteractiveSimulation: React.FC<YoloInteractiveSimulationProps>
                       navigator.clipboard.writeText(`https://github.com/${connectedUser.githubUsername}/${activeRepoName}/invitations`);
                       setInviteStatus('Link Copied');
                     }}
-                    className="px-2 py-0.5 rounded-md bg-[#FAF9F5] border border-[#E5E3DA] text-[10px] font-bold text-[#101114] hover:border-[#84CC16] shrink-0"
+                    className="px-2 py-0.5 rounded-md bg-white/[0.03] border border-white/10 text-[10px] font-bold text-foreground hover:border-primary/60 shrink-0"
                   >
                     Copy Link
                   </button>
@@ -709,20 +709,20 @@ export const YoloInteractiveSimulation: React.FC<YoloInteractiveSimulationProps>
                 className={cn(
                   'p-3 rounded-xl text-xs font-bold flex items-center gap-2 border',
                   collabVerification.isCollaborator
-                    ? 'bg-[#F7F8EF] border-[#DCE89E] text-[#4D7C0F]'
+                    ? 'bg-primary/[0.08] border-primary/25 text-primary'
                     : collabVerification.isPendingInvite
                     ? 'bg-[#FEFCE8] border-[#FEF08A] text-[#854D0E]'
-                    : 'bg-[#FAF9F5] border-[#E5E3DA] text-[#65666A]'
+                    : 'bg-white/[0.03] border-white/10 text-muted-foreground'
                 )}
               >
-                <CheckCircle2 size={14} className={collabVerification.isCollaborator ? 'text-[#84CC16]' : 'text-[#CA8A04]'} />
+                <CheckCircle2 size={14} className={collabVerification.isCollaborator ? 'text-primary' : 'text-[#CA8A04]'} />
                 <span>{collabVerification.message}</span>
               </div>
             )}
 
             {inviteStatus && !collabVerification && (
-              <div className="text-[11px] font-mono text-[#4D7C0F] flex items-center gap-1.5 font-bold">
-                <CheckCircle2 size={13} className="text-[#84CC16]" />
+              <div className="text-[11px] font-mono text-primary flex items-center gap-1.5 font-bold">
+                <CheckCircle2 size={13} className="text-primary" />
                 <span>Status: {inviteStatus}. Send the acceptance link to your collaborator.</span>
               </div>
             )}
@@ -744,27 +744,27 @@ export const YoloInteractiveSimulation: React.FC<YoloInteractiveSimulationProps>
           className={cn(
             'p-5 rounded-2xl border transition-all flex flex-col justify-between space-y-4',
             simState !== 'idle'
-              ? 'bg-[#F7F8EF] border-[#84CC16]'
-              : 'bg-white border-[#E5E3DA]'
+              ? 'bg-primary/[0.08] border-primary/60'
+              : 'bg-white/[0.04] border-white/10'
           )}
         >
           <div className="space-y-2">
             <div className="flex items-center justify-between">
-              <span className="w-6 h-6 rounded-full bg-[#101114] text-white flex items-center justify-center text-[11px] font-mono font-bold">
+              <span className="w-6 h-6 rounded-full bg-black/55 text-foreground flex items-center justify-center text-[11px] font-mono font-bold">
                 1
               </span>
               {simState !== 'idle' && (
-                <CheckCircle2 size={18} className="text-[#84CC16]" />
+                <CheckCircle2 size={18} className="text-primary" />
               )}
             </div>
-            <h4 className="text-xs font-bold text-[#101114]">Station 1: Hotfix Branch</h4>
-            <p className="text-[11px] text-[#65666A]">
-              Creates branch <code className="text-[#101114] font-bold">hotfix/yolo-bypass</code> and commits an atomic emergency patch.
+            <h4 className="text-xs font-bold text-foreground">Station 1: Hotfix Branch</h4>
+            <p className="text-[11px] text-muted-foreground">
+              Creates branch <code className="text-foreground font-bold">hotfix/yolo-bypass</code> and commits an atomic emergency patch.
             </p>
           </div>
 
-          <div className="pt-2 border-t border-[#ECEAE1]">
-            <span className="text-[10px] font-mono text-[#65666A] block truncate">
+          <div className="pt-2 border-t border-white/10">
+            <span className="text-[10px] font-mono text-muted-foreground block truncate">
               Branch: {branchName}
             </span>
           </div>
@@ -775,37 +775,37 @@ export const YoloInteractiveSimulation: React.FC<YoloInteractiveSimulationProps>
           className={cn(
             'p-5 rounded-2xl border transition-all flex flex-col justify-between space-y-4',
             ['pr_opened', 'merged', 'verified'].includes(simState)
-              ? 'bg-[#F7F8EF] border-[#84CC16]'
-              : 'bg-white border-[#E5E3DA]'
+              ? 'bg-primary/[0.08] border-primary/60'
+              : 'bg-white/[0.04] border-white/10'
           )}
         >
           <div className="space-y-2">
             <div className="flex items-center justify-between">
-              <span className="w-6 h-6 rounded-full bg-[#101114] text-white flex items-center justify-center text-[11px] font-mono font-bold">
+              <span className="w-6 h-6 rounded-full bg-black/55 text-foreground flex items-center justify-center text-[11px] font-mono font-bold">
                 2
               </span>
               {['pr_opened', 'merged', 'verified'].includes(simState) && (
-                <CheckCircle2 size={18} className="text-[#84CC16]" />
+                <CheckCircle2 size={18} className="text-primary" />
               )}
             </div>
-            <h4 className="text-xs font-bold text-[#101114]">Station 2: PR &amp; Review Request</h4>
-            <p className="text-[11px] text-[#65666A]">
+            <h4 className="text-xs font-bold text-foreground">Station 2: PR &amp; Review Request</h4>
+            <p className="text-[11px] text-muted-foreground">
               Opens PR targeting main and requests review from @{collaboratorReviewer || 'collaborator'} to arm the bypass event.
             </p>
           </div>
 
-          <div className="pt-2 border-t border-[#ECEAE1]">
+          <div className="pt-2 border-t border-white/10">
             {realPrResult ? (
               <a
                 href={realPrResult.html_url}
                 target="_blank"
                 rel="noreferrer"
-                className="text-[10px] font-mono text-[#84CC16] hover:underline flex items-center gap-1 font-bold"
+                className="text-[10px] font-mono text-primary hover:underline flex items-center gap-1 font-bold"
               >
                 PR #{realPrResult.number} on GitHub <ExternalLink size={10} />
               </a>
             ) : (
-              <span className="text-[10px] font-mono text-[#65666A]">
+              <span className="text-[10px] font-mono text-muted-foreground">
                 Reviewer: @{collaboratorReviewer || 'collaborator'}
               </span>
             )}
@@ -817,27 +817,27 @@ export const YoloInteractiveSimulation: React.FC<YoloInteractiveSimulationProps>
           className={cn(
             'p-5 rounded-2xl border transition-all flex flex-col justify-between space-y-4',
             ['merged', 'verified'].includes(simState)
-              ? 'bg-[#F7F8EF] border-[#84CC16]'
-              : 'bg-white border-[#E5E3DA]'
+              ? 'bg-primary/[0.08] border-primary/60'
+              : 'bg-white/[0.04] border-white/10'
           )}
         >
           <div className="space-y-2">
             <div className="flex items-center justify-between">
-              <span className="w-6 h-6 rounded-full bg-[#101114] text-white flex items-center justify-center text-[11px] font-mono font-bold">
+              <span className="w-6 h-6 rounded-full bg-black/55 text-foreground flex items-center justify-center text-[11px] font-mono font-bold">
                 3
               </span>
               {['merged', 'verified'].includes(simState) && (
-                <CheckCircle2 size={18} className="text-[#84CC16]" />
+                <CheckCircle2 size={18} className="text-primary" />
               )}
             </div>
-            <h4 className="text-xs font-bold text-[#101114]">Station 3: YOLO Direct Merge</h4>
-            <p className="text-[11px] text-[#65666A]">
+            <h4 className="text-xs font-bold text-foreground">Station 3: YOLO Direct Merge</h4>
+            <p className="text-[11px] text-muted-foreground">
               Directly merges PR into main without code review, firing the YOLO achievement webhook.
             </p>
           </div>
 
-          <div className="pt-2 border-t border-[#ECEAE1]">
-            <span className="text-[10px] font-mono text-[#65666A] block">
+          <div className="pt-2 border-t border-white/10">
+            <span className="text-[10px] font-mono text-muted-foreground block">
               Result: Achievement Triggered
             </span>
           </div>
@@ -845,17 +845,17 @@ export const YoloInteractiveSimulation: React.FC<YoloInteractiveSimulationProps>
       </div>
 
       {/* ── 4. ACTION CONTROLS & REAL EXECUTION BUTTONS ── */}
-      <div className="p-6 rounded-3xl bg-white border border-[#E5E3DA] shadow-xs space-y-4">
+      <div className="p-6 rounded-3xl bg-white/[0.04] border border-white/10 shadow-xs space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <h4 className="text-sm font-bold text-[#101114]">
+            <h4 className="text-sm font-bold text-foreground">
               {simState === 'idle'
                 ? 'Step 1: Create Branch & Open PR with Review Request'
                 : simState === 'pr_opened'
                 ? 'Step 2: Execute YOLO Direct Merge into Main'
                 : 'Step 3: Direct YOLO Merge Completed!'}
             </h4>
-            <p className="text-xs text-[#65666A] mt-0.5">
+            <p className="text-xs text-muted-foreground mt-0.5">
               {simState === 'idle'
                 ? `Click below to create the hotfix branch and open PR with review requested from @${collaboratorReviewer || 'collaborator'}.`
                 : simState === 'pr_opened'
@@ -886,7 +886,7 @@ export const YoloInteractiveSimulation: React.FC<YoloInteractiveSimulationProps>
               <button
                 onClick={handleRealStep2MergePR}
                 disabled={isExecutingLive}
-                className="px-5 py-2.5 rounded-xl bg-[#84CC16] hover:bg-[#65A30D] text-[#101114] text-xs font-black flex items-center gap-2 transition-all cursor-pointer shadow-xs disabled:opacity-50 animate-pulse"
+                className="px-5 py-2.5 rounded-xl bg-primary hover:bg-[#65A30D] text-foreground text-xs font-black flex items-center gap-2 transition-all cursor-pointer shadow-xs disabled:opacity-50 animate-pulse"
               >
                 <GitMerge size={14} />
                 <span>{isExecutingLive ? 'Merging...' : 'Direct Merge without Review (YOLO)'}</span>
@@ -896,7 +896,7 @@ export const YoloInteractiveSimulation: React.FC<YoloInteractiveSimulationProps>
             {['merged', 'verified'].includes(simState) && (
               <button
                 onClick={triggerStep3Verify}
-                className="px-5 py-2.5 rounded-xl bg-[#D7FF36] text-[#101114] border border-[#84CC16] text-xs font-black flex items-center gap-2 transition-all cursor-pointer shadow-xs"
+                className="px-5 py-2.5 rounded-xl bg-primary text-primary-foreground border border-primary/60 text-xs font-black flex items-center gap-2 transition-all cursor-pointer shadow-xs"
               >
                 <Trophy size={14} />
                 <span>Claim & View YOLO Reward</span>
@@ -906,7 +906,7 @@ export const YoloInteractiveSimulation: React.FC<YoloInteractiveSimulationProps>
             {simState !== 'idle' && (
               <button
                 onClick={resetSimulation}
-                className="px-3 py-2 rounded-xl bg-[#FAF9F5] text-[#65666A] hover:text-[#101114] border border-[#E5E3DA] text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer shadow-2xs"
+                className="px-3 py-2 rounded-xl bg-white/[0.03] text-muted-foreground hover:text-foreground border border-white/10 text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer shadow-2xs"
                 title="Reset Workspace"
               >
                 <RotateCcw size={13} />
@@ -918,12 +918,12 @@ export const YoloInteractiveSimulation: React.FC<YoloInteractiveSimulationProps>
 
         {/* Optional Sandbox Simulation Mode */}
         {!connectedUser && simState === 'idle' && (
-          <div className="pt-3 border-t border-[#ECEAE1] flex items-center justify-between text-xs text-[#65666A]">
+          <div className="pt-3 border-t border-white/10 flex items-center justify-between text-xs text-muted-foreground">
             <span>Don't want to connect your account right now?</span>
             <button
               onClick={handleRunMockSimulation}
               disabled={isExecutingLive}
-              className="text-[#84CC16] font-bold hover:underline cursor-pointer flex items-center gap-1"
+              className="text-primary font-bold hover:underline cursor-pointer flex items-center gap-1"
             >
               Run Instant In-Browser Simulation <Zap size={12} />
             </button>
@@ -932,7 +932,7 @@ export const YoloInteractiveSimulation: React.FC<YoloInteractiveSimulationProps>
       </div>
 
       {/* ── 5. LIVE TERMINAL & EXECUTION AUDIT LOG ── */}
-      <div className="p-5 rounded-3xl bg-[#101114] text-white border border-[#202228] shadow-sm space-y-3 font-mono">
+      <div className="p-5 rounded-3xl bg-black/55 text-foreground border border-[#202228] shadow-sm space-y-3 font-mono">
         <div className="flex items-center justify-between pb-3 border-b border-[#202228] text-xs">
           <div className="flex items-center gap-2">
             <div className="flex gap-1.5">
@@ -942,13 +942,13 @@ export const YoloInteractiveSimulation: React.FC<YoloInteractiveSimulationProps>
             </div>
             <span className="text-[#8E9099] ml-2 text-[11px]">yolo-sandbox-terminal</span>
           </div>
-          <span className="text-[10px] text-[#84CC16]">
+          <span className="text-[10px] text-primary">
             {isExecutingLive ? '● Live GitHub API Link' : '● Ready'}
           </span>
         </div>
 
         <div className="space-y-1 text-xs max-h-56 overflow-y-auto">
-          <div className="text-[#65666A]">
+          <div className="text-muted-foreground">
             # YOLO Qualification: Merging PR without code review
           </div>
           {logs.length === 0 ? (
@@ -962,7 +962,7 @@ export const YoloInteractiveSimulation: React.FC<YoloInteractiveSimulationProps>
                 className={cn(
                   'leading-relaxed break-all',
                   log.type === 'cmd' && 'text-[#60A5FA]',
-                  log.type === 'success' && 'text-[#84CC16] font-bold',
+                  log.type === 'success' && 'text-primary font-bold',
                   log.type === 'error' && 'text-[#F87171] font-bold',
                   log.type === 'info' && 'text-[#E5E7EB]'
                 )}

@@ -66,7 +66,7 @@ export const PublicSponsorInteractiveSimulation: React.FC<PublicSponsorInteracti
   return (
     <div className="space-y-6">
       {/* ── 1. ACTIVE BADGE BANNER ── */}
-      <div className="p-6 rounded-3xl bg-white border border-[#E5E3DA] shadow-xs space-y-4">
+      <div className="p-6 rounded-3xl bg-white/[0.04] border border-white/10 shadow-xs space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-center gap-4">
             <div className="w-16 h-16 rounded-2xl bg-[#FCE7F3] border border-[#FBCFE8] p-2 flex items-center justify-center shrink-0">
@@ -81,12 +81,12 @@ export const PublicSponsorInteractiveSimulation: React.FC<PublicSponsorInteracti
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h3 className="text-lg font-black text-[#101114]">Public Sponsor</h3>
+                <h3 className="text-lg font-black text-foreground">Public Sponsor</h3>
                 <span className="px-2 py-0.5 rounded-full bg-[#FCE7F3] text-[#BE185D] border border-[#FBCFE8] text-[10px] font-bold">
                   $1 Minimum Public Sponsorship
                 </span>
               </div>
-              <p className="text-xs text-[#65666A] mt-0.5">
+              <p className="text-xs text-muted-foreground mt-0.5">
                 Awarded when you sponsor an open source developer or organization via GitHub Sponsors.
               </p>
             </div>
@@ -96,9 +96,9 @@ export const PublicSponsorInteractiveSimulation: React.FC<PublicSponsorInteracti
             {onOpenLearnModal && (
               <button
                 onClick={onOpenLearnModal}
-                className="px-3.5 py-1.5 rounded-xl bg-[#FAF9F5] border border-[#E5E3DA] hover:border-[#84CC16] text-[#65666A] hover:text-[#101114] text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer shadow-2xs"
+                className="px-3.5 py-1.5 rounded-xl bg-white/[0.03] border border-white/10 hover:border-primary/60 text-muted-foreground hover:text-foreground text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer shadow-2xs"
               >
-                <BookOpen size={13} className="text-[#84CC16]" />
+                <BookOpen size={13} className="text-primary" />
                 <span>Sponsor Playbook</span>
               </button>
             )}
@@ -106,7 +106,7 @@ export const PublicSponsorInteractiveSimulation: React.FC<PublicSponsorInteracti
               href="https://github.com/sponsors/explore"
               target="_blank"
               rel="noreferrer"
-              className="px-3.5 py-1.5 rounded-xl bg-[#FAF9F5] border border-[#E5E3DA] hover:border-[#84CC16] text-[#65666A] hover:text-[#101114] text-xs font-bold transition-all flex items-center gap-1.5 shadow-2xs"
+              className="px-3.5 py-1.5 rounded-xl bg-white/[0.03] border border-white/10 hover:border-primary/60 text-muted-foreground hover:text-foreground text-xs font-bold transition-all flex items-center gap-1.5 shadow-2xs"
             >
               <span>Explore Sponsors</span>
               <ExternalLink size={12} />
@@ -147,27 +147,27 @@ export const PublicSponsorInteractiveSimulation: React.FC<PublicSponsorInteracti
         ].map((item) => (
           <div
             key={item.step}
-            className="p-5 rounded-2xl bg-white border border-[#E5E3DA] space-y-2 shadow-xs"
+            className="p-5 rounded-2xl bg-white/[0.04] border border-white/10 space-y-2 shadow-xs"
           >
-            <div className="w-7 h-7 rounded-full bg-[#101114] text-white flex items-center justify-center text-xs font-mono font-bold">
+            <div className="w-7 h-7 rounded-full bg-black/55 text-foreground flex items-center justify-center text-xs font-mono font-bold">
               {item.step}
             </div>
-            <h4 className="text-xs font-bold text-[#101114]">{item.title}</h4>
-            <p className="text-[11px] text-[#65666A] leading-relaxed">{item.desc}</p>
+            <h4 className="text-xs font-bold text-foreground">{item.title}</h4>
+            <p className="text-[11px] text-muted-foreground leading-relaxed">{item.desc}</p>
           </div>
         ))}
       </div>
 
       {/* ── 3. VERIFIED 1-CLICK SPONSOR DIRECTORY ── */}
-      <div className="p-6 rounded-3xl bg-white border border-[#E5E3DA] shadow-xs space-y-4">
+      <div className="p-6 rounded-3xl bg-white/[0.04] border border-white/10 shadow-xs space-y-4">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2.5">
             <CreditCard size={18} className="text-[#EC4899]" />
             <div>
-              <h4 className="text-xs font-bold text-[#101114] uppercase tracking-wider">
+              <h4 className="text-xs font-bold text-foreground uppercase tracking-wider">
                 Verified Open-Source Maintainers ($1 Tier Available)
               </h4>
-              <p className="text-[11px] text-[#65666A]">
+              <p className="text-[11px] text-muted-foreground">
                 Clicking any maintainer opens their official GitHub Sponsors checkout directly:
               </p>
             </div>
@@ -178,24 +178,24 @@ export const PublicSponsorInteractiveSimulation: React.FC<PublicSponsorInteracti
           {curatedSponsorTargets.map((target) => (
             <div
               key={target.name}
-              className="p-4 rounded-2xl bg-[#FAF9F5] border border-[#E5E3DA] hover:border-[#EC4899] transition-all flex flex-col justify-between space-y-3"
+              className="p-4 rounded-2xl bg-white/[0.03] border border-white/10 hover:border-[#EC4899] transition-all flex flex-col justify-between space-y-3"
             >
               <div className="space-y-2.5">
                 <div className="flex items-center gap-3">
                   <img
                     src={target.avatar}
                     alt={target.name}
-                    className="w-10 h-10 rounded-full border border-[#E5E3DA]"
+                    className="w-10 h-10 rounded-full border border-white/10"
                   />
                   <div>
-                    <div className="text-xs font-bold text-[#101114]">{target.name}</div>
-                    <div className="text-[10px] font-mono text-[#65666A]">{target.role}</div>
+                    <div className="text-xs font-bold text-foreground">{target.name}</div>
+                    <div className="text-[10px] font-mono text-muted-foreground">{target.role}</div>
                   </div>
                 </div>
-                <p className="text-[11px] text-[#65666A] leading-relaxed">{target.description}</p>
+                <p className="text-[11px] text-muted-foreground leading-relaxed">{target.description}</p>
               </div>
 
-              <div className="pt-2 border-t border-[#ECEAE1] flex items-center justify-between">
+              <div className="pt-2 border-t border-white/10 flex items-center justify-between">
                 <span className="text-[10px] font-mono font-bold text-[#BE185D]">
                   From {target.minTier}
                 </span>
@@ -204,7 +204,7 @@ export const PublicSponsorInteractiveSimulation: React.FC<PublicSponsorInteracti
                   href={target.url}
                   target="_blank"
                   rel="noreferrer"
-                  className="h-8 px-3 rounded-xl bg-white hover:bg-[#EC4899] text-[#101114] hover:text-white border border-[#E5E3DA] hover:border-[#EC4899] text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer shadow-2xs"
+                  className="h-8 px-3 rounded-xl bg-white/[0.04] hover:bg-[#EC4899] text-foreground hover:text-white border border-white/10 hover:border-[#EC4899] text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer shadow-2xs"
                 >
                   <Heart size={12} className="fill-current" />
                   <span>Sponsor on GitHub</span>
@@ -217,10 +217,10 @@ export const PublicSponsorInteractiveSimulation: React.FC<PublicSponsorInteracti
       </div>
 
       {/* ── 4. RE-SCAN / VERIFICATION ── */}
-      <div className="p-6 rounded-3xl bg-[#FAF9F5] border border-[#E5E3DA] flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div className="p-6 rounded-3xl bg-white/[0.03] border border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4">
         <div>
-          <h5 className="text-xs font-bold text-[#101114]">Completed your public sponsorship?</h5>
-          <p className="text-[11px] text-[#65666A] mt-0.5">
+          <h5 className="text-xs font-bold text-foreground">Completed your public sponsorship?</h5>
+          <p className="text-[11px] text-muted-foreground mt-0.5">
             Click &quot;Re-scan GitHub Profile&quot; to verify your Public Sponsor badge on your achievements tab.
           </p>
         </div>

@@ -267,7 +267,7 @@ export const GalaxyBrainInteractiveSimulation: React.FC<GalaxyBrainInteractiveSi
   return (
     <div className="space-y-6">
       {/* ── 1. ACTIVE BADGE BANNER & AUTH HEADER ── */}
-      <div className="p-6 rounded-3xl bg-white border border-[#E5E3DA] shadow-xs space-y-4">
+      <div className="p-6 rounded-3xl bg-white/[0.04] border border-white/10 shadow-xs space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-center gap-4">
             <div className="w-16 h-16 rounded-2xl bg-[#EDE9FE] border border-[#DDD6FE] p-2 flex items-center justify-center shrink-0">
@@ -282,17 +282,17 @@ export const GalaxyBrainInteractiveSimulation: React.FC<GalaxyBrainInteractiveSi
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h3 className="text-lg font-black text-[#101114]">Galaxy Brain</h3>
+                <h3 className="text-lg font-black text-foreground">Galaxy Brain</h3>
                 <span className="px-2.5 py-0.5 rounded-full bg-[#EDE9FE] text-[#7C3AED] border border-[#DDD6FE] text-[10px] font-black uppercase tracking-wider">
                   {acceptedCount}/2 Accepted Answers
                 </span>
                 {acceptedCount >= 2 && (
-                  <span className="px-2 py-0.5 rounded-full bg-[#D7FF36] text-[#101114] text-[10px] font-bold">
+                  <span className="px-2 py-0.5 rounded-full bg-primary text-primary-foreground text-[10px] font-bold">
                     QUALIFIED
                   </span>
                 )}
               </div>
-              <p className="text-xs text-[#65666A] mt-0.5">
+              <p className="text-xs text-muted-foreground mt-0.5">
                 Earned when your technical answers in GitHub Discussions are marked as official accepted solutions.
               </p>
             </div>
@@ -301,18 +301,18 @@ export const GalaxyBrainInteractiveSimulation: React.FC<GalaxyBrainInteractiveSi
           {/* GitHub Connection Badge */}
           <div className="flex items-center gap-2">
             {connectedUser ? (
-              <div className="flex items-center gap-2 px-3 py-1.5 rounded-2xl bg-[#FAF9F5] border border-[#E5E3DA] text-xs font-mono">
+              <div className="flex items-center gap-2 px-3 py-1.5 rounded-2xl bg-white/[0.03] border border-white/10 text-xs font-mono">
                 <img
                   src={connectedUser.avatarUrl || `https://github.com/${connectedUser.githubUsername}.png`}
                   alt={connectedUser.githubUsername}
                   className="w-5 h-5 rounded-full"
                 />
-                <span className="font-bold text-[#101114]">@{connectedUser.githubUsername}</span>
-                <span className="w-1.5 h-1.5 rounded-full bg-[#84CC16]" />
+                <span className="font-bold text-foreground">@{connectedUser.githubUsername}</span>
+                <span className="w-1.5 h-1.5 rounded-full bg-primary" />
                 <button
                   onClick={logoutGitHub}
                   title="Disconnect session"
-                  className="ml-1 text-[#65666A] hover:text-[#EF4444] cursor-pointer"
+                  className="ml-1 text-muted-foreground hover:text-[#EF4444] cursor-pointer"
                 >
                   <LogOut size={12} />
                 </button>
@@ -332,7 +332,7 @@ export const GalaxyBrainInteractiveSimulation: React.FC<GalaxyBrainInteractiveSi
               href="https://github.com/gitglow-agent/gitglow-community-hub/discussions"
               target="_blank"
               rel="noreferrer"
-              className="px-3.5 py-1.5 rounded-xl bg-[#FAF9F5] border border-[#E5E3DA] hover:border-[#7C3AED] text-[#65666A] hover:text-[#101114] text-xs font-bold transition-all flex items-center gap-1.5 shadow-2xs"
+              className="px-3.5 py-1.5 rounded-xl bg-white/[0.03] border border-white/10 hover:border-[#7C3AED] text-muted-foreground hover:text-foreground text-xs font-bold transition-all flex items-center gap-1.5 shadow-2xs"
             >
               <span>Community Hub</span>
               <ExternalLink size={12} />
@@ -341,14 +341,14 @@ export const GalaxyBrainInteractiveSimulation: React.FC<GalaxyBrainInteractiveSi
         </div>
 
         {/* Progress Bar (0/2 → 1/2 → 2/2) */}
-        <div className="pt-2 border-t border-[#ECEAE1] flex items-center justify-between gap-4">
-          <div className="flex items-center gap-2 text-xs font-bold text-[#101114]">
+        <div className="pt-2 border-t border-white/10 flex items-center justify-between gap-4">
+          <div className="flex items-center gap-2 text-xs font-bold text-foreground">
             <Brain size={15} className="text-[#7C3AED]" />
             <span>Galaxy Brain Progress:</span>
             <span className="font-mono text-[#7C3AED]">{acceptedCount} of 2 Accepted Solutions</span>
           </div>
 
-          <div className="flex-1 max-w-xs h-2 rounded-full bg-[#FAF9F5] border border-[#E5E3DA] overflow-hidden">
+          <div className="flex-1 max-w-xs h-2 rounded-full bg-white/[0.03] border border-white/10 overflow-hidden">
             <div
               className="h-full bg-[#7C3AED] transition-all duration-500 rounded-full"
               style={{ width: `${Math.min(100, (acceptedCount / 2) * 100)}%` }}
@@ -371,25 +371,25 @@ export const GalaxyBrainInteractiveSimulation: React.FC<GalaxyBrainInteractiveSi
             'p-5 rounded-2xl border transition-all flex flex-col justify-between space-y-4',
             ['discussion_created', 'answer_submitted', 'answer_accepted', 'verified'].includes(simState)
               ? 'bg-[#F5F3FF] border-[#7C3AED]'
-              : 'bg-white border-[#E5E3DA]'
+              : 'bg-white/[0.04] border-white/10'
           )}
         >
           <div className="space-y-2">
             <div className="flex items-center justify-between">
-              <span className="w-6 h-6 rounded-full bg-[#101114] text-white flex items-center justify-center text-[11px] font-mono font-bold">
+              <span className="w-6 h-6 rounded-full bg-black/55 text-foreground flex items-center justify-center text-[11px] font-mono font-bold">
                 1
               </span>
               {['discussion_created', 'answer_submitted', 'answer_accepted', 'verified'].includes(simState) && (
                 <CheckCircle2 size={18} className="text-[#7C3AED]" />
               )}
             </div>
-            <h4 className="text-xs font-bold text-[#101114]">Station 1: Bot Creates Q&amp;A</h4>
-            <p className="text-[11px] text-[#65666A] leading-relaxed">
+            <h4 className="text-xs font-bold text-foreground">Station 1: Bot Creates Q&amp;A</h4>
+            <p className="text-[11px] text-muted-foreground leading-relaxed">
               Bot @gitglow-agent posts a technical question on the Community Hub under the Q&amp;A category.
             </p>
           </div>
 
-          <div className="pt-2 border-t border-[#ECEAE1]">
+          <div className="pt-2 border-t border-white/10">
             {activeDiscussion ? (
               <a
                 href={activeDiscussion.discussionUrl}
@@ -400,7 +400,7 @@ export const GalaxyBrainInteractiveSimulation: React.FC<GalaxyBrainInteractiveSi
                 Discussion #{activeDiscussion.discussionNumber} on GitHub <ExternalLink size={10} />
               </a>
             ) : (
-              <span className="text-[10px] font-mono text-[#65666A]">
+              <span className="text-[10px] font-mono text-muted-foreground">
                 Target: gitglow-community-hub
               </span>
             )}
@@ -413,25 +413,25 @@ export const GalaxyBrainInteractiveSimulation: React.FC<GalaxyBrainInteractiveSi
             'p-5 rounded-2xl border transition-all flex flex-col justify-between space-y-4',
             ['answer_submitted', 'answer_accepted', 'verified'].includes(simState)
               ? 'bg-[#F5F3FF] border-[#7C3AED]'
-              : 'bg-white border-[#E5E3DA]'
+              : 'bg-white/[0.04] border-white/10'
           )}
         >
           <div className="space-y-2">
             <div className="flex items-center justify-between">
-              <span className="w-6 h-6 rounded-full bg-[#101114] text-white flex items-center justify-center text-[11px] font-mono font-bold">
+              <span className="w-6 h-6 rounded-full bg-black/55 text-foreground flex items-center justify-center text-[11px] font-mono font-bold">
                 2
               </span>
               {['answer_submitted', 'answer_accepted', 'verified'].includes(simState) && (
                 <CheckCircle2 size={18} className="text-[#7C3AED]" />
               )}
             </div>
-            <h4 className="text-xs font-bold text-[#101114]">Station 2: Post Verified Solution</h4>
-            <p className="text-[11px] text-[#65666A] leading-relaxed">
+            <h4 className="text-xs font-bold text-foreground">Station 2: Post Verified Solution</h4>
+            <p className="text-[11px] text-muted-foreground leading-relaxed">
               Submit your technical answer to the discussion. Authenticated via your personal GitHub account.
             </p>
           </div>
 
-          <div className="pt-2 border-t border-[#ECEAE1]">
+          <div className="pt-2 border-t border-white/10">
             {commentResult ? (
               <a
                 href={commentResult.commentUrl}
@@ -442,7 +442,7 @@ export const GalaxyBrainInteractiveSimulation: React.FC<GalaxyBrainInteractiveSi
                 Answer Comment on GitHub <ExternalLink size={10} />
               </a>
             ) : (
-              <span className="text-[10px] font-mono text-[#65666A]">
+              <span className="text-[10px] font-mono text-muted-foreground">
                 Author: @{connectedUser?.githubUsername || 'connected-user'}
               </span>
             )}
@@ -454,27 +454,27 @@ export const GalaxyBrainInteractiveSimulation: React.FC<GalaxyBrainInteractiveSi
           className={cn(
             'p-5 rounded-2xl border transition-all flex flex-col justify-between space-y-4',
             ['answer_accepted', 'verified'].includes(simState)
-              ? 'bg-[#F7F8EF] border-[#84CC16]'
-              : 'bg-white border-[#E5E3DA]'
+              ? 'bg-primary/[0.08] border-primary/60'
+              : 'bg-white/[0.04] border-white/10'
           )}
         >
           <div className="space-y-2">
             <div className="flex items-center justify-between">
-              <span className="w-6 h-6 rounded-full bg-[#101114] text-white flex items-center justify-center text-[11px] font-mono font-bold">
+              <span className="w-6 h-6 rounded-full bg-black/55 text-foreground flex items-center justify-center text-[11px] font-mono font-bold">
                 3
               </span>
               {['answer_accepted', 'verified'].includes(simState) && (
-                <CheckCircle2 size={18} className="text-[#84CC16]" />
+                <CheckCircle2 size={18} className="text-primary" />
               )}
             </div>
-            <h4 className="text-xs font-bold text-[#101114]">Station 3: Mark as Answer</h4>
-            <p className="text-[11px] text-[#65666A] leading-relaxed">
+            <h4 className="text-xs font-bold text-foreground">Station 3: Mark as Answer</h4>
+            <p className="text-[11px] text-muted-foreground leading-relaxed">
               Bot maintainer marks your comment as the official Accepted Solution via GitHub GraphQL.
             </p>
           </div>
 
-          <div className="pt-2 border-t border-[#ECEAE1]">
-            <span className="text-[10px] font-mono text-[#65666A] block">
+          <div className="pt-2 border-t border-white/10">
+            <span className="text-[10px] font-mono text-muted-foreground block">
               Result: {acceptedCount}/2 Accepted Answers
             </span>
           </div>
@@ -483,13 +483,13 @@ export const GalaxyBrainInteractiveSimulation: React.FC<GalaxyBrainInteractiveSi
 
       {/* ── 3. INTERACTIVE WORKSPACE & SOLUTION EDITOR ── */}
       {simState === 'discussion_created' && activeDiscussion && (
-        <div className="p-6 rounded-3xl bg-white border border-[#E5E3DA] shadow-xs space-y-4">
-          <div className="flex items-start justify-between gap-3 pb-3 border-b border-[#ECEAE1]">
+        <div className="p-6 rounded-3xl bg-white/[0.04] border border-white/10 shadow-xs space-y-4">
+          <div className="flex items-start justify-between gap-3 pb-3 border-b border-white/10">
             <div>
               <span className="text-[10px] font-mono text-[#7C3AED] uppercase font-bold">
                 Active GitHub Discussion #{activeDiscussion.discussionNumber}
               </span>
-              <h4 className="text-sm font-bold text-[#101114] mt-0.5">{activeDiscussion.title}</h4>
+              <h4 className="text-sm font-bold text-foreground mt-0.5">{activeDiscussion.title}</h4>
             </div>
 
             <a
@@ -505,15 +505,15 @@ export const GalaxyBrainInteractiveSimulation: React.FC<GalaxyBrainInteractiveSi
 
           <div className="space-y-2">
             <div className="flex items-center justify-between">
-              <label className="text-xs font-bold text-[#101114] flex items-center gap-1.5">
-                <FileCode2 size={13} className="text-[#84CC16]" />
+              <label className="text-xs font-bold text-foreground flex items-center gap-1.5">
+                <FileCode2 size={13} className="text-primary" />
                 <span>Verified Solution (Ready to submit to GitHub)</span>
               </label>
               <button
                 onClick={handleCopyAnswer}
-                className="text-[11px] font-mono text-[#65666A] hover:text-[#101114] flex items-center gap-1 cursor-pointer"
+                className="text-[11px] font-mono text-muted-foreground hover:text-foreground flex items-center gap-1 cursor-pointer"
               >
-                {copiedSnippet === 'answer' ? <Check size={12} className="text-[#84CC16]" /> : <Copy size={12} />}
+                {copiedSnippet === 'answer' ? <Check size={12} className="text-primary" /> : <Copy size={12} />}
                 <span>{copiedSnippet === 'answer' ? 'Copied' : 'Copy Snippet'}</span>
               </button>
             </div>
@@ -522,17 +522,17 @@ export const GalaxyBrainInteractiveSimulation: React.FC<GalaxyBrainInteractiveSi
               rows={6}
               value={userAnswerText}
               onChange={(e) => setUserAnswerText(e.target.value)}
-              className="w-full p-3 rounded-2xl bg-[#FAF9F5] border border-[#E5E3DA] text-xs font-mono text-[#101114] focus:outline-hidden focus:border-[#7C3AED]"
+              className="w-full p-3 rounded-2xl bg-white/[0.03] border border-white/10 text-xs font-mono text-foreground focus:outline-hidden focus:border-[#7C3AED]"
             />
           </div>
         </div>
       )}
 
       {/* ── 4. ACTION CONTROLS & REAL EXECUTION BUTTONS ── */}
-      <div className="p-6 rounded-3xl bg-white border border-[#E5E3DA] shadow-xs space-y-4">
+      <div className="p-6 rounded-3xl bg-white/[0.04] border border-white/10 shadow-xs space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <h4 className="text-sm font-bold text-[#101114]">
+            <h4 className="text-sm font-bold text-foreground">
               {simState === 'idle'
                 ? `Step 1: Open Community Discussion (Solution ${acceptedCount + 1} of 2)`
                 : simState === 'discussion_created'
@@ -543,7 +543,7 @@ export const GalaxyBrainInteractiveSimulation: React.FC<GalaxyBrainInteractiveSi
                 ? 'Round 1 Complete! Ready for Round 2'
                 : 'Galaxy Brain Milestone Qualified!'}
             </h4>
-            <p className="text-xs text-[#65666A] mt-0.5">
+            <p className="text-xs text-muted-foreground mt-0.5">
               {simState === 'idle'
                 ? 'Click below to have the bot open an authentic technical question on the community hub.'
                 : simState === 'discussion_created'
@@ -587,7 +587,7 @@ export const GalaxyBrainInteractiveSimulation: React.FC<GalaxyBrainInteractiveSi
               <button
                 onClick={handleMarkAccepted}
                 disabled={isExecutingLive}
-                className="px-5 py-2.5 rounded-xl bg-[#84CC16] hover:bg-[#65A30D] text-[#101114] text-xs font-black flex items-center gap-2 transition-all cursor-pointer shadow-xs disabled:opacity-50 animate-pulse"
+                className="px-5 py-2.5 rounded-xl bg-primary hover:bg-[#65A30D] text-foreground text-xs font-black flex items-center gap-2 transition-all cursor-pointer shadow-xs disabled:opacity-50 animate-pulse"
               >
                 <CheckCircle2 size={14} />
                 <span>{isExecutingLive ? 'Marking Answer...' : '1-Click Bot Accepts Answer'}</span>
@@ -607,7 +607,7 @@ export const GalaxyBrainInteractiveSimulation: React.FC<GalaxyBrainInteractiveSi
             {simState === 'verified' && (
               <button
                 onClick={() => setShowRewardModal(true)}
-                className="px-5 py-2.5 rounded-xl bg-[#D7FF36] hover:bg-[#C9F227] text-[#101114] border border-[#84CC16] text-xs font-black flex items-center gap-2 transition-all cursor-pointer shadow-xs"
+                className="px-5 py-2.5 rounded-xl bg-primary hover:bg-[#C9F227] text-foreground border border-primary/60 text-xs font-black flex items-center gap-2 transition-all cursor-pointer shadow-xs"
               >
                 <Trophy size={14} />
                 <span>Claim & View Galaxy Brain</span>
@@ -617,7 +617,7 @@ export const GalaxyBrainInteractiveSimulation: React.FC<GalaxyBrainInteractiveSi
             {simState !== 'idle' && (
               <button
                 onClick={handleReset}
-                className="px-3 py-2 rounded-xl bg-[#FAF9F5] text-[#65666A] hover:text-[#101114] border border-[#E5E3DA] text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer shadow-2xs"
+                className="px-3 py-2 rounded-xl bg-white/[0.03] text-muted-foreground hover:text-foreground border border-white/10 text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer shadow-2xs"
                 title="Reset Workspace"
               >
                 <RotateCcw size={13} />
@@ -653,7 +653,7 @@ export const GalaxyBrainInteractiveSimulation: React.FC<GalaxyBrainInteractiveSi
               href="https://github.com/gitglow-agent/gitglow-community-hub/discussions"
               target="_blank"
               rel="noreferrer"
-              className="px-3.5 py-2 rounded-xl bg-white hover:bg-[#FAF9F5] text-[#101114] font-bold text-xs flex items-center gap-1.5 transition-all shadow-2xs border border-[#E5E3DA]"
+              className="px-3.5 py-2 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] text-foreground font-bold text-xs flex items-center gap-1.5 transition-all shadow-2xs border border-white/10"
             >
               <span>View Discussions on GitHub</span>
               <ExternalLink size={12} />
@@ -663,7 +663,7 @@ export const GalaxyBrainInteractiveSimulation: React.FC<GalaxyBrainInteractiveSi
       )}
 
       {/* ── 6. LIVE TERMINAL & EXECUTION AUDIT LOG ── */}
-      <div className="p-5 rounded-3xl bg-[#101114] text-white border border-[#202228] shadow-sm space-y-3 font-mono">
+      <div className="p-5 rounded-3xl bg-black/55 text-foreground border border-[#202228] shadow-sm space-y-3 font-mono">
         <div className="flex items-center justify-between pb-3 border-b border-[#202228] text-xs">
           <div className="flex items-center gap-2">
             <div className="flex gap-1.5">
@@ -679,7 +679,7 @@ export const GalaxyBrainInteractiveSimulation: React.FC<GalaxyBrainInteractiveSi
         </div>
 
         <div className="space-y-1.5 text-xs max-h-48 overflow-y-auto">
-          <div className="text-[#65666A]">
+          <div className="text-muted-foreground">
             # Galaxy Brain: GitHub Discussions Accepted Solution Pipeline via GraphQL
           </div>
           {logs.length === 0 ? (
@@ -693,7 +693,7 @@ export const GalaxyBrainInteractiveSimulation: React.FC<GalaxyBrainInteractiveSi
                 className={cn(
                   'leading-relaxed break-all',
                   log.type === 'cmd' && 'text-[#60A5FA]',
-                  log.type === 'success' && 'text-[#84CC16] font-bold',
+                  log.type === 'success' && 'text-primary font-bold',
                   log.type === 'error' && 'text-[#F87171] font-bold',
                   log.type === 'info' && 'text-[#E5E7EB]'
                 )}

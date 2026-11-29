@@ -296,16 +296,16 @@ export const QuickdrawInteractiveSimulation: React.FC<QuickdrawInteractiveSimula
   return (
     <div className="space-y-6 text-left">
       {/* ── 1. ACTIVE RUN STATUS OVERVIEW CARD (Clear High-Level Feedback) ── */}
-      <div className="p-6 rounded-3xl bg-white border border-[#E5E3DA] shadow-xs space-y-4">
+      <div className="p-6 rounded-3xl bg-white/[0.04] border border-white/10 shadow-xs space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-center gap-3.5">
             <div className={cn(
               "w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 shadow-2xs",
               simState === 'verified'
-                ? "bg-[#D7FF36] text-[#101114]"
+                ? "bg-primary text-primary-foreground"
                 : simState === 'opened'
-                ? "bg-amber-100 text-amber-800 animate-pulse"
-                : "bg-[#FAF9F5] border border-[#E5E3DA] text-[#65A30D]"
+                ? "bg-amber-100 text-amber-300/90 animate-pulse"
+                : "bg-white/[0.03] border border-white/10 text-primary"
             )}>
               {simState === 'verified' ? (
                 <Trophy size={24} />
@@ -318,7 +318,7 @@ export const QuickdrawInteractiveSimulation: React.FC<QuickdrawInteractiveSimula
 
             <div>
               <div className="flex items-center gap-2">
-                <span className="text-sm font-extrabold text-[#101114]">
+                <span className="text-sm font-extrabold text-foreground">
                   {simState === 'idle' && 'Step 1: Open Real Issue on GitHub'}
                   {simState === 'opened' && `Live Stopwatch: ${elapsedSeconds}s / 300s Window`}
                   {simState === 'closed' && `Issue #${issueNumber} Closed in ${elapsedSeconds}s!`}
@@ -328,15 +328,15 @@ export const QuickdrawInteractiveSimulation: React.FC<QuickdrawInteractiveSimula
                 <span className={cn(
                   "px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase",
                   simState === 'verified'
-                    ? "bg-[#D7FF36] text-[#101114]"
+                    ? "bg-primary text-primary-foreground"
                     : simState === 'opened'
-                    ? "bg-amber-100 text-amber-800"
-                    : "bg-[#F7F8EF] text-[#65A30D] border border-[#DCE89E]"
+                    ? "bg-amber-100 text-amber-300/90"
+                    : "bg-primary/[0.08] text-primary border border-primary/25"
                 )}>
                   {simState === 'idle' ? 'Ready to Start' : simState}
                 </span>
               </div>
-              <p className="text-xs text-[#65666A] mt-1">
+              <p className="text-xs text-muted-foreground mt-1">
                 {simState === 'idle' && 'Click the button below to execute on your real GitHub account.'}
                 {simState === 'opened' && 'Issue is now OPEN on GitHub. Click "Close Real Issue" before the 300s timer runs out!'}
                 {simState === 'closed' && 'Great triage speed! Click "Verify Badge Trigger" to complete the mission.'}
@@ -351,7 +351,7 @@ export const QuickdrawInteractiveSimulation: React.FC<QuickdrawInteractiveSimula
               href={realIssueResult.html_url}
               target="_blank"
               rel="noopener noreferrer"
-              className="h-9 px-4 rounded-xl bg-[#FAF9F5] border border-[#E5E3DA] hover:border-[#84CC16] text-[#101114] text-xs font-bold inline-flex items-center justify-center gap-2 transition-all shadow-2xs whitespace-nowrap"
+              className="h-9 px-4 rounded-xl bg-white/[0.03] border border-white/10 hover:border-primary/60 text-foreground text-xs font-bold inline-flex items-center justify-center gap-2 transition-all shadow-2xs whitespace-nowrap"
             >
               <span>View Issue #{realIssueResult.number} on GitHub</span>
               <ExternalLink size={12} />
@@ -361,14 +361,14 @@ export const QuickdrawInteractiveSimulation: React.FC<QuickdrawInteractiveSimula
 
         {/* Stopwatch Progress Bar */}
         {simState === 'opened' && (
-          <div className="space-y-1.5 pt-2 border-t border-[#ECEAE1]">
+          <div className="space-y-1.5 pt-2 border-t border-white/10">
             <div className="flex items-center justify-between text-xs font-mono">
-              <span className="text-[#65666A]">Time Remaining Before 5m Window Expires:</span>
+              <span className="text-muted-foreground">Time Remaining Before 5m Window Expires:</span>
               <span className="font-bold text-amber-700">{minutesRemaining}m {secondsRemaining}s</span>
             </div>
-            <div className="w-full h-2 rounded-full bg-[#FAF9F5] overflow-hidden border border-[#E5E3DA]">
+            <div className="w-full h-2 rounded-full bg-white/[0.03] overflow-hidden border border-white/10">
               <div
-                className="h-full bg-amber-500 rounded-full transition-all duration-1000"
+                className="h-full bg-amber-500/100 rounded-full transition-all duration-1000"
                 style={{ width: `${Math.min(100, (elapsedSeconds / 300) * 100)}%` }}
               />
             </div>
@@ -376,14 +376,14 @@ export const QuickdrawInteractiveSimulation: React.FC<QuickdrawInteractiveSimula
         )}
 
         {isAlreadyEarned && simState === 'idle' && (
-          <div className="p-3.5 rounded-2xl bg-[#F7F8EF] border border-[#DCE89E] flex items-center justify-between gap-3 text-xs">
-            <div className="flex items-center gap-2 text-[#4D7C0F]">
-              <CheckCircle2 size={16} className="text-[#84CC16] shrink-0" />
+          <div className="p-3.5 rounded-2xl bg-primary/[0.08] border border-primary/25 flex items-center justify-between gap-3 text-xs">
+            <div className="flex items-center gap-2 text-primary">
+              <CheckCircle2 size={16} className="text-primary shrink-0" />
               <span>
                 <strong>Profile Status:</strong> You already have the Quickdraw achievement on your GitHub profile. You can still run this sandbox anytime to practice sub-300s SLA triage!
               </span>
             </div>
-            <span className="px-2.5 py-0.5 rounded-full bg-[#D7FF36] text-[#101114] text-[9.5px] font-mono font-black shrink-0 shadow-2xs">
+            <span className="px-2.5 py-0.5 rounded-full bg-primary text-primary-foreground text-[9.5px] font-mono font-black shrink-0 shadow-2xs">
               YOU HAVE THIS
             </span>
           </div>
@@ -391,21 +391,21 @@ export const QuickdrawInteractiveSimulation: React.FC<QuickdrawInteractiveSimula
       </div>
 
       {/* ── 2. GITHUB ACCOUNT CONNECTION BAR ── */}
-      <div className="p-5 rounded-3xl bg-white border border-[#E5E3DA] shadow-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+      <div className="p-5 rounded-3xl bg-white/[0.04] border border-white/10 shadow-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div className="flex items-center gap-3.5">
-          <div className="w-11 h-11 rounded-2xl bg-[#101114] text-white flex items-center justify-center shrink-0 shadow-xs">
+          <div className="w-11 h-11 rounded-2xl bg-black/55 text-foreground flex items-center justify-center shrink-0 shadow-xs">
             <Github size={22} />
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <h4 className="text-xs font-bold text-[#101114]">
+              <h4 className="text-xs font-bold text-foreground">
                 {connectedUser ? `Connected as @${connectedUser.githubUsername}` : 'Connect GitHub for GitGlow'}
               </h4>
               {connectedUser && (
-                <span className="w-2 h-2 rounded-full bg-[#84CC16] animate-pulse" />
+                <span className="w-2 h-2 rounded-full bg-primary animate-pulse" />
               )}
             </div>
-            <p className="text-[11px] text-[#65666A] mt-0.5">
+            <p className="text-[11px] text-muted-foreground mt-0.5">
               {connectedUser
                 ? `Authorized sandbox: ${connectedUser.githubUsername}/${activeRepoName}. 1-click in-app execution enabled.`
                 : '1-click popup authorization. No passwords or tokens stored.'}
@@ -417,7 +417,7 @@ export const QuickdrawInteractiveSimulation: React.FC<QuickdrawInteractiveSimula
           {connectedUser ? (
             <button
               onClick={handleDisconnect}
-              className="h-9 px-4 rounded-xl bg-[#FAF9F5] border border-[#E5E3DA] hover:border-red-300 hover:text-red-600 text-xs font-bold inline-flex items-center gap-1.5 transition-all cursor-pointer shadow-2xs"
+              className="h-9 px-4 rounded-xl bg-white/[0.03] border border-white/10 hover:border-red-300 hover:text-red-600 text-xs font-bold inline-flex items-center gap-1.5 transition-all cursor-pointer shadow-2xs"
             >
               <LogOut size={13} />
               <span>Disconnect</span>
@@ -426,7 +426,7 @@ export const QuickdrawInteractiveSimulation: React.FC<QuickdrawInteractiveSimula
             <button
               onClick={handleConnectGitHub}
               disabled={isConnecting}
-              className="h-10 px-5 rounded-full bg-[#101114] hover:bg-[#1C1E24] text-white text-xs font-bold inline-flex items-center gap-2 transition-all cursor-pointer shadow-md disabled:opacity-50 border border-[#D7FF36]/40"
+              className="h-10 px-5 rounded-full bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-bold inline-flex items-center gap-2 transition-all cursor-pointer shadow-md disabled:opacity-50 border border-[#D7FF36]/40"
             >
               <LogIn size={14} className={cn(isConnecting && 'animate-spin')} />
               <span>{isConnecting ? 'Connecting...' : 'Connect GitHub Account'}</span>
@@ -449,17 +449,17 @@ export const QuickdrawInteractiveSimulation: React.FC<QuickdrawInteractiveSimula
           className={cn(
             'p-5 rounded-2xl border transition-all flex flex-col justify-between space-y-4',
             simState !== 'idle'
-              ? 'bg-[#F7F8EF] border-[#DCE89E]'
-              : 'bg-white border-[#E5E3DA] shadow-xs'
+              ? 'bg-primary/[0.08] border-primary/25'
+              : 'bg-white/[0.04] border-white/10 shadow-xs'
           )}
         >
           <div className="space-y-1.5">
             <div className="flex items-center justify-between">
-              <span className="text-[10px] font-mono font-bold text-[#65A30D] uppercase">Station 01</span>
-              {simState !== 'idle' && <Check size={16} className="text-[#84CC16]" />}
+              <span className="text-[10px] font-mono font-bold text-primary uppercase">Station 01</span>
+              {simState !== 'idle' && <Check size={16} className="text-primary" />}
             </div>
-            <h4 className="text-xs font-bold text-[#101114]">1. Open Real Issue</h4>
-            <p className="text-[11px] text-[#65666A] leading-relaxed">
+            <h4 className="text-xs font-bold text-foreground">1. Open Real Issue</h4>
+            <p className="text-[11px] text-muted-foreground leading-relaxed">
               Creates a tracking issue on your real GitHub repo and begins the 300s SLA timer.
             </p>
           </div>
@@ -467,7 +467,7 @@ export const QuickdrawInteractiveSimulation: React.FC<QuickdrawInteractiveSimula
           <button
             onClick={handleStep1CreateIssue}
             disabled={simState !== 'idle' || isExecutingLive}
-            className="w-full h-10 rounded-xl bg-[#101114] hover:bg-[#1C1E24] text-white text-xs font-bold flex items-center justify-center gap-2 transition-all cursor-pointer disabled:opacity-50 shadow-xs"
+            className="w-full h-10 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-bold flex items-center justify-center gap-2 transition-all cursor-pointer disabled:opacity-50 shadow-xs"
           >
             <Play size={13} className={cn(isExecutingLive && 'animate-spin')} />
             <span>
@@ -485,15 +485,15 @@ export const QuickdrawInteractiveSimulation: React.FC<QuickdrawInteractiveSimula
           className={cn(
             'p-5 rounded-2xl border transition-all flex flex-col justify-between space-y-4',
             simState === 'closed' || simState === 'verifying' || simState === 'verified'
-              ? 'bg-[#F7F8EF] border-[#DCE89E]'
+              ? 'bg-primary/[0.08] border-primary/25'
               : simState === 'opened'
-              ? 'bg-amber-50 border-amber-300 ring-2 ring-amber-300/50 shadow-md'
-              : 'bg-white border-[#E5E3DA] opacity-60'
+              ? 'bg-amber-500/10 border-amber-500/30 ring-2 ring-amber-300/50 shadow-md'
+              : 'bg-white/[0.04] border-white/10 opacity-60'
           )}
         >
           <div className="space-y-1.5">
             <div className="flex items-center justify-between">
-              <span className="text-[10px] font-mono font-bold text-[#65A30D] uppercase">Station 02</span>
+              <span className="text-[10px] font-mono font-bold text-primary uppercase">Station 02</span>
               {simState === 'opened' && (
                 <span className="text-[10px] font-mono font-bold text-amber-700 animate-pulse flex items-center gap-1">
                   <Clock size={11} />
@@ -501,11 +501,11 @@ export const QuickdrawInteractiveSimulation: React.FC<QuickdrawInteractiveSimula
                 </span>
               )}
               {(simState === 'closed' || simState === 'verified') && (
-                <Check size={16} className="text-[#84CC16]" />
+                <Check size={16} className="text-primary" />
               )}
             </div>
-            <h4 className="text-xs font-bold text-[#101114]">2. Close Under 300s</h4>
-            <p className="text-[11px] text-[#65666A] leading-relaxed">
+            <h4 className="text-xs font-bold text-foreground">2. Close Under 300s</h4>
+            <p className="text-[11px] text-muted-foreground leading-relaxed">
               Closes the issue on GitHub. GitHub servers evaluate if closure duration was under 5 minutes.
             </p>
           </div>
@@ -513,7 +513,7 @@ export const QuickdrawInteractiveSimulation: React.FC<QuickdrawInteractiveSimula
           <button
             onClick={handleStep2CloseIssue}
             disabled={simState !== 'opened' || isExecutingLive}
-            className="w-full h-10 rounded-xl bg-[#84CC16] hover:bg-[#65A30D] text-white text-xs font-bold flex items-center justify-center gap-2 transition-all cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed shadow-xs"
+            className="w-full h-10 rounded-xl bg-primary hover:bg-[#65A30D] text-white text-xs font-bold flex items-center justify-center gap-2 transition-all cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed shadow-xs"
           >
             <Check size={14} strokeWidth={3} />
             <span>
@@ -531,19 +531,19 @@ export const QuickdrawInteractiveSimulation: React.FC<QuickdrawInteractiveSimula
           className={cn(
             'p-5 rounded-2xl border transition-all flex flex-col justify-between space-y-4',
             simState === 'verified'
-              ? 'bg-[#F7F8EF] border-[#DCE89E]'
+              ? 'bg-primary/[0.08] border-primary/25'
               : simState === 'closed'
-              ? 'bg-white border-[#84CC16] ring-2 ring-[#84CC16]/40 shadow-md'
-              : 'bg-white border-[#E5E3DA] opacity-60'
+              ? 'bg-white/[0.04] border-primary/60 ring-2 ring-[#84CC16]/40 shadow-md'
+              : 'bg-white/[0.04] border-white/10 opacity-60'
           )}
         >
           <div className="space-y-1.5">
             <div className="flex items-center justify-between">
-              <span className="text-[10px] font-mono font-bold text-[#65A30D] uppercase">Station 03</span>
-              {simState === 'verified' && <Check size={16} className="text-[#84CC16]" />}
+              <span className="text-[10px] font-mono font-bold text-primary uppercase">Station 03</span>
+              {simState === 'verified' && <Check size={16} className="text-primary" />}
             </div>
-            <h4 className="text-xs font-bold text-[#101114]">3. Webhook Telemetry</h4>
-            <p className="text-[11px] text-[#65666A] leading-relaxed">
+            <h4 className="text-xs font-bold text-foreground">3. Webhook Telemetry</h4>
+            <p className="text-[11px] text-muted-foreground leading-relaxed">
               Verifies event duration with GitHub Achievement ingestion.
             </p>
           </div>
@@ -551,7 +551,7 @@ export const QuickdrawInteractiveSimulation: React.FC<QuickdrawInteractiveSimula
           <button
             onClick={triggerStep3Verify}
             disabled={simState !== 'closed'}
-            className="w-full h-10 rounded-xl bg-[#101114] hover:bg-[#1C1E24] text-white text-xs font-bold flex items-center justify-center gap-2 transition-all cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed shadow-xs"
+            className="w-full h-10 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-bold flex items-center justify-center gap-2 transition-all cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed shadow-xs"
           >
             <Shield size={13} />
             <span>
@@ -566,12 +566,12 @@ export const QuickdrawInteractiveSimulation: React.FC<QuickdrawInteractiveSimula
       </div>
 
       {/* ── 4. REAL EXECUTION LOG CONSOLE ── */}
-      <div className="p-5 rounded-3xl bg-[#101114] text-white border border-[#23262D] space-y-3 shadow-md">
+      <div className="p-5 rounded-3xl bg-black/55 text-foreground border border-[#23262D] space-y-3 shadow-md">
         <div className="flex items-center justify-between pb-2 border-b border-[#23262D]">
           <div className="flex items-center gap-2">
             <span className="w-2.5 h-2.5 rounded-full bg-red-500/80" />
-            <span className="w-2.5 h-2.5 rounded-full bg-amber-500/80" />
-            <span className="w-2.5 h-2.5 rounded-full bg-emerald-500/80" />
+            <span className="w-2.5 h-2.5 rounded-full bg-amber-500/100/80" />
+            <span className="w-2.5 h-2.5 rounded-full bg-emerald-500/100/80" />
             <span className="text-[11px] font-mono text-slate-400 ml-1">
               gitglow-runner@{connectedUser ? connectedUser.githubUsername : targetUsername}:{activeRepoName}
             </span>

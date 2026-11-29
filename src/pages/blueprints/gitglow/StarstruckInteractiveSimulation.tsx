@@ -130,7 +130,7 @@ If you find this project useful, please consider giving it a **Star ⭐** on Git
   return (
     <div className="space-y-6">
       {/* ── 1. ACTIVE BADGE BANNER ── */}
-      <div className="p-6 rounded-3xl bg-white border border-[#E5E3DA] shadow-xs space-y-4">
+      <div className="p-6 rounded-3xl bg-white/[0.04] border border-white/10 shadow-xs space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-center gap-4">
             <div className="w-16 h-16 rounded-2xl bg-[#FEF9C3] border border-[#FEF08A] p-2 flex items-center justify-center shrink-0">
@@ -145,12 +145,12 @@ If you find this project useful, please consider giving it a **Star ⭐** on Git
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h3 className="text-lg font-black text-[#101114]">Starstruck</h3>
+                <h3 className="text-lg font-black text-foreground">Starstruck</h3>
                 <span className="px-2 py-0.5 rounded-full bg-[#FEF9C3] text-[#A16207] border border-[#FEF08A] text-[10px] font-bold">
                   16 Stars on Single Repo Required
                 </span>
               </div>
-              <p className="text-xs text-[#65666A] mt-0.5">
+              <p className="text-xs text-muted-foreground mt-0.5">
                 Awarded automatically when a single public repository created by you reaches 16 stars.
               </p>
             </div>
@@ -160,9 +160,9 @@ If you find this project useful, please consider giving it a **Star ⭐** on Git
             {onOpenLearnModal && (
               <button
                 onClick={onOpenLearnModal}
-                className="px-3.5 py-1.5 rounded-xl bg-[#FAF9F5] border border-[#E5E3DA] hover:border-[#84CC16] text-[#65666A] hover:text-[#101114] text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer shadow-2xs"
+                className="px-3.5 py-1.5 rounded-xl bg-white/[0.03] border border-white/10 hover:border-primary/60 text-muted-foreground hover:text-foreground text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer shadow-2xs"
               >
-                <BookOpen size={13} className="text-[#84CC16]" />
+                <BookOpen size={13} className="text-primary" />
                 <span>Star Playbook</span>
               </button>
             )}
@@ -170,7 +170,7 @@ If you find this project useful, please consider giving it a **Star ⭐** on Git
               href={`https://github.com/${targetUsername}?tab=repositories`}
               target="_blank"
               rel="noreferrer"
-              className="px-3.5 py-1.5 rounded-xl bg-[#FAF9F5] border border-[#E5E3DA] hover:border-[#84CC16] text-[#65666A] hover:text-[#101114] text-xs font-bold transition-all flex items-center gap-1.5 shadow-2xs"
+              className="px-3.5 py-1.5 rounded-xl bg-white/[0.03] border border-white/10 hover:border-primary/60 text-muted-foreground hover:text-foreground text-xs font-bold transition-all flex items-center gap-1.5 shadow-2xs"
             >
               <span>View Repositories</span>
               <ExternalLink size={12} />
@@ -191,15 +191,15 @@ If you find this project useful, please consider giving it a **Star ⭐** on Git
       </div>
 
       {/* ── 2. REAL PUBLIC REPOSITORY STAR AUDITOR ── */}
-      <div className="p-6 rounded-3xl bg-white border border-[#E5E3DA] shadow-xs space-y-4">
+      <div className="p-6 rounded-3xl bg-white/[0.04] border border-white/10 shadow-xs space-y-4">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2.5">
             <TrendingUp size={18} className="text-[#EAB308]" />
             <div>
-              <h4 className="text-xs font-bold text-[#101114] uppercase tracking-wider">
+              <h4 className="text-xs font-bold text-foreground uppercase tracking-wider">
                 Public Repositories Star Audit for @{targetUsername}
               </h4>
-              <p className="text-[11px] text-[#65666A]">
+              <p className="text-[11px] text-muted-foreground">
                 Select your top repository to view star progress and generate promotion assets:
               </p>
             </div>
@@ -208,7 +208,7 @@ If you find this project useful, please consider giving it a **Star ⭐** on Git
           <button
             onClick={fetchUserRepos}
             disabled={isLoadingRepos}
-            className="px-3 py-1.5 rounded-xl bg-[#FAF9F5] border border-[#E5E3DA] text-xs font-bold text-[#101114] hover:border-[#84CC16] flex items-center gap-1.5 transition-all cursor-pointer"
+            className="px-3 py-1.5 rounded-xl bg-white/[0.03] border border-white/10 text-xs font-bold text-foreground hover:border-primary/60 flex items-center gap-1.5 transition-all cursor-pointer"
           >
             <RefreshCw size={12} className={cn(isLoadingRepos && 'animate-spin')} />
             <span>Refresh</span>
@@ -227,12 +227,12 @@ If you find this project useful, please consider giving it a **Star ⭐** on Git
                     'p-3.5 rounded-2xl border transition-all cursor-pointer flex flex-col justify-between space-y-2',
                     isSelected
                       ? 'bg-[#FEFCE8] border-[#EAB308] shadow-xs'
-                      : 'bg-[#FAF9F5] border-[#E5E3DA] hover:border-[#EAB308]'
+                      : 'bg-white/[0.03] border-white/10 hover:border-[#EAB308]'
                   )}
                 >
                   <div className="space-y-1">
                     <div className="flex items-center justify-between">
-                      <span className="font-mono text-xs font-bold text-[#101114] truncate">
+                      <span className="font-mono text-xs font-bold text-foreground truncate">
                         {repo.name}
                       </span>
                       <div className="flex items-center gap-1 text-xs font-bold text-[#A16207]">
@@ -240,13 +240,13 @@ If you find this project useful, please consider giving it a **Star ⭐** on Git
                         <span>{repo.stargazers_count}</span>
                       </div>
                     </div>
-                    <p className="text-[10px] text-[#65666A] line-clamp-2">
+                    <p className="text-[10px] text-muted-foreground line-clamp-2">
                       {repo.description || 'No description provided.'}
                     </p>
                   </div>
 
-                  <div className="pt-2 border-t border-[#E5E3DA] flex items-center justify-between text-[10px]">
-                    <span className="font-mono text-[#65666A]">{repo.language || 'Code'}</span>
+                  <div className="pt-2 border-t border-white/10 flex items-center justify-between text-[10px]">
+                    <span className="font-mono text-muted-foreground">{repo.language || 'Code'}</span>
                     <span className="font-bold text-[#CA8A04]">
                       {repo.stargazers_count >= 16 ? 'Qualified!' : `${16 - repo.stargazers_count} needed`}
                     </span>
@@ -256,16 +256,16 @@ If you find this project useful, please consider giving it a **Star ⭐** on Git
             })}
           </div>
         ) : (
-          <div className="p-8 text-center text-xs text-[#65666A] bg-[#FAF9F5] rounded-2xl border border-dashed border-[#E5E3DA]">
+          <div className="p-8 text-center text-xs text-muted-foreground bg-white/[0.03] rounded-2xl border border-dashed border-white/10">
             {isLoadingRepos ? 'Scanning public repositories...' : 'No public repositories found for this username.'}
           </div>
         )}
 
         {/* Selected Repo Progress Meter */}
         {selectedRepo && (
-          <div className="p-4 rounded-2xl bg-[#FAF9F5] border border-[#ECEAE1] space-y-2">
+          <div className="p-4 rounded-2xl bg-white/[0.03] border border-white/10 space-y-2">
             <div className="flex items-center justify-between text-xs">
-              <span className="font-bold text-[#101114]">
+              <span className="font-bold text-foreground">
                 Target: {selectedRepo.name} ({currentStars}/16 Stars)
               </span>
               <span className="font-mono font-bold text-[#CA8A04]">
@@ -283,11 +283,11 @@ If you find this project useful, please consider giving it a **Star ⭐** on Git
       </div>
 
       {/* ── 3. STAR-CONVERTING README BUILDER ── */}
-      <div className="p-6 rounded-3xl bg-white border border-[#E5E3DA] shadow-xs space-y-4">
+      <div className="p-6 rounded-3xl bg-white/[0.04] border border-white/10 shadow-xs space-y-4">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <Sparkles size={16} className="text-[#84CC16]" />
-            <h4 className="text-xs font-bold text-[#101114] uppercase tracking-wider">
+            <Sparkles size={16} className="text-primary" />
+            <h4 className="text-xs font-bold text-foreground uppercase tracking-wider">
               High-Converting README Generator for {repoName}
             </h4>
           </div>
@@ -298,8 +298,8 @@ If you find this project useful, please consider giving it a **Star ⭐** on Git
           >
             {copiedSnippet === 'readme' ? (
               <>
-                <Check size={12} className="text-[#84CC16]" />
-                <span className="text-[#84CC16]">Copied!</span>
+                <Check size={12} className="text-primary" />
+                <span className="text-primary">Copied!</span>
               </>
             ) : (
               <>
@@ -310,7 +310,7 @@ If you find this project useful, please consider giving it a **Star ⭐** on Git
           </button>
         </div>
 
-        <div className="p-4 rounded-2xl bg-[#101114] text-white space-y-2">
+        <div className="p-4 rounded-2xl bg-black/55 text-foreground space-y-2">
           <div className="text-[10px] font-mono text-[#8E9099] uppercase border-b border-[#2A2B30] pb-2">
             README.md Preview (Includes Live Star Counter Badge)
           </div>
@@ -321,14 +321,14 @@ If you find this project useful, please consider giving it a **Star ⭐** on Git
       </div>
 
       {/* ── 4. RECOMMENDED REPO TOPICS (SEO BOOST) ── */}
-      <div className="p-6 rounded-3xl bg-white border border-[#E5E3DA] shadow-xs space-y-3">
+      <div className="p-6 rounded-3xl bg-white/[0.04] border border-white/10 shadow-xs space-y-3">
         <div className="flex items-center gap-2">
           <Tag size={16} className="text-[#3B82F6]" />
-          <h4 className="text-xs font-bold text-[#101114] uppercase tracking-wider">
+          <h4 className="text-xs font-bold text-foreground uppercase tracking-wider">
             High-Search Topics to Add (Repository &gt; About &gt; Topics)
           </h4>
         </div>
-        <p className="text-[11px] text-[#65666A]">
+        <p className="text-[11px] text-muted-foreground">
           Adding these topics to your GitHub repository makes it appear in topic search feeds across GitHub:
         </p>
         <div className="flex flex-wrap gap-2 pt-1">
@@ -346,10 +346,10 @@ If you find this project useful, please consider giving it a **Star ⭐** on Git
       </div>
 
       {/* ── 5. VERIFY / PROFILE CHECK ── */}
-      <div className="p-6 rounded-3xl bg-[#FAF9F5] border border-[#E5E3DA] flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div className="p-6 rounded-3xl bg-white/[0.03] border border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4">
         <div>
-          <h5 className="text-xs font-bold text-[#101114]">Hit 16 stars on your repository?</h5>
-          <p className="text-[11px] text-[#65666A] mt-0.5">
+          <h5 className="text-xs font-bold text-foreground">Hit 16 stars on your repository?</h5>
+          <p className="text-[11px] text-muted-foreground mt-0.5">
             Click &quot;Re-scan GitHub Profile&quot; to verify your Starstruck badge.
           </p>
         </div>
