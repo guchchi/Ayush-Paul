@@ -1,4 +1,5 @@
 import React, { useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'motion/react';
 import { 
   X, 
@@ -58,6 +59,19 @@ export const GitGlowMissionDrawer: React.FC<GitGlowMissionDrawerProps> = ({
     }
   }, [isOpen, badgeId]);
 
+  // Lock background page scroll while drawer is open
+  useEffect(() => {
+    if (!isOpen || !badgeId) return;
+    const prevOverflow = document.body.style.overflow;
+    const prevHtmlOverflow = document.documentElement.style.overflow;
+    document.body.style.overflow = 'hidden';
+    document.documentElement.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      document.documentElement.style.overflow = prevHtmlOverflow;
+    };
+  }, [isOpen, badgeId]);
+
   // Handle ESC key
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -88,15 +102,15 @@ export const GitGlowMissionDrawer: React.FC<GitGlowMissionDrawerProps> = ({
     gotchas: ['Do not delete repository immediately after running.'],
   };
 
-  return (
-    <div className="fixed inset-0 z-50 overflow-hidden">
+  return createPortal(
+    <div className="gitglow-theme fixed inset-0 z-[100] overflow-hidden">
       {/* Backdrop */}
       <motion.div
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
         onClick={onClose}
-        className="absolute inset-0 bg-black/60 backdrop-blur-sm transition-opacity"
+        className="absolute inset-0 bg-black/70 backdrop-blur-sm transition-opacity"
       />
 
       {/* Drawer Container (Desktop: Right 460px Slide-in, Mobile: Bottom-Sheet 85%) */}
@@ -106,10 +120,10 @@ export const GitGlowMissionDrawer: React.FC<GitGlowMissionDrawerProps> = ({
           animate={{ x: 0 }}
           exit={{ x: '100%' }}
           transition={{ type: 'spring', damping: 28, stiffness: 300 }}
-          className="w-screen max-w-md md:max-w-[460px] bg-card border-l border-border shadow-2xl flex flex-col justify-between overflow-hidden"
+          className="w-screen max-w-md md:max-w-[460px] h-full bg-[#0d111a]/95 backdrop-blur-xl border-l border-white/12 shadow-2xl flex flex-col justify-between overflow-hidden"
         >
           {/* Header */}
-          <div className="p-6 border-b border-border flex items-center justify-between">
+          <div className="p-6 border-b border-white/10 flex items-center justify-between shrink-0">
             <div className="flex items-center gap-3">
               <div className="size-12 rounded-full gitglow-medal-stage flex items-center justify-center shrink-0">
                 <picture className="size-full flex items-center justify-center">
@@ -141,11 +155,11 @@ export const GitGlowMissionDrawer: React.FC<GitGlowMissionDrawerProps> = ({
             </button>
           </div>
 
-          {/* Drawer Body (Scrollable) */}
-          <div className="p-6 overflow-y-auto flex flex-col gap-6 flex-1 text-sm text-muted-foreground">
+          {/* Drawer Body (Scrollable, overscroll-contained) */}
+          <div className="p-6 overflow-y-auto overscroll-contain flex flex-col gap-6 flex-1 text-sm text-muted-foreground">
             
             {/* Tagline / Overview */}
-            <div className="p-4 rounded-xl bg-background border border-border">
+            <div className="p-4 rounded-2xl bg-white/[0.035] border border-white/10">
               <div className="text-[11px] font-semibold text-primary uppercase tracking-wider mb-1">Objective</div>
               <p className="text-xs text-foreground font-normal leading-relaxed">{badge.tagline}</p>
             </div>
@@ -283,6 +297,7 @@ export const GitGlowMissionDrawer: React.FC<GitGlowMissionDrawerProps> = ({
           </div>
         </motion.div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 };
