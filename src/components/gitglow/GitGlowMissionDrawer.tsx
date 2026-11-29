@@ -296,21 +296,21 @@ export const GitGlowMissionDrawer: React.FC<GitGlowMissionDrawerProps> = ({
                 <ArrowRight className="size-4" />
               </button>
             ) : (
-              <button
-                type="button"
-                disabled={isRunningBot}
-                onClick={() => onRunBot(badge.id)}
-                className="w-full py-3.5 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground font-semibold text-sm transition-colors flex items-center justify-center gap-2 cursor-pointer shadow-xs disabled:opacity-50"
+              <Link
+                to={`/blueprints/gitglow/engine?badge=${badge.id}`}
+                onClick={onClose}
+                className="w-full py-3.5 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground font-semibold text-sm transition-colors flex items-center justify-center gap-2 cursor-pointer shadow-xs"
               >
                 <span>Claim {badge.name} in 1-Click</span>
                 <ArrowRight className="size-4" />
-              </button>
+              </Link>
             )}
 
             {/* CLI Manual Fallback Link */}
             <div className="text-center">
               <Link
-                to="/blueprints/gitglow/engine"
+                to={`/blueprints/gitglow/engine?badge=${badge.id}`}
+                onClick={onClose}
                 className="text-[11px] text-muted-foreground hover:text-foreground transition-colors"
               >
                 Prefer using the terminal? Open Interactive CLI Engine →
