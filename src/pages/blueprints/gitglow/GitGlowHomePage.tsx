@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useGitGlowStore } from '../../../lib/gitglow/gitglow-store';
 import { connectGitHubForGitGlow } from '../../../lib/gitglow/gitglow-auth';
 import {
@@ -22,6 +23,7 @@ import '../../../components/gitglow/gitglow-theme.css';
 import { Sparkles, ArrowUp } from 'lucide-react';
 
 export const GitGlowHomePage: React.FC = () => {
+  const navigate = useNavigate();
   const {
     targetUsername,
     setTargetUsername,
@@ -76,15 +78,19 @@ export const GitGlowHomePage: React.FC = () => {
   }, [runScan, setTargetUsername]);
 
   // Handle GitHub OAuth connect
-  const handleConnectGitHub = useCallback(async () => {
+  const handleConnectGitHub = useCallback(async (redirectBadgeId?: unknown) => {
     try {
       const user = await connectGitHubForGitGlow();
       setConnectedUser(user);
+      if (typeof redirectBadgeId === 'string' && redirectBadgeId.length > 0) {
+        setIsDrawerOpen(false);
+        navigate(`/blueprints/gitglow/engine?badge=${redirectBadgeId}`);
+      }
     } catch (err: any) {
       console.error('[GitGlow Auth Error]', err);
       alert(err.message || 'Failed to authenticate with GitHub.');
     }
-  }, [setConnectedUser]);
+  }, [setConnectedUser, navigate]);
 
   // Calculate profile score + projected potential score using exact 100-point formula
   const { profileScore, potentialScore } = useMemo(() => {
@@ -270,7 +276,7 @@ export const GitGlowHomePage: React.FC = () => {
         isOpen={isDrawerOpen}
         onClose={() => setIsDrawerOpen(false)}
         isLoggedIn={Boolean(connectedUser)}
-        onLogin={handleConnectGitHub}
+        onLogin={() => handleConnectGitHub(selectedDrawerBadgeId)}
         onRunBot={handleRunBot}
         isRunningBot={isRunningBot}
         botStep={botStep}
