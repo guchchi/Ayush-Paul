@@ -6,13 +6,14 @@ import {
   XCircle,
   Lock,
   ExternalLink,
-  GitPullRequest,
   ArrowRight,
   MousePointer2,
   Pause,
   Play,
   Loader2,
   FolderGit2,
+  GitPullRequest,
+  Sparkles,
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Card } from '../ui/card';
@@ -30,80 +31,89 @@ const SLEEK_STEPS: SleekStep[] = [
     id: 0,
     number: '01',
     title: 'Choose a Badge',
-    subtitle: 'Pick any missing GitHub trophy from your cabinet.',
+    subtitle: 'Hover and pick any missing GitHub trophy from your cabinet.',
   },
   {
     id: 1,
     number: '02',
     title: 'Click Claim & Run',
-    subtitle: 'An isolated sandbox executes the workflow automatically.',
+    subtitle: 'GitGlow spins up an isolated sandbox and runs every git step automatically.',
   },
   {
     id: 2,
     number: '03',
     title: 'Claimed on Profile',
-    subtitle: 'Verified by GitHub and awarded permanently.',
+    subtitle: 'Verified by GitHub and awarded permanently to your account.',
   },
 ];
 
-// Continuous 4-phase story:
-// 0: Choose badge (hover Quickdraw) -> Step 01
-// 1: Click Quickdraw & morph into workflow -> Step 02
-// 2: Background sandbox task running -> Step 02
-// 3: Claimed & verified on profile -> Step 03
-const PHASE_DURATIONS_MS = [1900, 1300, 2300, 2500];
+// Fine-grained continuous timeline beats:
+// 0: Hover Pull Shark (left card)
+// 1: Sweep hover to YOLO (right card)
+// 2: Sweep hover to Quickdraw (center card)
+// 3: Click Quickdraw & morph into active card
+// 4: Background sandbox work running (live multi-step pipeline)
+// 5: Claimed & awarded on profile
+const BEAT_DURATIONS_MS = [750, 750, 700, 950, 2600, 2400];
 
 const MINI_CARDS = [
   {
     id: 'pull-shark',
     name: 'Pull Shark',
     img: '/images/badges/pull-shark.webp',
-    tag: 'Easy',
+    beatHover: 0,
+    cursorX: -138,
   },
   {
     id: 'quickdraw',
     name: 'Quickdraw',
     img: '/images/badges/quickdraw.webp',
-    tag: 'Very Easy',
+    beatHover: 2,
+    cursorX: 0,
   },
   {
     id: 'yolo',
     name: 'YOLO',
     img: '/images/badges/yolo.webp',
-    tag: 'Easy',
+    beatHover: 1,
+    cursorX: 138,
   },
 ];
 
 export const GitGlowTrustSection: React.FC = () => {
-  const [phase, setPhase] = useState<number>(0);
+  const [beat, setBeat] = useState<number>(0);
   const [isPlaying, setIsPlaying] = useState<boolean>(true);
-  const [isHovering, setIsHovering] = useState<boolean>(false);
 
-  // Map 4 animation phases smoothly to the 3 sleek steps on the left
-  const activeStep = phase === 0 ? 0 : phase === 1 || phase === 2 ? 1 : 2;
+  // Sync 6 animation beats smoothly to the 3 sleek left steps
+  const activeStep = beat <= 2 ? 0 : beat <= 4 ? 1 : 2;
 
   useEffect(() => {
-    if (!isPlaying || isHovering) return;
+    if (!isPlaying) return;
 
     const timeout = window.setTimeout(() => {
-      setPhase((prev) => (prev + 1) % 4);
-    }, PHASE_DURATIONS_MS[phase]);
+      setBeat((prev) => (prev + 1) % BEAT_DURATIONS_MS.length);
+    }, BEAT_DURATIONS_MS[beat]);
 
     return () => window.clearTimeout(timeout);
-  }, [phase, isPlaying, isHovering]);
+  }, [beat, isPlaying]);
 
   const jumpToStep = (stepIdx: number) => {
-    if (stepIdx === 0) setPhase(0);
-    else if (stepIdx === 1) setPhase(2);
-    else setPhase(3);
+    if (stepIdx === 0) setBeat(0);
+    else if (stepIdx === 1) setBeat(4);
+    else setBeat(5);
   };
+
+  // Percentage-based cursor X so it hits exact card centers at any width
+  const cursorLeft =
+    beat === 0 ? '18%' : beat === 1 ? '82%' : '50%';
+  const cursorTop = beat === 3 ? '64%' : '54%';
 
   return (
     <section
       id="trust"
       className="relative overflow-hidden scroll-mt-20 sm:scroll-mt-24 py-16 md:py-24 bg-background text-foreground border-t border-border/40"
     >
-      {/* Subtle Ambient Light Orbs */}
+      {/* Ambient Light Orbs */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute top-12 right-[4%] w-[560px] h-[420px] rounded-full opacity-70 blur-3xl"
@@ -136,7 +146,7 @@ export const GitGlowTrustSection: React.FC = () => {
               </span>
             </h2>
             <p className="text-sm sm:text-base text-muted-foreground font-normal leading-relaxed">
-              One seamless flow from choosing a badge to watching it land permanently on your profile.
+              Pick a badge, click Claim, and watch the automated sandbox earn it on your profile.
             </p>
           </div>
 
@@ -155,12 +165,8 @@ export const GitGlowTrustSection: React.FC = () => {
         </div>
 
         {/* Split Stage: Sleek Left Steps + Continuous Apple-Style Motion Canvas */}
-        <div
-          className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center"
-          onMouseEnter={() => setIsHovering(true)}
-          onMouseLeave={() => setIsHovering(false)}
-        >
-          {/* BLOCK A (5 Cols): Sleek Minimal Apple-Style Step List */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          {/* BLOCK A (5 Cols): Sleek Minimal Apple-Style Steps */}
           <div className="lg:col-span-5 flex flex-col gap-6">
             <div className="relative flex flex-col gap-2">
               {SLEEK_STEPS.map((step, idx) => {
@@ -175,11 +181,10 @@ export const GitGlowTrustSection: React.FC = () => {
                       isActive ? 'bg-white/[0.045]' : 'hover:bg-white/[0.025]'
                     }`}
                   >
-                    {/* Smooth sliding Apple-style left indicator bar */}
                     {isActive && (
                       <motion.div
                         layoutId="appleStepBar"
-                        transition={{ duration: 0.4, ease: EASING.PREMIUM }}
+                        transition={{ duration: 0.35, ease: EASING.PREMIUM }}
                         className="absolute left-0 top-3 bottom-3 w-[3px] rounded-full bg-primary shadow-[0_0_12px_rgba(209,243,77,0.7)]"
                       />
                     )}
@@ -214,7 +219,6 @@ export const GitGlowTrustSection: React.FC = () => {
               })}
             </div>
 
-            {/* Quiet Safety Anchor */}
             <div className="px-4 py-3 rounded-2xl bg-white/[0.025] border border-white/10 flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
               <span className="inline-flex items-center gap-1.5">
                 <Lock className="size-3.5 text-primary shrink-0" />
@@ -232,8 +236,8 @@ export const GitGlowTrustSection: React.FC = () => {
             </div>
           </div>
 
-          {/* BLOCK B (7 Cols): ONE Continuous Apple-Style Morphing Stage */}
-          <Card className="lg:col-span-7 relative overflow-hidden rounded-3xl bg-transparent gitglow-glass-panel p-0 gap-0 min-h-[390px] sm:min-h-[420px] flex flex-col justify-between">
+          {/* BLOCK B (7 Cols): ONE Continuous Morphing Motion Canvas */}
+          <Card className="lg:col-span-7 relative overflow-hidden rounded-3xl bg-transparent gitglow-glass-panel p-0 gap-0 min-h-[400px] sm:min-h-[430px] flex flex-col justify-between">
             {/* Minimal Window Top Bar */}
             <div className="flex items-center justify-between px-5 py-3.5 border-b border-white/10 bg-black/25">
               <div className="flex items-center gap-2">
@@ -262,9 +266,8 @@ export const GitGlowTrustSection: React.FC = () => {
               </div>
             </div>
 
-            {/* Single Persistent Motion Canvas */}
+            {/* Motion Stage */}
             <div className="relative flex-1 p-6 sm:p-8 flex items-center justify-center overflow-hidden">
-              {/* Subtle radial stage light */}
               <div
                 aria-hidden="true"
                 className="pointer-events-none absolute inset-0"
@@ -274,80 +277,90 @@ export const GitGlowTrustSection: React.FC = () => {
                 }}
               />
 
-              {/* PHASE 0 & 1: 3 Badge Cards -> Quickdraw Chosen & Clicked */}
               <AnimatePresence mode="wait">
-                {phase <= 1 ? (
+                {/* ─── BEATS 0..3: Cursor Sweeps Cards, Hovers Each, Clicks Quickdraw ─── */}
+                {beat <= 3 ? (
                   <motion.div
                     key="stage-select"
-                    initial={{ opacity: 0, scale: 0.97 }}
+                    initial={{ opacity: 0, scale: 0.98 }}
                     animate={{ opacity: 1, scale: 1 }}
-                    exit={{ opacity: 0, scale: 1.03, filter: 'blur(6px)' }}
-                    transition={{ duration: 0.38, ease: EASING.PREMIUM }}
+                    exit={{ opacity: 0, scale: 1.02 }}
+                    transition={{ duration: 0.25, ease: EASING.PREMIUM }}
                     className="relative w-full max-w-md grid grid-cols-3 gap-3 z-10"
                   >
                     {MINI_CARDS.map((card) => {
                       const isQuickdraw = card.id === 'quickdraw';
-                      const isHovered = isQuickdraw && phase === 0;
-                      const isClicked = isQuickdraw && phase === 1;
+                      const isHovered =
+                        beat === card.beatHover || (isQuickdraw && beat === 3);
+                      const isClicked = isQuickdraw && beat === 3;
+                      const isDimmed = beat === 3 && !isQuickdraw;
 
                       return (
                         <motion.div
                           key={card.id}
                           animate={{
-                            scale: isClicked ? 0.94 : isHovered ? 1.04 : phase === 1 ? 0.94 : 1,
-                            opacity: phase === 1 && !isQuickdraw ? 0.35 : 1,
-                            y: isHovered ? -4 : 0,
+                            scale: isClicked
+                              ? 0.94
+                              : isHovered
+                                ? 1.05
+                                : isDimmed
+                                  ? 0.94
+                                  : 1,
+                            y: isHovered && !isClicked ? -6 : 0,
+                            opacity: isDimmed ? 0.25 : 1,
                           }}
-                          transition={{ duration: 0.35, ease: EASING.PREMIUM }}
-                          className={`relative p-4 rounded-2xl border flex flex-col items-center text-center gap-2.5 transition-colors duration-300 ${
-                            isHovered || isClicked
-                              ? 'bg-primary/[0.08] border-primary/70 shadow-[0_14px_32px_-10px_rgba(209,243,77,0.28)]'
+                          transition={{ type: 'spring', stiffness: 320, damping: 24 }}
+                          className={`relative p-4 rounded-2xl border flex flex-col items-center text-center gap-2.5 transition-colors duration-200 will-change-transform ${
+                            isHovered
+                              ? 'bg-primary/[0.09] border-primary/75 shadow-[0_14px_34px_-10px_rgba(209,243,77,0.32)]'
                               : 'bg-white/[0.035] border-white/10'
                           }`}
                         >
-                          <div className="size-12 rounded-full gitglow-medal-stage flex items-center justify-center">
+                          <motion.div
+                            animate={{ scale: isHovered ? 1.08 : 1 }}
+                            transition={{ duration: 0.22, ease: EASING.PREMIUM }}
+                            className="size-12 rounded-full gitglow-medal-stage flex items-center justify-center"
+                          >
                             <img
                               src={card.img}
                               alt={card.name}
                               className="size-9 object-contain"
                             />
-                          </div>
+                          </motion.div>
                           <div className="text-xs font-bold font-heading text-foreground">
                             {card.name}
                           </div>
-                          <motion.div
-                            animate={{
-                              backgroundColor:
-                                isHovered || isClicked
-                                  ? 'oklch(0.895 0.165 122)'
-                                  : 'rgba(255,255,255,0.07)',
-                              color: isHovered || isClicked ? '#111722' : '#e5e9f0',
-                            }}
-                            transition={{ duration: 0.25 }}
-                            className="w-full py-1.5 rounded-full text-[10px] font-bold uppercase tracking-wider"
+                          <div
+                            className={`w-full py-1.5 rounded-full text-[10px] font-bold uppercase tracking-wider transition-colors duration-200 ${
+                              isHovered
+                                ? 'bg-primary text-primary-foreground'
+                                : 'bg-white/[0.07] text-foreground/85'
+                            }`}
                           >
                             {isClicked ? 'Starting…' : 'Claim It'}
-                          </motion.div>
+                          </div>
                         </motion.div>
                       );
                     })}
 
-                    {/* Apple-smooth Pointer Gliding & Clicking Quickdraw */}
+                    {/* Animated Pointer Sweeping Across All 3 Cards & Clicking Quickdraw */}
                     <motion.div
                       aria-hidden="true"
+                      initial={{ left: '18%', top: '54%', opacity: 0 }}
                       animate={{
-                        x: phase === 0 ? [-60, 0] : 0,
-                        y: phase === 0 ? [36, 12] : 16,
-                        scale: phase === 1 ? 0.85 : 1,
+                        left: cursorLeft,
+                        top: cursorTop,
+                        scale: beat === 3 ? [1, 0.78, 1] : 1,
+                        opacity: 1,
                       }}
-                      transition={{ duration: 0.65, ease: EASING.PREMIUM }}
-                      className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 z-30"
+                      transition={{ type: 'spring', stiffness: 210, damping: 24 }}
+                      className="pointer-events-none absolute -translate-x-1/2 -translate-y-1/2 z-30 will-change-transform"
                     >
-                      {phase === 1 && (
+                      {beat === 3 && (
                         <motion.span
-                          initial={{ scale: 0.4, opacity: 0.85 }}
-                          animate={{ scale: 2.5, opacity: 0 }}
-                          transition={{ duration: 0.55, ease: 'easeOut' }}
+                          initial={{ scale: 0.4, opacity: 0.9 }}
+                          animate={{ scale: 2.6, opacity: 0 }}
+                          transition={{ duration: 0.5, ease: 'easeOut' }}
                           className="absolute -inset-2 rounded-full border-2 border-primary"
                         />
                       )}
@@ -355,16 +368,16 @@ export const GitGlowTrustSection: React.FC = () => {
                     </motion.div>
                   </motion.div>
                 ) : (
-                  /* PHASE 2 & 3: Expanded Quickdraw Card Morphing From Background Task -> Claimed */
+                  /* ─── BEATS 4..5: Live Background Execution Pipeline → Claimed ─── */
                   <motion.div
                     key="stage-process-claim"
-                    initial={{ opacity: 0, scale: 0.92, filter: 'blur(6px)' }}
-                    animate={{ opacity: 1, scale: 1, filter: 'blur(0px)' }}
-                    exit={{ opacity: 0, scale: 0.96, filter: 'blur(4px)' }}
-                    transition={{ duration: 0.4, ease: EASING.PREMIUM }}
-                    className={`relative w-full max-w-md p-6 rounded-3xl border transition-colors duration-500 z-10 ${
-                      phase === 3
-                        ? 'bg-primary/[0.08] border-primary/65 shadow-[0_20px_50px_-14px_rgba(209,243,77,0.28)]'
+                    initial={{ opacity: 0, scale: 0.95 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    exit={{ opacity: 0, scale: 0.97 }}
+                    transition={{ duration: 0.25, ease: EASING.PREMIUM }}
+                    className={`relative w-full max-w-md p-6 rounded-3xl border transition-colors duration-300 z-10 will-change-transform ${
+                      beat === 5
+                        ? 'bg-primary/[0.08] border-primary/70 shadow-[0_20px_50px_-14px_rgba(209,243,77,0.3)]'
                         : 'bg-white/[0.045] border-white/15 shadow-2xl'
                     }`}
                   >
@@ -372,7 +385,7 @@ export const GitGlowTrustSection: React.FC = () => {
                     <div className="flex items-center justify-between gap-4">
                       <div className="flex items-center gap-3.5">
                         <motion.div
-                          animate={{ scale: phase === 3 ? [1, 1.08, 1] : 1 }}
+                          animate={{ scale: beat === 5 ? [1, 1.1, 1] : 1 }}
                           transition={{ duration: 0.45, ease: EASING.BOUNCE }}
                           className="relative size-14 rounded-full gitglow-medal-stage flex items-center justify-center shrink-0"
                         >
@@ -381,7 +394,7 @@ export const GitGlowTrustSection: React.FC = () => {
                             alt="Quickdraw badge"
                             className="size-11 object-contain"
                           />
-                          {phase === 3 && (
+                          {beat === 5 && (
                             <motion.span
                               initial={{ scale: 0 }}
                               animate={{ scale: 1 }}
@@ -397,22 +410,22 @@ export const GitGlowTrustSection: React.FC = () => {
                             Quickdraw
                           </div>
                           <div className="text-xs text-muted-foreground mt-0.5">
-                            {phase === 2
-                              ? 'Running background task in sandbox…'
+                            {beat === 4
+                              ? 'Automated sandbox running in background…'
                               : 'Claimed & visible on your profile'}
                           </div>
                         </div>
                       </div>
 
                       <div className="shrink-0">
-                        {phase === 2 ? (
-                          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/[0.06] border border-white/10 text-[11px] font-code text-foreground/85">
-                            <Loader2 className="size-3 text-primary animate-spin" />
-                            <span>Working</span>
+                        {beat === 4 ? (
+                          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/[0.06] border border-white/12 text-[11px] font-code text-primary">
+                            <Loader2 className="size-3 animate-spin" />
+                            <span>Running</span>
                           </span>
                         ) : (
                           <motion.span
-                            initial={{ scale: 0.85, opacity: 0 }}
+                            initial={{ scale: 0.82, opacity: 0 }}
                             animate={{ scale: 1, opacity: 1 }}
                             transition={{ duration: 0.28, ease: EASING.BOUNCE }}
                             className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary text-primary-foreground text-[11px] font-bold uppercase tracking-wider"
@@ -425,48 +438,88 @@ export const GitGlowTrustSection: React.FC = () => {
                     </div>
 
                     {/* Smooth Apple Progress Bar */}
-                    <div className="mt-5 h-1.5 w-full rounded-full bg-white/10 overflow-hidden">
+                    <div className="mt-4 h-1.5 w-full rounded-full bg-white/10 overflow-hidden">
                       <motion.div
-                        initial={{ width: '12%' }}
-                        animate={{ width: phase === 2 ? '78%' : '100%' }}
-                        transition={{ duration: phase === 2 ? 1.8 : 0.45, ease: EASING.PREMIUM }}
-                        className="h-full rounded-full bg-primary shadow-[0_0_12px_rgba(209,243,77,0.6)]"
+                        initial={{ width: '8%' }}
+                        animate={{ width: beat === 4 ? '86%' : '100%' }}
+                        transition={{ duration: beat === 4 ? 2.2 : 0.35, ease: EASING.PREMIUM }}
+                        className="h-full rounded-full bg-primary shadow-[0_0_12px_rgba(209,243,77,0.65)]"
                       />
                     </div>
 
-                    {/* Background Task Milestones -> Final Claimed Payoff */}
-                    <div className="mt-4">
-                      {phase === 2 ? (
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
-                          <motion.div
-                            initial={{ opacity: 0, y: 6 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            transition={{ delay: 0.15, duration: 0.3, ease: EASING.PREMIUM }}
-                            className="px-3 py-2.5 rounded-xl bg-white/[0.03] border border-white/10 flex items-center gap-2 text-muted-foreground"
-                          >
-                            <FolderGit2 className="size-3.5 text-primary shrink-0" />
-                            <span className="truncate font-code text-[11px]">
-                              gitglow-sandbox ready
-                            </span>
-                          </motion.div>
-                          <motion.div
-                            initial={{ opacity: 0, y: 6 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            transition={{ delay: 0.75, duration: 0.3, ease: EASING.PREMIUM }}
-                            className="px-3 py-2.5 rounded-xl bg-white/[0.03] border border-white/10 flex items-center gap-2 text-muted-foreground"
-                          >
-                            <GitPullRequest className="size-3.5 text-primary shrink-0" />
-                            <span className="truncate font-code text-[11px]">
-                              Issue closed in 14s
-                            </span>
-                          </motion.div>
-                        </div>
+                    {/* Live Animated Background Execution Steps */}
+                    <div className="mt-4 flex flex-col gap-2">
+                      {beat === 4 ? (
+                        <>
+                          {[
+                            {
+                              icon: FolderGit2,
+                              label: 'Creating isolated gitglow-sandbox repo',
+                              status: 'Done',
+                              delay: 0.1,
+                              done: true,
+                            },
+                            {
+                              icon: GitPullRequest,
+                              label: 'Opening & closing issue #1 (< 5m)',
+                              status: '14s',
+                              delay: 0.75,
+                              done: true,
+                            },
+                            {
+                              icon: Sparkles,
+                              label: 'Verifying achievement with GitHub',
+                              status: 'Live…',
+                              delay: 1.4,
+                              done: false,
+                            },
+                          ].map((task) => {
+                            const Icon = task.icon;
+                            return (
+                              <motion.div
+                                key={task.label}
+                                initial={{ opacity: 0, x: -8 }}
+                                animate={{ opacity: 1, x: 0 }}
+                                transition={{
+                                  delay: task.delay,
+                                  duration: 0.28,
+                                  ease: EASING.PREMIUM,
+                                }}
+                                className="relative overflow-hidden px-3 py-2 rounded-xl bg-white/[0.03] border border-white/10 flex items-center justify-between gap-2 text-xs"
+                              >
+                                <span className="flex items-center gap-2 text-foreground/90 min-w-0">
+                                  <Icon className="size-3.5 text-primary shrink-0" />
+                                  <span className="truncate font-code text-[11px]">
+                                    {task.label}
+                                  </span>
+                                </span>
+                                <span
+                                  className={`font-code text-[10px] font-semibold shrink-0 flex items-center gap-1 ${
+                                    task.done ? 'text-emerald-300' : 'text-primary'
+                                  }`}
+                                >
+                                  {task.done ? (
+                                    <>
+                                      <CheckCircle2 className="size-3" />
+                                      <span>{task.status}</span>
+                                    </>
+                                  ) : (
+                                    <>
+                                      <span className="size-1.5 rounded-full bg-primary animate-pulse" />
+                                      <span>{task.status}</span>
+                                    </>
+                                  )}
+                                </span>
+                              </motion.div>
+                            );
+                          })}
+                        </>
                       ) : (
                         <motion.div
                           initial={{ opacity: 0, y: 6 }}
                           animate={{ opacity: 1, y: 0 }}
                           transition={{ duration: 0.3, ease: EASING.PREMIUM }}
-                          className="px-3.5 py-2.5 rounded-xl bg-emerald-500/12 border border-emerald-500/25 flex items-center justify-between text-xs"
+                          className="px-4 py-3 rounded-xl bg-emerald-500/12 border border-emerald-500/25 flex items-center justify-between text-xs"
                         >
                           <span className="text-emerald-300 font-medium">
                             Official badge awarded on github.com
@@ -480,16 +533,16 @@ export const GitGlowTrustSection: React.FC = () => {
               </AnimatePresence>
             </div>
 
-            {/* Subtle Footer Link */}
+            {/* Footer */}
             <div className="px-5 py-3 border-t border-white/10 bg-black/20 flex items-center justify-between text-xs text-muted-foreground">
               <span className="font-code text-[11px]">
-                {phase === 0
-                  ? 'Selecting badge…'
-                  : phase === 1
-                    ? 'Starting workflow…'
-                    : phase === 2
-                      ? 'Running sandbox task…'
-                      : 'Verified on profile'}
+                {beat <= 2
+                  ? 'Choosing badge…'
+                  : beat === 3
+                    ? 'Clicking Claim It…'
+                    : beat === 4
+                      ? 'Background sandbox working…'
+                      : 'Claimed & verified'}
               </span>
               <Link
                 to="/blueprints/gitglow/how-it-works"
