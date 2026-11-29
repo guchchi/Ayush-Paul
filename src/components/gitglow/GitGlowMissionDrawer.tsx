@@ -62,13 +62,32 @@ export const GitGlowMissionDrawer: React.FC<GitGlowMissionDrawerProps> = ({
   // Lock background page scroll while drawer is open
   useEffect(() => {
     if (!isOpen || !badgeId) return;
+    const scrollY = window.scrollY;
+    const prevPosition = document.body.style.position;
+    const prevTop = document.body.style.top;
+    const prevLeft = document.body.style.left;
+    const prevRight = document.body.style.right;
+    const prevWidth = document.body.style.width;
     const prevOverflow = document.body.style.overflow;
     const prevHtmlOverflow = document.documentElement.style.overflow;
+
+    document.body.style.position = 'fixed';
+    document.body.style.top = `-${scrollY}px`;
+    document.body.style.left = '0';
+    document.body.style.right = '0';
+    document.body.style.width = '100%';
     document.body.style.overflow = 'hidden';
     document.documentElement.style.overflow = 'hidden';
+
     return () => {
+      document.body.style.position = prevPosition;
+      document.body.style.top = prevTop;
+      document.body.style.left = prevLeft;
+      document.body.style.right = prevRight;
+      document.body.style.width = prevWidth;
       document.body.style.overflow = prevOverflow;
       document.documentElement.style.overflow = prevHtmlOverflow;
+      window.scrollTo({ top: scrollY, behavior: 'instant' as ScrollBehavior });
     };
   }, [isOpen, badgeId]);
 
@@ -103,7 +122,10 @@ export const GitGlowMissionDrawer: React.FC<GitGlowMissionDrawerProps> = ({
   };
 
   return createPortal(
-    <div className="gitglow-theme fixed inset-0 z-[100] overflow-hidden">
+    <div
+      data-lenis-prevent
+      className="gitglow-theme fixed inset-0 z-[100] overflow-hidden"
+    >
       {/* Backdrop */}
       <motion.div
         initial={{ opacity: 0 }}
@@ -114,13 +136,13 @@ export const GitGlowMissionDrawer: React.FC<GitGlowMissionDrawerProps> = ({
       />
 
       {/* Drawer Container (Desktop: Right 460px Slide-in, Mobile: Bottom-Sheet 85%) */}
-      <div className="fixed inset-y-0 right-0 max-w-full flex pl-0 md:pl-10">
+      <div className="fixed inset-y-0 right-0 max-w-full flex pl-0 md:pl-10 pointer-events-none">
         <motion.div
           initial={{ x: '100%' }}
           animate={{ x: 0 }}
           exit={{ x: '100%' }}
           transition={{ type: 'spring', damping: 28, stiffness: 300 }}
-          className="w-screen max-w-md md:max-w-[460px] h-full bg-[#0d111a]/95 backdrop-blur-xl border-l border-white/12 shadow-2xl flex flex-col justify-between overflow-hidden"
+          className="pointer-events-auto w-screen max-w-md md:max-w-[460px] h-full min-h-0 bg-[#0d111a]/95 backdrop-blur-xl border-l border-white/12 shadow-2xl flex flex-col justify-between overflow-hidden"
         >
           {/* Header */}
           <div className="p-6 border-b border-white/10 flex items-center justify-between shrink-0">
@@ -156,7 +178,7 @@ export const GitGlowMissionDrawer: React.FC<GitGlowMissionDrawerProps> = ({
           </div>
 
           {/* Drawer Body (Scrollable, overscroll-contained) */}
-          <div className="p-6 overflow-y-auto overscroll-contain flex flex-col gap-6 flex-1 text-sm text-muted-foreground">
+          <div className="p-6 overflow-y-auto overscroll-contain flex flex-col gap-6 flex-1 min-h-0 text-sm text-muted-foreground">
             
             {/* Tagline / Overview */}
             <div className="p-4 rounded-2xl bg-white/[0.035] border border-white/10">
