@@ -19,7 +19,7 @@ export const GitGlowFooter: React.FC<GitGlowFooterProps> = ({ onScan, isScanning
   };
 
   return (
-    <footer className="relative overflow-hidden bg-background text-foreground pt-16 pb-12 border-t border-border/40">
+    <footer className="relative overflow-hidden bg-background text-foreground pt-16 pb-12">
       <div
         aria-hidden="true"
         className="pointer-events-none absolute top-0 left-1/2 -translate-x-1/2 w-[560px] h-[280px] rounded-full opacity-55 blur-3xl"

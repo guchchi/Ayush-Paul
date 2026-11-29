@@ -90,7 +90,7 @@ export const GitGlowRoadmapFAQ: React.FC = () => {
   return (
     <section
       id="roadmap"
-      className="relative overflow-hidden scroll-mt-20 sm:scroll-mt-24 py-16 md:py-24 bg-background text-foreground border-t border-border/40"
+      className="relative overflow-hidden scroll-mt-20 sm:scroll-mt-24 py-16 md:py-24 bg-background text-foreground"
     >
       {/* Ambient Light Orbs matching Cabinet & How It Works */}
       <div

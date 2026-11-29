@@ -144,13 +144,24 @@ export const GitGlowHero: React.FC<GitGlowHeroProps> = ({
 
   return (
     <section className="relative lg:min-h-[100svh] flex flex-col justify-center pt-[96px] pb-12 sm:pt-32 sm:pb-16 lg:pt-[112px] lg:pb-14 overflow-hidden bg-background text-foreground">
-      {/* Subtle atmospheric glow */}
+      {/* Matching Multi-Layer Ambient Refraction Orbs (identical to Cabinet & How It Works) */}
       <div
-        className={`absolute top-1/3 right-1/4 w-[520px] h-[340px] blur-[120px] pointer-events-none rounded-full transition-opacity duration-500 ${
-          isLitState
-            ? 'bg-gradient-to-tr from-primary/8 via-[var(--info-surface)] to-transparent opacity-100'
-            : 'bg-gradient-to-tr from-muted/20 to-transparent opacity-35'
+        aria-hidden="true"
+        className={`pointer-events-none absolute top-16 right-[-4%] w-[620px] h-[460px] rounded-full blur-3xl transition-opacity duration-500 ${
+          isLitState ? 'opacity-80' : 'opacity-40'
         }`}
+        style={{
+          background:
+            'radial-gradient(circle at 60% 45%, oklch(0.895 0.165 122 / 0.18) 0%, oklch(0.895 0.165 122 / 0.05) 48%, transparent 72%)',
+        }}
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute bottom-10 left-[4%] w-[520px] h-[360px] rounded-full opacity-65 blur-3xl"
+        style={{
+          background:
+            'radial-gradient(circle at 45% 55%, oklch(0.62 0.16 250 / 0.13) 0%, transparent 72%)',
+        }}
       />
 
       <div className="max-w-[1200px] mx-auto w-full px-4 sm:px-6 relative z-10">
@@ -198,7 +209,7 @@ export const GitGlowHero: React.FC<GitGlowHeroProps> = ({
                       if (errorMsg) setErrorMsg('');
                     }}
                     placeholder="github.com/your-username"
-                    className="w-full h-13 pl-11 pr-5 bg-white/[0.045] border border-white/12 focus:border-primary/70 focus:ring-1 focus:ring-ring text-foreground placeholder:text-muted-foreground rounded-full text-sm sm:text-base transition-colors duration-200 outline-none backdrop-blur-md"
+                    className="w-full h-13 pl-11 pr-5 bg-white/[0.05] border border-white/12 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] focus:border-primary/70 focus:ring-1 focus:ring-ring text-foreground placeholder:text-muted-foreground rounded-full text-sm sm:text-base transition-colors duration-200 outline-none backdrop-blur-md"
                     autoCapitalize="none"
                     autoCorrect="off"
                     spellCheck="false"
@@ -285,7 +296,7 @@ export const GitGlowHero: React.FC<GitGlowHeroProps> = ({
               {/* Top Bar */}
               <div
                 className={`px-4 py-3 border-b flex items-center justify-between gap-2 transition-colors duration-500 ${
-                  isLitState ? 'bg-background/60 border-border' : 'bg-background/85 border-border/60'
+                  isLitState ? 'bg-black/25 border-white/10' : 'bg-black/35 border-white/10'
                 }`}
               >
                 <div className="flex items-center gap-2 min-w-0">
@@ -425,8 +436,8 @@ export const GitGlowHero: React.FC<GitGlowHeroProps> = ({
 
                 {/* Inner Showcase Shelf */}
                 <div
-                  className={`relative p-3.5 sm:p-4 rounded-xl border transition-colors duration-500 overflow-hidden ${
-                    isLitState ? 'bg-background/80 border-border' : 'bg-background/50 border-border/60'
+                  className={`relative p-3.5 sm:p-4 rounded-2xl border transition-colors duration-500 overflow-hidden ${
+                    isLitState ? 'bg-white/[0.035] border-white/10' : 'bg-white/[0.02] border-white/8'
                   }`}
                 >
                   <div
@@ -632,8 +643,8 @@ export const GitGlowHero: React.FC<GitGlowHeroProps> = ({
               <div
                 className={`px-4 sm:px-5 py-2.5 border-t flex items-center justify-between text-[11px] transition-colors duration-500 ${
                   isLitState
-                    ? 'bg-background/50 border-border text-muted-foreground'
-                    : 'bg-background/70 border-border/60 text-muted-foreground/80'
+                    ? 'bg-black/20 border-white/10 text-muted-foreground'
+                    : 'bg-black/30 border-white/10 text-muted-foreground/80'
                 }`}
               >
                 <span className="truncate pr-2">
