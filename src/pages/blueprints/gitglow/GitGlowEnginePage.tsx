@@ -216,9 +216,9 @@ export const GitGlowEnginePage: React.FC = () => {
         }}
       />
 
-      {/* Floating Glass Capsule Engine Header (Matches GitGlow Landing Navbar) */}
+      {/* Floating Glass Capsule Engine Header (Exact .gitglow-glass-panel glassmorphism) */}
       <header className="sticky top-0 z-40 pt-3 sm:pt-4 px-4 sm:px-6 lg:px-8 pointer-events-none">
-        <div className="pointer-events-auto max-w-[1280px] mx-auto h-12 sm:h-13 px-2.5 sm:px-4 rounded-full bg-[#131923]/90 backdrop-blur-xl border border-white/10 shadow-[0_16px_40px_rgba(0,0,0,0.45)] flex items-center justify-between gap-3">
+        <div className="pointer-events-auto max-w-[1280px] mx-auto h-12 sm:h-13 px-2.5 sm:px-4 rounded-full gitglow-glass-panel border flex items-center justify-between gap-3">
           {/* Left Zone: Clean Single-Baseline Breadcrumb */}
           <div className="flex items-center gap-2 min-w-0">
             <Link
