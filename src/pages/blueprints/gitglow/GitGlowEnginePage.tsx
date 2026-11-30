@@ -18,10 +18,13 @@ import {
   Zap,
   Clock,
   X,
+  ChevronDown,
+  LogOut,
 } from 'lucide-react';
 import { cn } from '../../../lib/utils';
 import { GITHUB_BADGES } from '../../../data/gitglow/github-badges';
 import { useGitGlowStore } from '../../../lib/gitglow/gitglow-store';
+import { connectGitHubForGitGlow, disconnectGitGlowSession } from '../../../lib/gitglow/gitglow-auth';
 import { BADGE_AUTOMATION_BLUEPRINTS } from '../../../lib/gitglow/gitglow-community-pr';
 import { BADGE_CURRICULUM } from '../../../data/gitglow/badge-curriculum';
 import { QuickdrawInteractiveSimulation } from './QuickdrawInteractiveSimulation';
@@ -56,6 +59,8 @@ export const GitGlowEnginePage: React.FC = () => {
     getBadgeLifecycle,
     toggleBadgeOwnership,
     connectedUser,
+    setConnectedUser,
+    logoutGitHub,
   } = useGitGlowStore();
 
   const [activeTab, setActiveTab] = useState<'sandbox' | 'terminal' | 'actions'>('sandbox');
@@ -63,6 +68,43 @@ export const GitGlowEnginePage: React.FC = () => {
   const [showSlaInfoModal, setShowSlaInfoModal] = useState<boolean>(false);
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const [isRunningSim, setIsRunningSim] = useState<boolean>(false);
+  const [isAccountMenuOpen, setIsAccountMenuOpen] = useState<boolean>(false);
+  const accountMenuRef = React.useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!isAccountMenuOpen) return;
+    const onOutside = (e: MouseEvent) => {
+      if (accountMenuRef.current && !accountMenuRef.current.contains(e.target as Node)) {
+        setIsAccountMenuOpen(false);
+      }
+    };
+    const onEsc = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setIsAccountMenuOpen(false);
+    };
+    document.addEventListener('mousedown', onOutside);
+    document.addEventListener('keydown', onEsc);
+    return () => {
+      document.removeEventListener('mousedown', onOutside);
+      document.removeEventListener('keydown', onEsc);
+    };
+  }, [isAccountMenuOpen]);
+
+  const handleSwitchAccount = async () => {
+    setIsAccountMenuOpen(false);
+    try {
+      const user = await connectGitHubForGitGlow();
+      setConnectedUser(user);
+    } catch (err: any) {
+      console.error('[GitGlow Auth Error]', err);
+      alert(err.message || 'Failed to switch GitHub account.');
+    }
+  };
+
+  const handleLogout = async () => {
+    setIsAccountMenuOpen(false);
+    await disconnectGitGlowSession();
+    logoutGitHub();
+  };
 
   const AUTOMATED_BADGE_IDS = ['quickdraw', 'pull-shark', 'yolo', 'pair-extraordinaire', 'galaxy-brain'];
 
@@ -172,14 +214,56 @@ export const GitGlowEnginePage: React.FC = () => {
         {/* User Handle & Sync Controls */}
         <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
           {connectedUser ? (
-            <div className="flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/25">
-              <span className="size-2 rounded-full bg-emerald-400 animate-pulse shrink-0" />
-              <span className="text-[11px] sm:text-xs font-code font-bold text-foreground truncate max-w-[85px] sm:max-w-[120px]">
-                @{connectedUser.githubUsername}
-              </span>
-              <span className="hidden sm:inline px-1.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-[9px] font-code font-bold uppercase">
-                Auth
-              </span>
+            <div ref={accountMenuRef} className="relative">
+              <button
+                type="button"
+                onClick={() => setIsAccountMenuOpen((prev) => !prev)}
+                aria-expanded={isAccountMenuOpen}
+                aria-haspopup="menu"
+                className="flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-1.5 rounded-full bg-emerald-500/10 hover:bg-emerald-500/15 border border-emerald-500/25 transition-colors cursor-pointer"
+              >
+                <span className="size-2 rounded-full bg-emerald-400 animate-pulse shrink-0" />
+                <span className="text-[11px] sm:text-xs font-code font-bold text-foreground truncate max-w-[85px] sm:max-w-[120px]">
+                  @{connectedUser.githubUsername}
+                </span>
+                <ChevronDown className={cn('size-3 text-emerald-300 transition-transform', isAccountMenuOpen && 'rotate-180')} />
+              </button>
+
+              {isAccountMenuOpen && (
+                <div
+                  role="menu"
+                  className="absolute right-0 top-full mt-2 w-48 rounded-2xl bg-[#131923]/95 backdrop-blur-xl border border-white/12 shadow-[0_16px_40px_rgba(0,0,0,0.6)] p-1.5 z-50"
+                >
+                  <div className="px-3 py-2 border-b border-white/10">
+                    <div className="text-[10px] font-code uppercase tracking-wider text-muted-foreground">
+                      Connected GitHub
+                    </div>
+                    <div className="text-xs font-bold text-foreground truncate mt-0.5">
+                      @{connectedUser.githubUsername}
+                    </div>
+                  </div>
+                  <div className="py-1 space-y-0.5">
+                    <button
+                      type="button"
+                      onClick={handleSwitchAccount}
+                      role="menuitem"
+                      className="w-full px-3 py-2 rounded-xl text-xs font-medium text-foreground hover:bg-white/[0.08] flex items-center gap-2 transition-colors cursor-pointer text-left"
+                    >
+                      <RefreshCw size={13} className="text-muted-foreground" />
+                      <span>Switch Account</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleLogout}
+                      role="menuitem"
+                      className="w-full px-3 py-2 rounded-xl text-xs font-medium text-rose-300 hover:bg-rose-500/15 flex items-center gap-2 transition-colors cursor-pointer text-left"
+                    >
+                      <LogOut size={13} />
+                      <span>Log out</span>
+                    </button>
+                  </div>
+                </div>
+              )}
             </div>
           ) : (
             <div className="flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3.5 py-1.5 rounded-full bg-white/[0.05] border border-white/12 text-xs font-code">

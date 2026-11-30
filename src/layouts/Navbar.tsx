@@ -23,6 +23,8 @@ import {
   CheckCheck,
   BookOpen,
   User,
+  LogOut,
+  RefreshCw,
 } from 'lucide-react';
 import { cn } from "@/src/lib/utils";
 import { GitGlowLogo } from "../components/gitglow/GitGlowLogo";
@@ -30,7 +32,7 @@ import { SupportModal } from "../components/ui/SupportButton";
 import { AuthModal } from "../components/ui/AuthModal";
 import { auth, onAuthStateChanged } from "../firebase";
 import { useGitGlowStore } from '../lib/gitglow/gitglow-store';
-import { connectGitHubForGitGlow } from '../lib/gitglow/gitglow-auth';
+import { connectGitHubForGitGlow, disconnectGitGlowSession } from '../lib/gitglow/gitglow-auth';
 
 const GITGLOW_FEATURES = [
   {
@@ -104,21 +106,37 @@ export const Navbar = () => {
     }
   };
 
+  const handleGitGlowSwitchAccount = async () => {
+    setIsGitGlowAccountOpen(false);
+    await handleGitGlowConnect();
+  };
+
+  const handleGitGlowLogout = async () => {
+    setIsGitGlowAccountOpen(false);
+    await disconnectGitGlowSession();
+    gitGlowStore.logoutGitHub();
+  };
+
   const [isGitGlowFeaturesOpen, setIsGitGlowFeaturesOpen] = useState(false);
+  const [isGitGlowAccountOpen, setIsGitGlowAccountOpen] = useState(false);
   const gitGlowNavRef = React.useRef<HTMLDivElement>(null);
   const location = useLocation();
   const navigate = useNavigate();
 
-  // Close GitGlow features dropdown on outside click or escape
+  // Close GitGlow dropdowns on outside click or escape
   useEffect(() => {
-    if (!isGitGlowFeaturesOpen) return;
+    if (!isGitGlowFeaturesOpen && !isGitGlowAccountOpen) return;
     const handleClickOutside = (e: MouseEvent) => {
       if (gitGlowNavRef.current && !gitGlowNavRef.current.contains(e.target as Node)) {
         setIsGitGlowFeaturesOpen(false);
+        setIsGitGlowAccountOpen(false);
       }
     };
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setIsGitGlowFeaturesOpen(false);
+      if (e.key === 'Escape') {
+        setIsGitGlowFeaturesOpen(false);
+        setIsGitGlowAccountOpen(false);
+      }
     };
     document.addEventListener('mousedown', handleClickOutside);
     document.addEventListener('keydown', handleKeyDown);
@@ -126,7 +144,7 @@ export const Navbar = () => {
       document.removeEventListener('mousedown', handleClickOutside);
       document.removeEventListener('keydown', handleKeyDown);
     };
-  }, [isGitGlowFeaturesOpen]);
+  }, [isGitGlowFeaturesOpen, isGitGlowAccountOpen]);
 
   const isHomePage = location.pathname === '/';
   const isBCyber = location.pathname.startsWith('/blueprints/b-cyber');
@@ -180,6 +198,7 @@ export const Navbar = () => {
   useEffect(() => {
     setIsMobileMenuOpen(false);
     setIsGitGlowFeaturesOpen(false);
+    setIsGitGlowAccountOpen(false);
   }, [location.pathname]);
 
   // Handle body scroll lock
@@ -465,17 +484,86 @@ export const Navbar = () => {
                 </Link>
               </nav>
 
-              {/* 5. Right Action Area: [ Connect GitHub ] */}
-              <div className="flex items-center gap-1 sm:gap-3 shrink-0">
+              {/* 5. Right Action Area: [ Account Popover / Connect GitHub ] */}
+              <div className="relative flex items-center gap-1 sm:gap-3 shrink-0">
                 {gitGlowUser ? (
-                  <div className="flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3.5 py-1 sm:py-1.5 rounded-full bg-[#131923] border border-white/15 text-xs text-[#eef2f7] shrink-0">
-                    {gitGlowUser.avatarUrl ? (
-                      <img src={gitGlowUser.avatarUrl} alt={gitGlowUser.githubUsername} className="w-3.5 h-3.5 sm:w-4 sm:h-4 rounded-full" />
-                    ) : (
-                      <User className="w-3.5 h-3.5 text-[#cbee4a]" />
-                    )}
-                    <span className="font-semibold text-[#cbee4a] truncate max-w-[80px] sm:max-w-none">@{gitGlowUser.githubUsername}</span>
-                  </div>
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setIsGitGlowFeaturesOpen(false);
+                        setIsGitGlowAccountOpen((prev) => !prev);
+                      }}
+                      aria-expanded={isGitGlowAccountOpen}
+                      aria-haspopup="menu"
+                      className="flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3.5 py-1 sm:py-1.5 rounded-full bg-[#131923] hover:bg-[#1a2230] border border-white/15 hover:border-[#cbee4a]/40 text-xs text-[#eef2f7] shrink-0 transition-colors cursor-pointer"
+                    >
+                      {gitGlowUser.avatarUrl ? (
+                        <img src={gitGlowUser.avatarUrl} alt={gitGlowUser.githubUsername} className="w-3.5 h-3.5 sm:w-4 sm:h-4 rounded-full" />
+                      ) : (
+                        <User className="w-3.5 h-3.5 text-[#cbee4a]" />
+                      )}
+                      <span className="font-semibold text-[#cbee4a] truncate max-w-[80px] sm:max-w-none">@{gitGlowUser.githubUsername}</span>
+                      <ChevronDown className={cn("w-3 h-3 text-[#95a0b3] transition-transform duration-200", isGitGlowAccountOpen && "rotate-180")} />
+                    </button>
+
+                    <AnimatePresence>
+                      {isGitGlowAccountOpen && (
+                        <motion.div
+                          initial={{ opacity: 0, y: 6, scale: 0.96 }}
+                          animate={{ opacity: 1, y: 0, scale: 1 }}
+                          exit={{ opacity: 0, y: 6, scale: 0.96 }}
+                          transition={{ duration: 0.16 }}
+                          role="menu"
+                          className="absolute right-0 top-full mt-2.5 w-52 rounded-2xl bg-[#131923]/95 backdrop-blur-xl border border-white/12 shadow-[0_16px_40px_rgba(0,0,0,0.6)] p-1.5 z-50"
+                        >
+                          <div className="px-3 py-2 border-b border-white/10">
+                            <div className="text-[10px] font-semibold uppercase tracking-wider text-[#95a0b3]">
+                              Connected GitHub
+                            </div>
+                            <div className="text-xs font-bold text-[#eef2f7] truncate mt-0.5">
+                              @{gitGlowUser.githubUsername}
+                            </div>
+                          </div>
+
+                          <div className="py-1 space-y-0.5">
+                            <Link
+                              to="/blueprints/gitglow/engine"
+                              onClick={() => setIsGitGlowAccountOpen(false)}
+                              role="menuitem"
+                              className="w-full px-3 py-2 rounded-xl text-xs font-medium text-[#eef2f7] hover:bg-white/[0.08] flex items-center justify-between transition-colors"
+                            >
+                              <span className="flex items-center gap-2">
+                                <Zap className="w-3.5 h-3.5 text-[#cbee4a]" />
+                                Open Engine
+                              </span>
+                              <ArrowRight className="w-3 h-3 text-[#95a0b3]" />
+                            </Link>
+
+                            <button
+                              type="button"
+                              onClick={handleGitGlowSwitchAccount}
+                              role="menuitem"
+                              className="w-full px-3 py-2 rounded-xl text-xs font-medium text-[#eef2f7] hover:bg-white/[0.08] flex items-center gap-2 transition-colors cursor-pointer text-left"
+                            >
+                              <RefreshCw className="w-3.5 h-3.5 text-[#95a0b3]" />
+                              <span>Switch Account</span>
+                            </button>
+
+                            <button
+                              type="button"
+                              onClick={handleGitGlowLogout}
+                              role="menuitem"
+                              className="w-full px-3 py-2 rounded-xl text-xs font-medium text-rose-300 hover:bg-rose-500/15 flex items-center gap-2 transition-colors cursor-pointer text-left"
+                            >
+                              <LogOut className="w-3.5 h-3.5" />
+                              <span>Log out</span>
+                            </button>
+                          </div>
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+                  </>
                 ) : (
                   <button
                     type="button"
