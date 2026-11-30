@@ -216,14 +216,14 @@ export const GitGlowEnginePage: React.FC = () => {
         }}
       />
 
-      {/* Top Glass Engine Header */}
-      <header className="sticky top-0 z-40 bg-background/80 backdrop-blur-xl border-b border-white/10">
-        <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 h-14 flex items-center justify-between gap-3">
+      {/* Floating Glass Capsule Engine Header (Matches GitGlow Landing Navbar) */}
+      <header className="sticky top-0 z-40 pt-3 sm:pt-4 px-4 sm:px-6 lg:px-8 pointer-events-none">
+        <div className="pointer-events-auto max-w-[1280px] mx-auto h-12 sm:h-13 px-2.5 sm:px-4 rounded-full bg-[#131923]/90 backdrop-blur-xl border border-white/10 shadow-[0_16px_40px_rgba(0,0,0,0.45)] flex items-center justify-between gap-3">
           {/* Left Zone: Clean Single-Baseline Breadcrumb */}
           <div className="flex items-center gap-2 min-w-0">
             <Link
               to="/blueprints/gitglow"
-              className="size-8 rounded-md flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-white/[0.06] transition-colors shrink-0 group"
+              className="size-8 rounded-full flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-white/[0.08] transition-colors shrink-0 group"
               title="Return to GitGlow Overview"
             >
               <ArrowLeft size={15} className="group-hover:-translate-x-0.5 transition-transform" />
@@ -239,13 +239,13 @@ export const GitGlowEnginePage: React.FC = () => {
             </span>
           </div>
 
-          {/* Right Zone: Uniform h-8 Utility Controls */}
+          {/* Right Zone: Uniform h-8 Pill Controls */}
           <div className="flex items-center gap-2 shrink-0">
             <button
               type="button"
               onClick={() => runScan(connectedUser?.githubUsername || targetUsername)}
               disabled={isScanning}
-              className="h-8 px-3 rounded-md bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 hover:border-white/20 text-foreground/90 text-xs font-medium flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-60"
+              className="h-8 px-3 rounded-full bg-white/[0.05] hover:bg-white/[0.1] border border-white/10 hover:border-white/20 text-foreground/90 text-xs font-medium flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-60"
               title={
                 scanAnalysis?.scannedAt
                   ? `Last scanned: ${new Date(scanAnalysis.scannedAt).toLocaleTimeString()}`
@@ -263,7 +263,7 @@ export const GitGlowEnginePage: React.FC = () => {
                   onClick={() => setIsAccountMenuOpen((prev) => !prev)}
                   aria-expanded={isAccountMenuOpen}
                   aria-haspopup="menu"
-                  className="h-8 px-2.5 rounded-md bg-white/[0.05] hover:bg-white/[0.09] border border-white/10 hover:border-white/20 flex items-center gap-2 transition-colors cursor-pointer"
+                  className="h-8 px-2.5 sm:px-3 rounded-full bg-white/[0.06] hover:bg-white/[0.11] border border-white/12 hover:border-white/25 flex items-center gap-2 transition-colors cursor-pointer"
                 >
                   {connectedUser.avatarUrl ? (
                     <img
@@ -329,7 +329,7 @@ export const GitGlowEnginePage: React.FC = () => {
               </div>
             ) : (
               <div className="flex items-center gap-1.5">
-                <div className="h-8 flex items-center gap-1 px-2.5 rounded-lg bg-white/[0.04] border border-white/10 text-xs font-code">
+                <div className="h-8 flex items-center gap-1 px-2.5 rounded-full bg-white/[0.05] border border-white/10 text-xs font-code">
                   <span className="text-muted-foreground hidden sm:inline">@</span>
                   <input
                     type="text"
@@ -342,7 +342,7 @@ export const GitGlowEnginePage: React.FC = () => {
                 <button
                   type="button"
                   onClick={handleSwitchAccount}
-                  className="hidden sm:inline-flex h-8 px-3 rounded-lg bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 text-xs font-medium text-foreground items-center transition-colors cursor-pointer"
+                  className="hidden sm:inline-flex h-8 px-3 rounded-full bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 text-xs font-medium text-foreground items-center transition-colors cursor-pointer"
                 >
                   Connect
                 </button>
