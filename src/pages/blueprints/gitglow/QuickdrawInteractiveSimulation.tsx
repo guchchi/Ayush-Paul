@@ -135,10 +135,10 @@ export const QuickdrawInteractiveSimulation: React.FC<QuickdrawInteractiveSimula
   };
 
   // ── REAL GITHUB EXECUTION: Step 1 (Create Issue on Real GitHub) ──
-  const handleRealStep1CreateIssue = async () => {
+  const handleRealStep1CreateIssue = async (): Promise<{ issue: GitHubIssueResult; repoName: string } | null> => {
     if (!connectedUser) {
       handleConnectGitHub();
-      return;
+      return null;
     }
     setIsExecutingLive(true);
     setAuthError(null);
@@ -180,12 +180,14 @@ export const QuickdrawInteractiveSimulation: React.FC<QuickdrawInteractiveSimula
         { text: `URL: ${createdIssue.html_url}`, type: 'info' },
         { text: `[Stopwatch Started]: Close within 300s to qualify for Quickdraw!`, type: 'info' },
       ]);
+      return { issue: createdIssue, repoName: repoInfo.name };
     } catch (err: any) {
       setAuthError(err.message || 'GitHub API call failed.');
       setLogs((prev) => [
         ...prev,
         { text: `Error: ${err.message}`, type: 'error' },
       ]);
+      return null;
     } finally {
       setIsExecutingLive(false);
     }
@@ -227,22 +229,24 @@ export const QuickdrawInteractiveSimulation: React.FC<QuickdrawInteractiveSimula
   };
 
   // ── REAL GITHUB EXECUTION: Step 2 (Close Issue on Real GitHub) ──
-  const handleRealStep2CloseIssue = async () => {
-    if (!connectedUser || !realIssueResult) return;
+  const handleRealStep2CloseIssue = async (issueOverride?: GitHubIssueResult, repoOverride?: string) => {
+    const targetIssue = issueOverride || realIssueResult;
+    const targetRepo = repoOverride || activeRepoName;
+    if (!connectedUser || !targetIssue) return;
     setIsExecutingLive(true);
     setAuthError(null);
 
     setLogs((prev) => [
       ...prev,
-      { text: `$ PATCH https://api.github.com/repos/${connectedUser.githubUsername}/${activeRepoName}/issues/${realIssueResult.number}`, type: 'cmd' },
+      { text: `$ PATCH https://api.github.com/repos/${connectedUser.githubUsername}/${targetRepo}/issues/${targetIssue.number}`, type: 'cmd' },
     ]);
 
     try {
       const closedIssue = await executeRealCloseIssue(
         connectedUser.accessToken,
         connectedUser.githubUsername,
-        activeRepoName,
-        realIssueResult.number
+        targetRepo,
+        targetIssue.number
       );
 
       setRealIssueResult(closedIssue);
@@ -303,40 +307,58 @@ export const QuickdrawInteractiveSimulation: React.FC<QuickdrawInteractiveSimula
     setLogs([]);
   };
 
+  const handleAutoRun1Click = async () => {
+    if (isExecutingLive || simState !== 'idle') return;
+    if (connectedUser) {
+      const created = await handleRealStep1CreateIssue();
+      if (!created) return;
+      await new Promise((r) => setTimeout(r, 600));
+      await handleRealStep2CloseIssue(created.issue, created.repoName);
+      await new Promise((r) => setTimeout(r, 600));
+      await triggerStep3Verify();
+    } else {
+      await handleStep1CreateIssue();
+      await new Promise((r) => setTimeout(r, 500));
+      await handleStep2CloseIssue();
+      await new Promise((r) => setTimeout(r, 500));
+      await triggerStep3Verify();
+    }
+  };
+
   const minutesRemaining = Math.max(0, Math.floor((300 - elapsedSeconds) / 60));
   const secondsRemaining = Math.max(0, (300 - elapsedSeconds) % 60);
 
   return (
-    <div className="space-y-6 text-left">
-      {/* ── 1. ACTIVE RUN STATUS OVERVIEW CARD (Clear High-Level Feedback) ── */}
-      <div className="p-6 rounded-3xl bg-white/[0.04] border border-white/10 shadow-xs space-y-4">
+    <div className="space-y-4 text-left">
+      {/* ── 1. UNIFIED 1-CLICK STATUS & AUTO-RUN BAR ── */}
+      <div className="p-5 rounded-3xl gitglow-glass-panel border space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div className="flex items-center gap-3.5">
+          <div className="flex items-center gap-3.5 min-w-0">
             <div className={cn(
-              "w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 shadow-2xs",
+              "w-11 h-11 rounded-2xl flex items-center justify-center shrink-0",
               simState === 'verified'
                 ? "bg-primary text-primary-foreground"
                 : simState === 'opened'
                 ? "bg-amber-500/15 text-amber-300/90 animate-pulse"
-                : "bg-white/[0.03] border border-white/10 text-primary"
+                : "bg-white/[0.04] border border-white/10 text-primary"
             )}>
               {simState === 'verified' ? (
-                <Trophy size={24} />
+                <Trophy size={22} />
               ) : simState === 'opened' ? (
-                <Clock size={24} className="animate-spin" />
+                <Clock size={22} className="animate-spin" />
               ) : (
-                <Zap size={22} />
+                <Zap size={20} />
               )}
             </div>
 
-            <div>
-              <div className="flex items-center gap-2">
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
                 <span className="text-sm font-extrabold text-foreground">
-                  {simState === 'idle' && 'Step 1: Open Real Issue on GitHub'}
+                  {simState === 'idle' && '1-Click Quickdraw Runner'}
                   {simState === 'opened' && `Live Stopwatch: ${elapsedSeconds}s / 300s Window`}
                   {simState === 'closed' && `Issue #${issueNumber} Closed in ${elapsedSeconds}s!`}
                   {simState === 'verifying' && 'Verifying Webhook Telemetry with GitHub...'}
-                  {simState === 'verified' && 'Mission Complete · Quickdraw Badge Qualified! 🎉'}
+                  {simState === 'verified' && 'Mission Complete · Quickdraw Badge Qualified!'}
                 </span>
                 <span className={cn(
                   "px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase",
@@ -346,30 +368,44 @@ export const QuickdrawInteractiveSimulation: React.FC<QuickdrawInteractiveSimula
                     ? "bg-amber-500/15 text-amber-300/90"
                     : "bg-primary/[0.08] text-primary border border-primary/25"
                 )}>
-                  {simState === 'idle' ? 'Ready to Start' : simState}
+                  {simState === 'idle' ? 'Ready' : simState}
                 </span>
               </div>
-              <p className="text-xs text-muted-foreground mt-1">
-                {simState === 'idle' && 'Click the button below to execute on your real GitHub account.'}
-                {simState === 'opened' && 'Issue is now OPEN on GitHub. Click "Close Real Issue" before the 300s timer runs out!'}
-                {simState === 'closed' && 'Great triage speed! Click "Verify Badge Trigger" to complete the mission.'}
+              <p className="text-xs text-muted-foreground mt-0.5 truncate">
+                {simState === 'idle' && (connectedUser
+                  ? `Sandbox: ${connectedUser.githubUsername}/${activeRepoName} · Opens & closes issue under 300s automatically.`
+                  : 'Connect GitHub to run live, or test the 3-step practice flow below.')}
+                {simState === 'opened' && 'Issue is OPEN on GitHub. Closing before 300s expires...'}
+                {simState === 'closed' && 'Great triage speed! Verifying badge trigger...'}
                 {simState === 'verified' && `GitHub server has queued the achievement for @${connectedUser?.githubUsername || targetUsername}.`}
               </p>
             </div>
           </div>
 
-          {/* Quick Real GitHub Issue Link if active */}
-          {realIssueResult && (
-            <a
-              href={realIssueResult.html_url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="h-9 px-4 rounded-xl bg-white/[0.03] border border-white/10 hover:border-primary/60 text-foreground text-xs font-bold inline-flex items-center justify-center gap-2 transition-all shadow-2xs whitespace-nowrap"
-            >
-              <span>View Issue #{realIssueResult.number} on GitHub</span>
-              <ExternalLink size={12} />
-            </a>
-          )}
+          <div className="flex items-center gap-2 shrink-0">
+            {simState === 'idle' && (
+              <button
+                type="button"
+                onClick={handleAutoRun1Click}
+                disabled={isExecutingLive}
+                className="h-10 px-5 rounded-full bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-bold inline-flex items-center gap-2 transition-all cursor-pointer shadow-[0_0_20px_rgba(209,243,77,0.22)] disabled:opacity-50"
+              >
+                <Zap size={14} />
+                <span>{isExecutingLive ? 'Running…' : connectedUser ? 'Run 1-Click Auto-Claim' : 'Run 1-Click Practice'}</span>
+              </button>
+            )}
+            {realIssueResult && (
+              <a
+                href={realIssueResult.html_url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="h-9 px-3.5 rounded-full bg-white/[0.05] border border-white/12 hover:border-primary/50 text-foreground text-xs font-semibold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap"
+              >
+                <span>Issue #{realIssueResult.number}</span>
+                <ExternalLink size={12} />
+              </a>
+            )}
+          </div>
         </div>
 
         {/* Stopwatch Progress Bar */}
@@ -381,7 +417,7 @@ export const QuickdrawInteractiveSimulation: React.FC<QuickdrawInteractiveSimula
             </div>
             <div className="w-full h-2 rounded-full bg-white/[0.03] overflow-hidden border border-white/10">
               <div
-                className="h-full bg-amber-500/100 rounded-full transition-all duration-1000"
+                className="h-full bg-amber-500 rounded-full transition-all duration-1000"
                 style={{ width: `${Math.min(100, (elapsedSeconds / 300) * 100)}%` }}
               />
             </div>
@@ -389,64 +425,45 @@ export const QuickdrawInteractiveSimulation: React.FC<QuickdrawInteractiveSimula
         )}
 
         {isAlreadyEarned && simState === 'idle' && (
-          <div className="p-3.5 rounded-2xl bg-primary/[0.08] border border-primary/25 flex items-center justify-between gap-3 text-xs">
+          <div className="p-3 rounded-2xl bg-primary/[0.07] border border-primary/20 flex items-center justify-between gap-3 text-xs">
             <div className="flex items-center gap-2 text-primary">
-              <CheckCircle2 size={16} className="text-primary shrink-0" />
+              <CheckCircle2 size={15} className="text-primary shrink-0" />
               <span>
-                <strong>Profile Status:</strong> You already have the Quickdraw achievement on your GitHub profile. You can still run this sandbox anytime to practice sub-300s SLA triage!
+                You already own Quickdraw on GitHub — you can still run this sandbox to practice.
               </span>
             </div>
-            <span className="px-2.5 py-0.5 rounded-full bg-primary text-primary-foreground text-[9.5px] font-mono font-black shrink-0 shadow-2xs">
-              YOU HAVE THIS
+            <span className="px-2.5 py-0.5 rounded-full bg-primary/15 text-primary border border-primary/30 text-[10px] font-mono font-bold shrink-0">
+              OWNED
             </span>
           </div>
         )}
       </div>
 
-      {/* ── 2. GITHUB ACCOUNT CONNECTION BAR ── */}
-      <div className="p-5 rounded-3xl bg-white/[0.04] border border-white/10 shadow-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-        <div className="flex items-center gap-3.5">
-          <div className="w-11 h-11 rounded-2xl bg-black/55 text-foreground flex items-center justify-center shrink-0 shadow-xs">
-            <Github size={22} />
-          </div>
-          <div>
-            <div className="flex items-center gap-2">
-              <h4 className="text-xs font-bold text-foreground">
-                {connectedUser ? `Connected as @${connectedUser.githubUsername}` : 'Connect GitHub for GitGlow'}
-              </h4>
-              {connectedUser && (
-                <span className="w-2 h-2 rounded-full bg-primary animate-pulse" />
-              )}
+      {/* ── 2. CONNECT GITHUB PROMPT (Only shown when logged out) ── */}
+      {!connectedUser && (
+        <div className="p-4 rounded-2xl bg-white/[0.03] border border-white/10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <div className="w-9 h-9 rounded-xl bg-black/55 text-foreground flex items-center justify-center shrink-0">
+              <Github size={18} />
             </div>
-            <p className="text-[11px] text-muted-foreground mt-0.5">
-              {connectedUser
-                ? `Authorized sandbox: ${connectedUser.githubUsername}/${activeRepoName}. 1-click in-app execution enabled.`
-                : '1-click popup authorization. No passwords or tokens stored.'}
-            </p>
+            <div>
+              <div className="text-xs font-bold text-foreground">Connect GitHub for Real Execution</div>
+              <p className="text-[11px] text-muted-foreground">
+                1-click popup authorization. No passwords or tokens stored.
+              </p>
+            </div>
           </div>
+          <button
+            type="button"
+            onClick={handleConnectGitHub}
+            disabled={isConnecting}
+            className="h-9 px-4 rounded-full bg-white/[0.08] hover:bg-white/[0.14] border border-white/15 text-foreground text-xs font-bold inline-flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50"
+          >
+            <LogIn size={13} className={cn(isConnecting && 'animate-spin')} />
+            <span>{isConnecting ? 'Connecting...' : 'Connect GitHub'}</span>
+          </button>
         </div>
-
-        <div>
-          {connectedUser ? (
-            <button
-              onClick={handleDisconnect}
-              className="h-9 px-4 rounded-xl bg-white/[0.03] border border-white/10 hover:border-red-300 hover:text-red-600 text-xs font-bold inline-flex items-center gap-1.5 transition-all cursor-pointer shadow-2xs"
-            >
-              <LogOut size={13} />
-              <span>Disconnect</span>
-            </button>
-          ) : (
-            <button
-              onClick={handleConnectGitHub}
-              disabled={isConnecting}
-              className="h-10 px-5 rounded-full bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-bold inline-flex items-center gap-2 transition-all cursor-pointer shadow-md disabled:opacity-50 border border-[#D7FF36]/40"
-            >
-              <LogIn size={14} className={cn(isConnecting && 'animate-spin')} />
-              <span>{isConnecting ? 'Connecting...' : 'Connect GitHub Account'}</span>
-            </button>
-          )}
-        </div>
-      </div>
+      )}
 
       {authError && (
         <div className="p-3.5 rounded-2xl bg-rose-500/10 border border-rose-500/25 text-xs text-rose-300 flex items-center gap-2">
@@ -480,7 +497,12 @@ export const QuickdrawInteractiveSimulation: React.FC<QuickdrawInteractiveSimula
           <button
             onClick={handleStep1CreateIssue}
             disabled={simState !== 'idle' || isExecutingLive}
-            className="w-full h-10 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-bold flex items-center justify-center gap-2 transition-all cursor-pointer disabled:opacity-50 shadow-xs"
+            className={cn(
+              'w-full h-9 rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition-all border',
+              simState === 'idle'
+                ? 'bg-white/[0.06] hover:bg-white/[0.12] border-white/12 text-foreground cursor-pointer'
+                : 'bg-emerald-500/15 border-emerald-500/30 text-emerald-300 cursor-default'
+            )}
           >
             <Play size={13} className={cn(isExecutingLive && 'animate-spin')} />
             <span>
@@ -526,7 +548,14 @@ export const QuickdrawInteractiveSimulation: React.FC<QuickdrawInteractiveSimula
           <button
             onClick={handleStep2CloseIssue}
             disabled={simState !== 'opened' || isExecutingLive}
-            className="w-full h-10 rounded-xl bg-primary hover:bg-[#65A30D] text-white text-xs font-bold flex items-center justify-center gap-2 transition-all cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed shadow-xs"
+            className={cn(
+              'w-full h-9 rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition-all border',
+              simState === 'opened'
+                ? 'bg-primary hover:bg-primary/90 border-primary text-primary-foreground cursor-pointer shadow-xs'
+                : simState === 'idle'
+                ? 'bg-white/[0.04] border-white/10 text-muted-foreground/70 cursor-not-allowed'
+                : 'bg-emerald-500/15 border-emerald-500/30 text-emerald-300 cursor-default'
+            )}
           >
             <Check size={14} strokeWidth={3} />
             <span>
@@ -564,7 +593,14 @@ export const QuickdrawInteractiveSimulation: React.FC<QuickdrawInteractiveSimula
           <button
             onClick={triggerStep3Verify}
             disabled={simState !== 'closed'}
-            className="w-full h-10 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-bold flex items-center justify-center gap-2 transition-all cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed shadow-xs"
+            className={cn(
+              'w-full h-9 rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition-all border',
+              simState === 'closed'
+                ? 'bg-primary hover:bg-primary/90 border-primary text-primary-foreground cursor-pointer shadow-xs'
+                : simState === 'verified'
+                ? 'bg-emerald-500/15 border-emerald-500/30 text-emerald-300 cursor-default'
+                : 'bg-white/[0.04] border-white/10 text-muted-foreground/70 cursor-not-allowed'
+            )}
           >
             <Shield size={13} />
             <span>

@@ -722,7 +722,12 @@ export const GitGlowEnginePage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => handleSelectBadge(nextUnownedBadge.id)}
-                  className="h-8 px-3.5 rounded-full bg-primary text-primary-foreground hover:bg-primary/90 text-xs font-bold inline-flex items-center gap-1 transition-colors cursor-pointer"
+                  className={cn(
+                    'h-8 px-3.5 rounded-full text-xs font-bold inline-flex items-center gap-1 transition-colors cursor-pointer',
+                    activeLifecycle.state === 'unclaimed'
+                      ? 'bg-white/[0.05] hover:bg-white/[0.1] border border-white/12 text-foreground/85'
+                      : 'bg-primary text-primary-foreground hover:bg-primary/90'
+                  )}
                 >
                   <span>Next: {nextUnownedBadge.name}</span>
                   <span>→</span>

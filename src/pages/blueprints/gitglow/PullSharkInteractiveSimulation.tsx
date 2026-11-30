@@ -472,7 +472,7 @@ export const PullSharkInteractiveSimulation: React.FC<PullSharkInteractiveSimula
           <button
             onClick={connectedUser ? handleRealStep2MergePR : () => {}}
             disabled={simState !== 'pr_opened' || isExecutingLive}
-            className="w-full h-10 rounded-xl bg-primary hover:bg-[#65A30D] text-white text-xs font-bold flex items-center justify-center gap-2 transition-all cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed shadow-xs"
+            className="w-full h-10 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-bold flex items-center justify-center gap-2 transition-all cursor-pointer disabled:bg-white/[0.04] disabled:text-muted-foreground/70 disabled:border disabled:border-white/10 disabled:cursor-not-allowed shadow-xs"
           >
             <GitMerge size={14} />
             <span>
@@ -510,7 +510,7 @@ export const PullSharkInteractiveSimulation: React.FC<PullSharkInteractiveSimula
           <button
             onClick={triggerStep3Verify}
             disabled={simState !== 'merged'}
-            className="w-full h-10 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-bold flex items-center justify-center gap-2 transition-all cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed shadow-xs"
+            className="w-full h-10 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-bold flex items-center justify-center gap-2 transition-all cursor-pointer disabled:bg-white/[0.04] disabled:text-muted-foreground/70 disabled:border disabled:border-white/10 disabled:cursor-not-allowed shadow-xs"
           >
             <Shield size={13} />
             <span>
