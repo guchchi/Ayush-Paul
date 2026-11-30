@@ -95,19 +95,35 @@ export async function fetchGitHubProfile(username: string): Promise<GitHubUserPr
  */
 export async function analyzeGitHubProfile(username: string): Promise<UserScanAnalysis> {
   const cleanHandle = username.trim().replace(/^@/, '');
-  const user = await fetchGitHubProfile(cleanHandle);
 
-  // 1. Fetch Merged PRs
+  // Run all 4 telemetry requests in parallel for sub-second audit response
+  const [userSettled, prSettled, issueSettled, liveSettled] = await Promise.allSettled([
+    fetchGitHubProfile(cleanHandle),
+    fetch(
+      `https://api.github.com/search/issues?q=author:${encodeURIComponent(cleanHandle)}+type:pr+is:merged&sort=updated&per_page=5`,
+      { headers: { Accept: 'application/vnd.github.v3+json' }, signal: AbortSignal.timeout(4500) }
+    ),
+    fetch(
+      `https://api.github.com/search/issues?q=author:${encodeURIComponent(cleanHandle)}+type:issue+is:closed&sort=updated&per_page=10`,
+      { headers: { Accept: 'application/vnd.github.v3+json' }, signal: AbortSignal.timeout(4500) }
+    ),
+    fetch(`/api/gitglow/achievements/${encodeURIComponent(cleanHandle)}`, {
+      signal: AbortSignal.timeout(3500),
+    }),
+  ]);
+
+  if (userSettled.status === 'rejected') {
+    throw userSettled.reason;
+  }
+  const user = userSettled.value;
+
+  // 1. Parse Merged PRs
   let totalMergedPrs = 0;
   let recentMergedPrs: Array<{ title: string; url: string; repository: string; merged_at: string }> = [];
 
-  try {
-    const prRes = await fetch(
-      `https://api.github.com/search/issues?q=author:${encodeURIComponent(cleanHandle)}+type:pr+is:merged&sort=updated&per_page=5`,
-      { headers: { Accept: 'application/vnd.github.v3+json' } }
-    );
-    if (prRes.ok) {
-      const prData = await prRes.json();
+  if (prSettled.status === 'fulfilled' && prSettled.value.ok) {
+    try {
+      const prData = await prSettled.value.json();
       totalMergedPrs = prData.total_count || 0;
       recentMergedPrs = (prData.items || []).map((item: any) => ({
         title: item.title,
@@ -115,23 +131,19 @@ export async function analyzeGitHubProfile(username: string): Promise<UserScanAn
         repository: item.repository_url.replace('https://api.github.com/repos/', ''),
         merged_at: item.closed_at,
       }));
+    } catch (err) {
+      console.warn('PR parse error:', err);
     }
-  } catch (err) {
-    console.warn('PR search error:', err);
   }
 
-  // 2. Fetch Closed Issues & Calculate Quickdraw Durations
+  // 2. Parse Closed Issues & Calculate Quickdraw Durations
   let totalIssuesClosed = 0;
   let quickdrawQualified = false;
   let quickdrawDurationSeconds: number | undefined = undefined;
 
-  try {
-    const issueRes = await fetch(
-      `https://api.github.com/search/issues?q=author:${encodeURIComponent(cleanHandle)}+type:issue+is:closed&sort=updated&per_page=10`,
-      { headers: { Accept: 'application/vnd.github.v3+json' } }
-    );
-    if (issueRes.ok) {
-      const issueData = await issueRes.json();
+  if (issueSettled.status === 'fulfilled' && issueSettled.value.ok) {
+    try {
+      const issueData = await issueSettled.value.json();
       totalIssuesClosed = issueData.total_count || 0;
       const items = issueData.items || [];
 
@@ -147,9 +159,9 @@ export async function analyzeGitHubProfile(username: string): Promise<UserScanAn
           }
         }
       }
+    } catch (err) {
+      console.warn('Issue parse error:', err);
     }
-  } catch (err) {
-    console.warn('Issue search error:', err);
   }
 
   // 3. Determine Pull Shark Tier
@@ -159,20 +171,17 @@ export async function analyzeGitHubProfile(username: string): Promise<UserScanAn
   else if (totalMergedPrs >= 16) pullSharkTier = 'Bronze (x2)';
   else if (totalMergedPrs >= 2) pullSharkTier = 'Default (Unlocked)';
 
-  // 3.5 Check Live Public GitHub Achievements Page (Ground Truth)
+  // 3.5 Parse Live Public GitHub Achievements Page (Ground Truth)
   let liveEarnedAchievements: string[] = [];
-  try {
-    const liveRes = await fetch(`/api/gitglow/achievements/${encodeURIComponent(cleanHandle)}`, {
-      signal: AbortSignal.timeout(6000),
-    });
-    if (liveRes.ok) {
-      const data = await liveRes.json();
+  if (liveSettled.status === 'fulfilled' && liveSettled.value.ok) {
+    try {
+      const data = await liveSettled.value.json();
       if (Array.isArray(data.achievements)) {
         liveEarnedAchievements = data.achievements;
       }
+    } catch (err) {
+      console.warn('Live achievements parse skipped:', err);
     }
-  } catch (err) {
-    console.warn('Live achievements check skipped:', err);
   }
 
   const hasQuickdraw = liveEarnedAchievements.includes('quickdraw') || quickdrawQualified;

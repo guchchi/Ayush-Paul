@@ -170,15 +170,17 @@ export const useGitGlowStore = create<GitGlowStoreState>()(
 
       runScan: async (username: string) => {
         const clean = username.trim().replace(/^@/, '') || get().targetUsername || 'developer';
+        const prevUser = get().scanAnalysis?.user?.login?.toLowerCase() || get().targetUsername?.toLowerCase();
+        const isSwitchingUser = Boolean(prevUser && prevUser !== clean.toLowerCase());
         set({ isScanning: true, scanError: null, targetUsername: clean });
         try {
           const rawAnalysis = await analyzeGitHubProfile(clean);
           const analysis = sanitizeScanAnalysis(rawAnalysis);
-          
-          // Clear any queued badges that are now live on GitHub
-          const queued = { ...get().indexingQueuedBadges };
+
+          // Clear queued badges if switching accounts or if already live on GitHub
+          const queued = isSwitchingUser ? {} : { ...get().indexingQueuedBadges };
           const live = Array.isArray(analysis?.liveEarnedAchievements) ? analysis!.liveEarnedAchievements : [];
-          let changed = false;
+          let changed = isSwitchingUser;
           live.forEach((badgeId) => {
             if (queued[badgeId]) {
               delete queued[badgeId];
@@ -191,6 +193,7 @@ export const useGitGlowStore = create<GitGlowStoreState>()(
             scanAnalysis: analysis,
             scanError: null,
             manualOwnershipOverrides: {},
+            ...(isSwitchingUser ? { completedMissionIds: [] } : {}),
             ...(changed ? { indexingQueuedBadges: queued } : {}),
           });
           return analysis;
@@ -323,21 +326,13 @@ export const useGitGlowStore = create<GitGlowStoreState>()(
           };
         }
 
-        // 3. Indexing Queued (In-app action executed, PR merged, waiting for GitHub batch cron)
-        const missionMapping: Record<string, string> = {
-          quickdraw: 'm1-quickdraw-speed',
-          'pull-shark': 'm2-pr-powerhouse',
-          'pair-extraordinaire': 'm3-pair-collab',
-          yolo: 'm4-yolo-merge',
-          starstruck: 'm5-star-velocity',
-          'galaxy-brain': 'm6-discussion-mastery',
-          'public-sponsor': 'm7-sponsor-economy',
-        };
-        const targetMission = missionMapping[badgeId];
-        const isMissionDone = targetMission && state.completedMissionIds.includes(targetMission);
+        // 3. Indexing Queued (Actively executed in-app within last 72h, waiting for GitHub batch cron)
         const queuedData = state.indexingQueuedBadges[badgeId];
+        const isFreshQueue =
+          Boolean(queuedData?.queuedAt) &&
+          Date.now() - new Date(queuedData.queuedAt).getTime() <= 72 * 60 * 60 * 1000;
 
-        if (queuedData || isMissionDone) {
+        if (queuedData && isFreshQueue) {
           return {
             state: 'indexing_queued',
             label: 'Queued for Indexing (24–72h SLA)',
