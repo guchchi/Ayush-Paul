@@ -71,7 +71,6 @@ export const GitGlowEnginePage: React.FC = () => {
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const [isRunningSim, setIsRunningSim] = useState<boolean>(false);
   const [isAccountMenuOpen, setIsAccountMenuOpen] = useState<boolean>(false);
-  const [isBadgeSwitcherOpen, setIsBadgeSwitcherOpen] = useState<boolean>(false);
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState<boolean>(() => {
     try {
       return localStorage.getItem('gitglow-engine-sidebar-collapsed') === 'true';
@@ -81,7 +80,6 @@ export const GitGlowEnginePage: React.FC = () => {
   });
   const [isMobileCatalogOpen, setIsMobileCatalogOpen] = useState<boolean>(false);
   const accountMenuRef = React.useRef<HTMLDivElement>(null);
-  const badgeSwitcherRef = React.useRef<HTMLDivElement>(null);
 
   const toggleSidebarCollapsed = () => {
     setIsSidebarCollapsed((prev) => {
@@ -96,20 +94,14 @@ export const GitGlowEnginePage: React.FC = () => {
   };
 
   useEffect(() => {
-    if (!isAccountMenuOpen && !isBadgeSwitcherOpen) return;
+    if (!isAccountMenuOpen) return;
     const onOutside = (e: MouseEvent) => {
       if (accountMenuRef.current && !accountMenuRef.current.contains(e.target as Node)) {
         setIsAccountMenuOpen(false);
       }
-      if (badgeSwitcherRef.current && !badgeSwitcherRef.current.contains(e.target as Node)) {
-        setIsBadgeSwitcherOpen(false);
-      }
     };
     const onEsc = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        setIsAccountMenuOpen(false);
-        setIsBadgeSwitcherOpen(false);
-      }
+      if (e.key === 'Escape') setIsAccountMenuOpen(false);
     };
     document.addEventListener('mousedown', onOutside);
     document.addEventListener('keydown', onEsc);
@@ -117,7 +109,7 @@ export const GitGlowEnginePage: React.FC = () => {
       document.removeEventListener('mousedown', onOutside);
       document.removeEventListener('keydown', onEsc);
     };
-  }, [isAccountMenuOpen, isBadgeSwitcherOpen]);
+  }, [isAccountMenuOpen]);
 
   const handleSwitchAccount = async () => {
     setIsAccountMenuOpen(false);
@@ -231,7 +223,7 @@ export const GitGlowEnginePage: React.FC = () => {
           <div className="flex items-center gap-2 min-w-0">
             <Link
               to="/blueprints/gitglow"
-              className="size-8 rounded-lg flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-white/[0.06] transition-colors shrink-0 group"
+              className="size-8 rounded-md flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-white/[0.06] transition-colors shrink-0 group"
               title="Return to GitGlow Overview"
             >
               <ArrowLeft size={15} className="group-hover:-translate-x-0.5 transition-transform" />
@@ -241,64 +233,10 @@ export const GitGlowEnginePage: React.FC = () => {
               <GitGlowLogo size={22} showWordmark theme="dark" />
             </Link>
 
-            {/* Vercel-style Badge Breadcrumb Switcher */}
-            <div ref={badgeSwitcherRef} className="relative hidden sm:flex items-center gap-2">
-              <span className="text-white/20 text-sm font-light select-none">/</span>
-              <button
-                type="button"
-                onClick={() => {
-                  setIsAccountMenuOpen(false);
-                  setIsBadgeSwitcherOpen((prev) => !prev);
-                }}
-                aria-expanded={isBadgeSwitcherOpen}
-                aria-haspopup="menu"
-                className="h-8 px-2.5 rounded-lg bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 hover:border-white/20 flex items-center gap-2 text-xs font-medium text-foreground transition-colors cursor-pointer"
-              >
-                <img src={activeBadge.image} alt={activeBadge.name} className="size-4 object-contain" />
-                <span className="truncate max-w-[130px]">{activeBadge.name}</span>
-                <ChevronDown className={cn('size-3 text-muted-foreground transition-transform', isBadgeSwitcherOpen && 'rotate-180')} />
-              </button>
-
-              {isBadgeSwitcherOpen && (
-                <div
-                  role="menu"
-                  className="absolute left-4 top-full mt-2 w-60 rounded-2xl bg-[#131923]/95 backdrop-blur-xl border border-white/12 shadow-[0_16px_40px_rgba(0,0,0,0.65)] p-1.5 z-50 max-h-80 overflow-y-auto"
-                >
-                  <div className="px-3 py-1.5 text-[10px] font-code uppercase tracking-wider text-muted-foreground border-b border-white/10 mb-1">
-                    Switch Badge ({totalLiveCount}/{GITHUB_BADGES.length} Live)
-                  </div>
-                  {GITHUB_BADGES.map((badge) => {
-                    const isSelected = badge.id === activeBadge.id;
-                    const isOwned = getBadgeLifecycle(badge.id).state === 'live_verified';
-                    return (
-                      <button
-                        key={badge.id}
-                        type="button"
-                        role="menuitem"
-                        onClick={() => {
-                          handleSelectBadge(badge.id);
-                          setIsBadgeSwitcherOpen(false);
-                        }}
-                        className={cn(
-                          'w-full px-2.5 py-2 rounded-xl text-xs flex items-center justify-between gap-2 transition-colors cursor-pointer text-left',
-                          isSelected ? 'bg-primary/15 text-primary font-bold' : 'text-foreground hover:bg-white/[0.08]'
-                        )}
-                      >
-                        <span className="flex items-center gap-2 min-w-0">
-                          <img src={badge.image} alt={badge.name} className="size-4 object-contain shrink-0" />
-                          <span className="truncate">{badge.name}</span>
-                        </span>
-                        {isOwned ? (
-                          <span className="text-[10px] font-code text-emerald-300 shrink-0">✓ Live</span>
-                        ) : isSelected ? (
-                          <Check size={12} className="text-primary shrink-0" />
-                        ) : null}
-                      </button>
-                    );
-                  })}
-                </div>
-              )}
-            </div>
+            <span className="hidden sm:inline text-white/20 text-sm font-light select-none">/</span>
+            <span className="hidden sm:inline text-xs font-semibold text-foreground/85 truncate max-w-[160px]">
+              {activeBadge.name}
+            </span>
           </div>
 
           {/* Right Zone: Uniform h-8 Utility Controls */}
@@ -307,28 +245,25 @@ export const GitGlowEnginePage: React.FC = () => {
               type="button"
               onClick={() => runScan(connectedUser?.githubUsername || targetUsername)}
               disabled={isScanning}
-              className="h-8 px-3 rounded-lg bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 hover:border-white/20 text-foreground/90 text-xs font-medium flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-60"
+              className="h-8 px-3 rounded-md bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 hover:border-white/20 text-foreground/90 text-xs font-medium flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-60"
               title={
                 scanAnalysis?.scannedAt
-                  ? `Last synced: ${new Date(scanAnalysis.scannedAt).toLocaleTimeString()}`
+                  ? `Last scanned: ${new Date(scanAnalysis.scannedAt).toLocaleTimeString()}`
                   : 'Rescan GitHub Profile for Achievements'
               }
             >
               <RefreshCw size={12} className={cn('text-muted-foreground', isScanning && 'animate-spin text-primary')} />
-              <span>{isScanning ? 'Syncing…' : 'Sync'}</span>
+              <span>{isScanning ? 'Scanning…' : 'Rescan'}</span>
             </button>
 
             {connectedUser ? (
               <div ref={accountMenuRef} className="relative">
                 <button
                   type="button"
-                  onClick={() => {
-                    setIsBadgeSwitcherOpen(false);
-                    setIsAccountMenuOpen((prev) => !prev);
-                  }}
+                  onClick={() => setIsAccountMenuOpen((prev) => !prev)}
                   aria-expanded={isAccountMenuOpen}
                   aria-haspopup="menu"
-                  className="h-8 px-2.5 rounded-lg bg-white/[0.05] hover:bg-white/[0.09] border border-white/10 hover:border-white/20 flex items-center gap-2 transition-colors cursor-pointer"
+                  className="h-8 px-2.5 rounded-md bg-white/[0.05] hover:bg-white/[0.09] border border-white/10 hover:border-white/20 flex items-center gap-2 transition-colors cursor-pointer"
                 >
                   {connectedUser.avatarUrl ? (
                     <img
