@@ -679,55 +679,45 @@ export const GitGlowEnginePage: React.FC = () => {
             </div>
 
             <div className="flex flex-wrap items-center gap-2 shrink-0">
-              {activeLifecycle.state === 'live_verified' ? (
+              {activeLifecycle.state === 'live_verified' && (
                 <a
                   href={`https://github.com/${effectiveUsername}?tab=achievements`}
                   target="_blank"
                   rel="noreferrer"
-                  className="h-8 px-3 rounded-full bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-300 text-xs font-semibold inline-flex items-center gap-1.5 transition-colors"
+                  className="h-8 px-3.5 rounded-full bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-300 text-xs font-semibold inline-flex items-center gap-1.5 transition-colors"
                 >
                   <span>View on GitHub</span>
                   <ExternalLink size={11} />
                 </a>
-              ) : activeLifecycle.state === 'indexing_queued' ? (
+              )}
+
+              {activeLifecycle.state === 'indexing_queued' && (
                 <button
                   type="button"
                   onClick={() => refreshLiveAchievements(effectiveUsername)}
-                  className="h-8 px-3 rounded-full bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 text-amber-300 text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+                  className="h-8 px-3.5 rounded-full bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 text-amber-300 text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
                 >
                   <RefreshCw size={11} className={cn(isScanning && 'animate-spin')} />
                   <span>Check Live</span>
                 </button>
-              ) : (
+              )}
+
+              {activeLifecycle.state === 'unclaimed' && (
                 <button
                   type="button"
-                  onClick={() => toggleBadgeOwnership(activeBadge.id)}
-                  className="h-8 px-3 rounded-full bg-white/[0.04] hover:bg-white/[0.1] border border-white/10 text-muted-foreground hover:text-foreground text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+                  onClick={() => setShowLearnModal(true)}
+                  className="h-8 px-3.5 rounded-full bg-white/[0.06] hover:bg-white/[0.12] border border-white/12 text-foreground text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
                 >
-                  <Check size={11} />
-                  <span>Mark Owned</span>
+                  <Play size={11} className="text-primary" />
+                  <span>Visual Guide</span>
                 </button>
               )}
 
-              <button
-                type="button"
-                onClick={() => setShowLearnModal(true)}
-                className="h-8 px-3 rounded-full bg-white/[0.05] hover:bg-white/[0.1] border border-white/12 text-foreground/85 text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
-              >
-                <BookOpen size={12} className="text-primary" />
-                <span>Guide</span>
-              </button>
-
-              {nextUnownedBadge && nextUnownedBadge.id !== activeBadge.id && (
+              {activeLifecycle.state !== 'unclaimed' && nextUnownedBadge && nextUnownedBadge.id !== activeBadge.id && (
                 <button
                   type="button"
                   onClick={() => handleSelectBadge(nextUnownedBadge.id)}
-                  className={cn(
-                    'h-8 px-3.5 rounded-full text-xs font-bold inline-flex items-center gap-1 transition-colors cursor-pointer',
-                    activeLifecycle.state === 'unclaimed'
-                      ? 'bg-white/[0.05] hover:bg-white/[0.1] border border-white/12 text-foreground/85'
-                      : 'bg-primary text-primary-foreground hover:bg-primary/90'
-                  )}
+                  className="h-8 px-3.5 rounded-full bg-primary text-primary-foreground hover:bg-primary/90 text-xs font-bold inline-flex items-center gap-1 transition-colors cursor-pointer"
                 >
                   <span>Next: {nextUnownedBadge.name}</span>
                   <span>→</span>
