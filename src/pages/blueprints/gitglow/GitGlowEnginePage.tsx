@@ -225,19 +225,20 @@ export const GitGlowEnginePage: React.FC = () => {
       />
 
       {/* Top Glass Engine Header */}
-      <header className="sticky top-0 z-40 bg-background/80 backdrop-blur-xl border-b border-white/10 px-3 sm:px-8 py-3 sm:py-3.5 flex items-center justify-between gap-2 sm:gap-4">
-        {/* Left Zone: Back + SaaS Breadcrumb Switcher */}
-        <div className="flex items-center gap-2 sm:gap-3 min-w-0">
-          <Link
-            to="/blueprints/gitglow"
-            className="size-8 sm:size-9 rounded-full bg-white/[0.06] border border-white/12 flex items-center justify-center text-muted-foreground hover:text-foreground hover:border-primary/60 transition-colors shrink-0 group"
-            title="Return to GitGlow Overview"
-          >
-            <ArrowLeft size={15} className="group-hover:-translate-x-0.5 transition-transform" />
-          </Link>
+      <header className="sticky top-0 z-40 bg-background/80 backdrop-blur-xl border-b border-white/10">
+        <div className="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 h-14 flex items-center justify-between gap-3">
+          {/* Left Zone: Clean Single-Baseline Breadcrumb */}
           <div className="flex items-center gap-2 min-w-0">
-            <Link to="/blueprints/gitglow" title="GitGlow Home" className="transition-transform hover:scale-[1.02] inline-flex items-center shrink-0">
-              <GitGlowLogo size={24} showWordmark theme="dark" subtitle="Engine" />
+            <Link
+              to="/blueprints/gitglow"
+              className="size-8 rounded-lg flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-white/[0.06] transition-colors shrink-0 group"
+              title="Return to GitGlow Overview"
+            >
+              <ArrowLeft size={15} className="group-hover:-translate-x-0.5 transition-transform" />
+            </Link>
+
+            <Link to="/blueprints/gitglow" title="GitGlow Home" className="inline-flex items-center shrink-0">
+              <GitGlowLogo size={22} showWordmark theme="dark" />
             </Link>
 
             {/* Vercel-style Badge Breadcrumb Switcher */}
@@ -251,7 +252,7 @@ export const GitGlowEnginePage: React.FC = () => {
                 }}
                 aria-expanded={isBadgeSwitcherOpen}
                 aria-haspopup="menu"
-                className="h-8 px-2.5 rounded-full bg-white/[0.04] hover:bg-white/[0.09] border border-white/10 hover:border-primary/40 flex items-center gap-2 text-xs font-semibold text-foreground transition-colors cursor-pointer"
+                className="h-8 px-2.5 rounded-lg bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 hover:border-white/20 flex items-center gap-2 text-xs font-medium text-foreground transition-colors cursor-pointer"
               >
                 <img src={activeBadge.image} alt={activeBadge.name} className="size-4 object-contain" />
                 <span className="truncate max-w-[130px]">{activeBadge.name}</span>
@@ -299,128 +300,120 @@ export const GitGlowEnginePage: React.FC = () => {
               )}
             </div>
           </div>
-        </div>
 
-        {/* Right Zone: Docs + Account Popover + Sync */}
-        <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
-          <Link
-            to={`/blueprints/gitglow/learn?badge=${activeBadge.id}`}
-            className="hidden md:inline-flex h-8 px-3 rounded-full text-xs font-medium text-muted-foreground hover:text-foreground hover:bg-white/[0.06] items-center gap-1.5 transition-colors"
-          >
-            <BookOpen size={13} />
-            <span>Docs</span>
-          </Link>
+          {/* Right Zone: Uniform h-8 Utility Controls */}
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => runScan(connectedUser?.githubUsername || targetUsername)}
+              disabled={isScanning}
+              className="h-8 px-3 rounded-lg bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 hover:border-white/20 text-foreground/90 text-xs font-medium flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-60"
+              title={
+                scanAnalysis?.scannedAt
+                  ? `Last synced: ${new Date(scanAnalysis.scannedAt).toLocaleTimeString()}`
+                  : 'Rescan GitHub Profile for Achievements'
+              }
+            >
+              <RefreshCw size={12} className={cn('text-muted-foreground', isScanning && 'animate-spin text-primary')} />
+              <span>{isScanning ? 'Syncing…' : 'Sync'}</span>
+            </button>
 
-          {connectedUser ? (
-            <div ref={accountMenuRef} className="relative">
-              <button
-                type="button"
-                onClick={() => {
-                  setIsBadgeSwitcherOpen(false);
-                  setIsAccountMenuOpen((prev) => !prev);
-                }}
-                aria-expanded={isAccountMenuOpen}
-                aria-haspopup="menu"
-                className="flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-1.5 rounded-full bg-emerald-500/10 hover:bg-emerald-500/15 border border-emerald-500/25 transition-colors cursor-pointer"
-              >
-                {connectedUser.avatarUrl ? (
-                  <img
-                    src={connectedUser.avatarUrl}
-                    alt={connectedUser.githubUsername}
-                    className="size-4 rounded-full border border-emerald-400/40 shrink-0"
-                  />
-                ) : (
-                  <span className="size-2 rounded-full bg-emerald-400 animate-pulse shrink-0" />
-                )}
-                <span className="text-[11px] sm:text-xs font-code font-bold text-foreground truncate max-w-[85px] sm:max-w-[120px]">
-                  @{connectedUser.githubUsername}
-                </span>
-                <ChevronDown className={cn('size-3 text-emerald-300 transition-transform', isAccountMenuOpen && 'rotate-180')} />
-              </button>
-
-              {isAccountMenuOpen && (
-                <div
-                  role="menu"
-                  className="absolute right-0 top-full mt-2 w-52 rounded-2xl bg-[#131923]/95 backdrop-blur-xl border border-white/12 shadow-[0_16px_40px_rgba(0,0,0,0.6)] p-1.5 z-50"
+            {connectedUser ? (
+              <div ref={accountMenuRef} className="relative">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsBadgeSwitcherOpen(false);
+                    setIsAccountMenuOpen((prev) => !prev);
+                  }}
+                  aria-expanded={isAccountMenuOpen}
+                  aria-haspopup="menu"
+                  className="h-8 px-2.5 rounded-lg bg-white/[0.05] hover:bg-white/[0.09] border border-white/10 hover:border-white/20 flex items-center gap-2 transition-colors cursor-pointer"
                 >
-                  <div className="px-3 py-2 border-b border-white/10">
-                    <div className="text-[10px] font-code uppercase tracking-wider text-muted-foreground">
-                      Connected GitHub
-                    </div>
-                    <div className="text-xs font-bold text-foreground truncate mt-0.5">
-                      @{connectedUser.githubUsername}
-                    </div>
-                  </div>
-                  <div className="py-1 space-y-0.5">
-                    <a
-                      href={`https://github.com/${connectedUser.githubUsername}?tab=achievements`}
-                      target="_blank"
-                      rel="noreferrer"
-                      onClick={() => setIsAccountMenuOpen(false)}
-                      role="menuitem"
-                      className="w-full px-3 py-2 rounded-xl text-xs font-medium text-foreground hover:bg-white/[0.08] flex items-center justify-between transition-colors"
-                    >
-                      <span>View GitHub Profile</span>
-                      <ExternalLink size={12} className="text-muted-foreground" />
-                    </a>
-                    <button
-                      type="button"
-                      onClick={handleSwitchAccount}
-                      role="menuitem"
-                      className="w-full px-3 py-2 rounded-xl text-xs font-medium text-foreground hover:bg-white/[0.08] flex items-center gap-2 transition-colors cursor-pointer text-left"
-                    >
-                      <RefreshCw size={13} className="text-muted-foreground" />
-                      <span>Switch Account</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={handleLogout}
-                      role="menuitem"
-                      className="w-full px-3 py-2 rounded-xl text-xs font-medium text-rose-300 hover:bg-rose-500/15 flex items-center gap-2 transition-colors cursor-pointer text-left"
-                    >
-                      <LogOut size={13} />
-                      <span>Log out</span>
-                    </button>
-                  </div>
-                </div>
-              )}
-            </div>
-          ) : (
-            <div className="flex items-center gap-1.5">
-              <div className="flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3.5 py-1.5 rounded-full bg-white/[0.05] border border-white/12 text-xs font-code">
-                <span className="text-muted-foreground hidden sm:inline">@</span>
-                <input
-                  type="text"
-                  value={targetUsername}
-                  onChange={(e) => setTargetUsername(e.target.value)}
-                  placeholder="username"
-                  className="bg-transparent border-none text-foreground font-semibold focus:outline-none w-16 sm:w-28 text-[11px] sm:text-xs placeholder:text-muted-foreground/60"
-                />
-              </div>
-              <button
-                type="button"
-                onClick={handleSwitchAccount}
-                className="hidden sm:inline-flex h-8 sm:h-9 px-3 rounded-full bg-white/[0.06] hover:bg-white/[0.12] border border-white/12 text-xs font-semibold text-foreground items-center gap-1.5 transition-colors cursor-pointer"
-              >
-                <span>Connect</span>
-              </button>
-            </div>
-          )}
+                  {connectedUser.avatarUrl ? (
+                    <img
+                      src={connectedUser.avatarUrl}
+                      alt={connectedUser.githubUsername}
+                      className="size-4 rounded-full border border-white/20 shrink-0"
+                    />
+                  ) : (
+                    <span className="size-2 rounded-full bg-emerald-400 shrink-0" />
+                  )}
+                  <span className="text-xs font-code font-medium text-foreground truncate max-w-[90px] sm:max-w-[130px]">
+                    @{connectedUser.githubUsername}
+                  </span>
+                  <ChevronDown className={cn('size-3 text-muted-foreground transition-transform', isAccountMenuOpen && 'rotate-180')} />
+                </button>
 
-          <button
-            type="button"
-            onClick={() => runScan(connectedUser?.githubUsername || targetUsername)}
-            disabled={isScanning}
-            className="h-8 sm:h-9 px-3 sm:px-4 rounded-full bg-primary hover:bg-primary/90 text-primary-foreground text-[11px] sm:text-xs font-bold uppercase tracking-wider flex items-center gap-1.5 transition-all cursor-pointer shadow-[0_0_20px_rgba(209,243,77,0.22)] active:scale-95 disabled:opacity-60"
-            title={
-              scanAnalysis?.scannedAt
-                ? `Last synced: ${new Date(scanAnalysis.scannedAt).toLocaleTimeString()}`
-                : 'Rescan GitHub Profile for Achievements'
-            }
-          >
-            <RefreshCw size={12} className={cn(isScanning && 'animate-spin')} />
-            <span>{isScanning ? 'Syncing…' : 'Sync'}</span>
-          </button>
+                {isAccountMenuOpen && (
+                  <div
+                    role="menu"
+                    className="absolute right-0 top-full mt-2 w-52 rounded-2xl bg-[#131923]/95 backdrop-blur-xl border border-white/12 shadow-[0_16px_40px_rgba(0,0,0,0.6)] p-1.5 z-50"
+                  >
+                    <div className="px-3 py-2 border-b border-white/10">
+                      <div className="text-[10px] font-code uppercase tracking-wider text-muted-foreground">
+                        Connected GitHub
+                      </div>
+                      <div className="text-xs font-bold text-foreground truncate mt-0.5">
+                        @{connectedUser.githubUsername}
+                      </div>
+                    </div>
+                    <div className="py-1 space-y-0.5">
+                      <a
+                        href={`https://github.com/${connectedUser.githubUsername}?tab=achievements`}
+                        target="_blank"
+                        rel="noreferrer"
+                        onClick={() => setIsAccountMenuOpen(false)}
+                        role="menuitem"
+                        className="w-full px-3 py-2 rounded-xl text-xs font-medium text-foreground hover:bg-white/[0.08] flex items-center justify-between transition-colors"
+                      >
+                        <span>View GitHub Profile</span>
+                        <ExternalLink size={12} className="text-muted-foreground" />
+                      </a>
+                      <button
+                        type="button"
+                        onClick={handleSwitchAccount}
+                        role="menuitem"
+                        className="w-full px-3 py-2 rounded-xl text-xs font-medium text-foreground hover:bg-white/[0.08] flex items-center gap-2 transition-colors cursor-pointer text-left"
+                      >
+                        <RefreshCw size={13} className="text-muted-foreground" />
+                        <span>Switch Account</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={handleLogout}
+                        role="menuitem"
+                        className="w-full px-3 py-2 rounded-xl text-xs font-medium text-rose-300 hover:bg-rose-500/15 flex items-center gap-2 transition-colors cursor-pointer text-left"
+                      >
+                        <LogOut size={13} />
+                        <span>Log out</span>
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </div>
+            ) : (
+              <div className="flex items-center gap-1.5">
+                <div className="h-8 flex items-center gap-1 px-2.5 rounded-lg bg-white/[0.04] border border-white/10 text-xs font-code">
+                  <span className="text-muted-foreground hidden sm:inline">@</span>
+                  <input
+                    type="text"
+                    value={targetUsername}
+                    onChange={(e) => setTargetUsername(e.target.value)}
+                    placeholder="username"
+                    className="bg-transparent border-none text-foreground font-medium focus:outline-none w-16 sm:w-24 text-xs placeholder:text-muted-foreground/60"
+                  />
+                </div>
+                <button
+                  type="button"
+                  onClick={handleSwitchAccount}
+                  className="hidden sm:inline-flex h-8 px-3 rounded-lg bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 text-xs font-medium text-foreground items-center transition-colors cursor-pointer"
+                >
+                  Connect
+                </button>
+              </div>
+            )}
+          </div>
         </div>
       </header>
 
