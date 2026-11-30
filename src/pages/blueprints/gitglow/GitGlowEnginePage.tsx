@@ -20,6 +20,8 @@ import {
   X,
   ChevronDown,
   LogOut,
+  PanelLeftClose,
+  PanelLeftOpen,
 } from 'lucide-react';
 import { cn } from '../../../lib/utils';
 import { GITHUB_BADGES } from '../../../data/gitglow/github-badges';
@@ -69,7 +71,27 @@ export const GitGlowEnginePage: React.FC = () => {
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const [isRunningSim, setIsRunningSim] = useState<boolean>(false);
   const [isAccountMenuOpen, setIsAccountMenuOpen] = useState<boolean>(false);
+  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem('gitglow-engine-sidebar-collapsed') === 'true';
+    } catch {
+      return false;
+    }
+  });
+  const [isMobileCatalogOpen, setIsMobileCatalogOpen] = useState<boolean>(false);
   const accountMenuRef = React.useRef<HTMLDivElement>(null);
+
+  const toggleSidebarCollapsed = () => {
+    setIsSidebarCollapsed((prev) => {
+      const next = !prev;
+      try {
+        localStorage.setItem('gitglow-engine-sidebar-collapsed', String(next));
+      } catch {
+        // ignore storage errors
+      }
+      return next;
+    });
+  };
 
   useEffect(() => {
     if (!isAccountMenuOpen) return;
@@ -291,141 +313,289 @@ export const GitGlowEnginePage: React.FC = () => {
         </div>
       </header>
 
-      {/* Main 2-Column Workspace (Mobile: Engine First | Desktop: Left 3 cols Switcher + Right 9 cols Engine) */}
-      <div className="relative max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        {/* ─── LEFT SIDEBAR (3 Cols, below main on mobile) ─── */}
-        <aside className="lg:col-span-3 order-2 lg:order-1 space-y-4">
-          <div className="p-4 rounded-3xl gitglow-glass-panel border space-y-4">
-            <div className="flex items-center justify-between pb-2.5 border-b border-white/10">
-              <span className="text-[11px] font-code font-bold uppercase tracking-wider text-muted-foreground">
-                Badge Catalog
-              </span>
-              <span className="text-xs font-code font-bold text-primary">
-                {totalLiveCount}/{GITHUB_BADGES.length} Live
-              </span>
-            </div>
-
-            {/* 5 Automated 1-Click Bots */}
-            <div className="space-y-1.5">
-              <div className="px-1 pb-1 flex items-center justify-between text-[11px] font-code font-semibold text-foreground/80">
-                <span className="flex items-center gap-1.5">
-                  <span className="size-1.5 rounded-full bg-primary animate-pulse" />
-                  5 Automated Bots
+      {/* Main 2-Column Workspace (Mobile: Engine First | Desktop: Collapsible SaaS Rail + Expanding Engine) */}
+      <div className="relative max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 flex flex-col lg:flex-row gap-6 items-start">
+        {/* ─── LEFT SIDEBAR (Desktop: Expandable 272px / Mini 68px Icon Rail | Mobile: Collapsible Accordion) ─── */}
+        <aside
+          className={cn(
+            'w-full shrink-0 order-2 lg:order-1 transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]',
+            isSidebarCollapsed ? 'lg:w-[68px]' : 'lg:w-[272px]'
+          )}
+        >
+          <div
+            className={cn(
+              'rounded-3xl gitglow-glass-panel border transition-all duration-300',
+              isSidebarCollapsed ? 'p-4 lg:p-2.5 space-y-3' : 'p-4 space-y-4'
+            )}
+          >
+            {/* Sidebar Header (Desktop Collapse + Mobile Accordion Trigger) */}
+            <div
+              className={cn(
+                'flex items-center pb-2.5 border-b border-white/10',
+                isSidebarCollapsed ? 'justify-between lg:justify-center lg:pb-2' : 'justify-between'
+              )}
+            >
+              {/* Mobile Accordion Header */}
+              <button
+                type="button"
+                onClick={() => setIsMobileCatalogOpen((prev) => !prev)}
+                aria-expanded={isMobileCatalogOpen}
+                className="flex lg:hidden items-center justify-between w-full text-left cursor-pointer"
+              >
+                <span className="text-[11px] font-code font-bold uppercase tracking-wider text-muted-foreground">
+                  Badge Catalog
                 </span>
-                <span className="text-primary">{automatedLiveCount}/5</span>
-              </div>
-
-              {GITHUB_BADGES.filter((b) => AUTOMATED_BADGE_IDS.includes(b.id)).map((badge) => {
-                const isSelected = badge.id === activeBadge.id;
-                const evalData = scanAnalysis?.badgeEvaluations[badge.id];
-                const lifecycle = getBadgeLifecycle(badge.id);
-                const isOwned = lifecycle.state === 'live_verified';
-                const isQueued = lifecycle.state === 'indexing_queued';
-
-                return (
-                  <button
-                    key={badge.id}
-                    type="button"
-                    onClick={() => handleSelectBadge(badge.id)}
+                <span className="flex items-center gap-2">
+                  <span className="text-xs font-code font-bold text-primary">
+                    {totalLiveCount}/{GITHUB_BADGES.length} Live
+                  </span>
+                  <ChevronDown
+                    size={14}
                     className={cn(
-                      'w-full text-left p-2.5 rounded-2xl border transition-all flex items-center justify-between gap-2 group cursor-pointer',
-                      isSelected
-                        ? 'bg-primary/[0.12] border-primary/65 shadow-[0_0_24px_rgba(209,243,77,0.12)]'
-                        : isOwned
-                        ? 'bg-emerald-500/[0.06] border-emerald-500/20 hover:border-emerald-500/40'
-                        : 'bg-white/[0.025] border-white/8 hover:bg-white/[0.06] hover:border-white/20'
+                      'text-muted-foreground transition-transform duration-200',
+                      isMobileCatalogOpen && 'rotate-180'
                     )}
-                  >
-                    <div className="flex items-center gap-2.5 min-w-0">
-                      <div className="relative size-9 rounded-full gitglow-medal-stage flex items-center justify-center shrink-0">
-                        <img
-                          src={badge.image}
-                          alt={badge.name}
-                          className="size-7 object-contain"
-                          onError={(e) => {
-                            (e.target as HTMLElement).style.display = 'none';
-                          }}
-                        />
-                        {isOwned && (
-                          <span className="absolute -top-0.5 -right-0.5 size-3.5 rounded-full bg-emerald-400 text-background flex items-center justify-center text-[8px] font-black">
-                            ✓
-                          </span>
-                        )}
-                      </div>
-                      <div className="min-w-0">
-                        <div className="text-xs font-bold text-foreground truncate">{badge.name}</div>
-                        <div className="text-[10px] text-muted-foreground truncate">
-                          {isOwned
-                            ? 'On Profile'
-                            : isQueued
-                            ? 'Queued (24–72h)'
-                            : evalData
-                            ? evalData.statusLabel
-                            : badge.difficulty}
-                        </div>
-                      </div>
-                    </div>
+                  />
+                </span>
+              </button>
 
-                    {isOwned ? (
-                      <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/25 text-[9px] font-code font-bold uppercase shrink-0">
-                        Live
-                      </span>
-                    ) : isQueued ? (
-                      <span className="px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/25 text-[9px] font-code font-bold uppercase shrink-0">
-                        Queued
-                      </span>
-                    ) : (
-                      <Zap
-                        size={12}
-                        className={cn(
-                          'shrink-0',
-                          isSelected ? 'text-primary fill-primary/30' : 'text-muted-foreground/60'
-                        )}
-                      />
-                    )}
+              {/* Desktop Expanded Header */}
+              {!isSidebarCollapsed && (
+                <div className="hidden lg:flex items-center justify-between w-full gap-2">
+                  <span className="text-[11px] font-code font-bold uppercase tracking-wider text-muted-foreground truncate">
+                    Badge Catalog
+                  </span>
+                  <div className="flex items-center gap-2 shrink-0">
+                    <span className="text-xs font-code font-bold text-primary">
+                      {totalLiveCount}/{GITHUB_BADGES.length}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={toggleSidebarCollapsed}
+                      aria-label="Minimize badge catalog"
+                      title="Minimize sidebar"
+                      className="size-7 rounded-lg bg-white/[0.04] hover:bg-white/[0.1] border border-white/10 flex items-center justify-center text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
+                    >
+                      <PanelLeftClose size={14} />
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              {/* Desktop Collapsed Header */}
+              {isSidebarCollapsed && (
+                <div className="hidden lg:flex flex-col items-center gap-1.5 w-full">
+                  <button
+                    type="button"
+                    onClick={toggleSidebarCollapsed}
+                    aria-label="Expand badge catalog"
+                    title="Expand sidebar"
+                    className="size-9 rounded-xl bg-white/[0.05] hover:bg-white/[0.12] border border-white/10 flex items-center justify-center text-muted-foreground hover:text-primary transition-colors cursor-pointer"
+                  >
+                    <PanelLeftOpen size={15} />
                   </button>
-                );
-              })}
+                  <span className="text-[10px] font-code font-bold text-primary">
+                    {totalLiveCount}/{GITHUB_BADGES.length}
+                  </span>
+                </div>
+              )}
             </div>
 
-            {/* Community Guides */}
-            <div className="space-y-1.5 pt-3 border-t border-white/10">
-              <div className="px-1 pb-1 flex items-center justify-between text-[10px] font-code font-semibold uppercase tracking-wider text-muted-foreground">
-                <span>Community Guides</span>
-                <span>Manual</span>
-              </div>
-              {GITHUB_BADGES.filter((b) => !AUTOMATED_BADGE_IDS.includes(b.id)).map((badge) => {
-                const isSelected = badge.id === activeBadge.id;
-                const isOwned = getBadgeLifecycle(badge.id).state === 'live_verified';
-                return (
-                  <button
-                    key={badge.id}
-                    type="button"
-                    onClick={() => handleSelectBadge(badge.id)}
-                    className={cn(
-                      'w-full text-left p-2 rounded-xl border transition-all flex items-center justify-between gap-2 cursor-pointer',
-                      isSelected
-                        ? 'bg-primary/[0.12] border-primary/65 text-foreground'
-                        : 'bg-white/[0.02] border-white/8 hover:bg-white/[0.05] text-muted-foreground hover:text-foreground'
-                    )}
-                  >
-                    <div className="flex items-center gap-2 min-w-0">
-                      <img src={badge.image} alt={badge.name} className="size-5 object-contain shrink-0" />
-                      <span className="text-xs font-semibold truncate">{badge.name}</span>
-                    </div>
-                    <span className="text-[10px] font-code text-muted-foreground">
-                      {isOwned ? '✓' : 'Guide'}
+            {/* Catalog Items (Hidden on mobile unless expanded; Compact Icon Rail on desktop when collapsed) */}
+            <div className={cn(isMobileCatalogOpen ? 'block space-y-4' : 'hidden lg:block space-y-3')}>
+              {/* 5 Automated 1-Click Bots */}
+              <div className={cn('space-y-1.5', isSidebarCollapsed && 'lg:flex lg:flex-col lg:items-center')}>
+                {!isSidebarCollapsed && (
+                  <div className="px-1 pb-1 flex items-center justify-between text-[11px] font-code font-semibold text-foreground/80">
+                    <span className="flex items-center gap-1.5">
+                      <span className="size-1.5 rounded-full bg-primary animate-pulse" />
+                      5 Automated Bots
                     </span>
-                  </button>
-                );
-              })}
+                    <span className="text-primary">{automatedLiveCount}/5</span>
+                  </div>
+                )}
+
+                {GITHUB_BADGES.filter((b) => AUTOMATED_BADGE_IDS.includes(b.id)).map((badge) => {
+                  const isSelected = badge.id === activeBadge.id;
+                  const evalData = scanAnalysis?.badgeEvaluations[badge.id];
+                  const lifecycle = getBadgeLifecycle(badge.id);
+                  const isOwned = lifecycle.state === 'live_verified';
+                  const isQueued = lifecycle.state === 'indexing_queued';
+
+                  return (
+                    <React.Fragment key={badge.id}>
+                      {isSidebarCollapsed && (
+                        <button
+                          type="button"
+                          onClick={() => handleSelectBadge(badge.id)}
+                          title={`${badge.name} · ${isOwned ? 'Live' : isQueued ? 'Queued' : 'Claimable'}`}
+                          className={cn(
+                            'relative hidden lg:flex size-11 rounded-2xl border items-center justify-center transition-all group cursor-pointer',
+                            isSelected
+                              ? 'bg-primary/[0.14] border-primary/70 shadow-[0_0_20px_rgba(209,243,77,0.16)]'
+                              : isOwned
+                              ? 'bg-emerald-500/[0.06] border-emerald-500/25 hover:border-emerald-500/50'
+                              : 'bg-white/[0.025] border-white/10 hover:bg-white/[0.07] hover:border-white/25'
+                          )}
+                        >
+                          <img src={badge.image} alt={badge.name} className="size-7 object-contain" />
+                          {isOwned && (
+                            <span className="absolute -top-1 -right-1 size-3.5 rounded-full bg-emerald-400 text-background flex items-center justify-center text-[8px] font-black shadow">
+                              ✓
+                            </span>
+                          )}
+                          {isQueued && !isOwned && (
+                            <span className="absolute -top-1 -right-1 size-2.5 rounded-full bg-amber-400 animate-pulse" />
+                          )}
+                          {/* SaaS Hover Tooltip */}
+                          <span className="pointer-events-none absolute left-full ml-3 px-2.5 py-1.5 rounded-xl bg-[#131923]/95 border border-white/15 shadow-xl text-xs font-semibold text-foreground whitespace-nowrap opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all z-50">
+                            {badge.name}{' '}
+                            <span className={cn('ml-1 text-[10px] font-code', isOwned ? 'text-emerald-300' : 'text-primary')}>
+                              {isOwned ? '· Live' : isQueued ? '· Queued' : '· Ready'}
+                            </span>
+                          </span>
+                        </button>
+                      )}
+
+                      <button
+                        type="button"
+                        onClick={() => handleSelectBadge(badge.id)}
+                        className={cn(
+                          'w-full text-left p-2.5 rounded-2xl border transition-all flex items-center justify-between gap-2 group cursor-pointer',
+                          isSidebarCollapsed && 'lg:hidden',
+                          isSelected
+                            ? 'bg-primary/[0.12] border-primary/65 shadow-[0_0_24px_rgba(209,243,77,0.12)]'
+                            : isOwned
+                            ? 'bg-emerald-500/[0.06] border-emerald-500/20 hover:border-emerald-500/40'
+                            : 'bg-white/[0.025] border-white/8 hover:bg-white/[0.06] hover:border-white/20'
+                        )}
+                      >
+                        <div className="flex items-center gap-2.5 min-w-0">
+                          <div className="relative size-9 rounded-full gitglow-medal-stage flex items-center justify-center shrink-0">
+                            <img
+                              src={badge.image}
+                              alt={badge.name}
+                              className="size-7 object-contain"
+                              onError={(e) => {
+                                (e.target as HTMLElement).style.display = 'none';
+                              }}
+                            />
+                            {isOwned && (
+                              <span className="absolute -top-0.5 -right-0.5 size-3.5 rounded-full bg-emerald-400 text-background flex items-center justify-center text-[8px] font-black">
+                                ✓
+                              </span>
+                            )}
+                          </div>
+                          <div className="min-w-0">
+                            <div className="text-xs font-bold text-foreground truncate">{badge.name}</div>
+                            <div className="text-[10px] text-muted-foreground truncate">
+                              {isOwned
+                                ? 'On Profile'
+                                : isQueued
+                                ? 'Queued (24–72h)'
+                                : evalData
+                                ? evalData.statusLabel
+                                : badge.difficulty}
+                            </div>
+                          </div>
+                        </div>
+
+                        {isOwned ? (
+                          <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/25 text-[9px] font-code font-bold uppercase shrink-0">
+                            Live
+                          </span>
+                        ) : isQueued ? (
+                          <span className="px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/25 text-[9px] font-code font-bold uppercase shrink-0">
+                            Queued
+                          </span>
+                        ) : (
+                          <Zap
+                            size={12}
+                            className={cn(
+                              'shrink-0',
+                              isSelected ? 'text-primary fill-primary/30' : 'text-muted-foreground/60'
+                            )}
+                          />
+                        )}
+                      </button>
+                    </React.Fragment>
+                  );
+                })}
+              </div>
+
+              {/* Community Guides */}
+              <div
+                className={cn(
+                  'space-y-1.5 pt-3 border-t border-white/10',
+                  isSidebarCollapsed && 'lg:flex lg:flex-col lg:items-center lg:pt-2.5'
+                )}
+              >
+                {!isSidebarCollapsed && (
+                  <div className="px-1 pb-1 flex items-center justify-between text-[10px] font-code font-semibold uppercase tracking-wider text-muted-foreground">
+                    <span>Community Guides</span>
+                    <span>Manual</span>
+                  </div>
+                )}
+                {GITHUB_BADGES.filter((b) => !AUTOMATED_BADGE_IDS.includes(b.id)).map((badge) => {
+                  const isSelected = badge.id === activeBadge.id;
+                  const isOwned = getBadgeLifecycle(badge.id).state === 'live_verified';
+
+                  return (
+                    <React.Fragment key={badge.id}>
+                      {isSidebarCollapsed && (
+                        <button
+                          type="button"
+                          onClick={() => handleSelectBadge(badge.id)}
+                          title={`${badge.name} · ${isOwned ? 'Live' : 'Guide'}`}
+                          className={cn(
+                            'relative hidden lg:flex size-10 rounded-xl border items-center justify-center transition-all group cursor-pointer',
+                            isSelected
+                              ? 'bg-primary/[0.14] border-primary/70'
+                              : 'bg-white/[0.02] border-white/8 hover:bg-white/[0.07] hover:border-white/20'
+                          )}
+                        >
+                          <img src={badge.image} alt={badge.name} className="size-5 object-contain" />
+                          {isOwned && (
+                            <span className="absolute -top-0.5 -right-0.5 size-3 rounded-full bg-emerald-400 text-background flex items-center justify-center text-[7px] font-black">
+                              ✓
+                            </span>
+                          )}
+                          <span className="pointer-events-none absolute left-full ml-3 px-2.5 py-1.5 rounded-xl bg-[#131923]/95 border border-white/15 shadow-xl text-xs font-semibold text-foreground whitespace-nowrap opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all z-50">
+                            {badge.name} <span className="ml-1 text-[10px] font-code text-muted-foreground">· Guide</span>
+                          </span>
+                        </button>
+                      )}
+
+                      <button
+                        type="button"
+                        onClick={() => handleSelectBadge(badge.id)}
+                        className={cn(
+                          'w-full text-left p-2 rounded-xl border transition-all flex items-center justify-between gap-2 cursor-pointer',
+                          isSidebarCollapsed && 'lg:hidden',
+                          isSelected
+                            ? 'bg-primary/[0.12] border-primary/65 text-foreground'
+                            : 'bg-white/[0.02] border-white/8 hover:bg-white/[0.05] text-muted-foreground hover:text-foreground'
+                        )}
+                      >
+                        <div className="flex items-center gap-2 min-w-0">
+                          <img src={badge.image} alt={badge.name} className="size-5 object-contain shrink-0" />
+                          <span className="text-xs font-semibold truncate">{badge.name}</span>
+                        </div>
+                        <span className="text-[10px] font-code text-muted-foreground">
+                          {isOwned ? '✓' : 'Guide'}
+                        </span>
+                      </button>
+                    </React.Fragment>
+                  );
+                })}
+              </div>
             </div>
           </div>
 
         </aside>
 
-        {/* ─── MAIN WORKSPACE (9 Cols, first on mobile) ─── */}
-        <main className="lg:col-span-9 order-1 lg:order-2 space-y-5">
+        {/* ─── MAIN WORKSPACE (Expands smoothly when sidebar collapses) ─── */}
+        <main className="flex-1 min-w-0 w-full order-1 lg:order-2 space-y-5">
           {/* Compact Active Badge Hero Glass Card */}
           <div className="p-4 sm:p-5 rounded-3xl gitglow-glass-panel border flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="flex items-center gap-3.5 min-w-0">
