@@ -4,18 +4,15 @@ import {
   ArrowLeft,
   ArrowRight,
   BookOpen,
-  Sparkles,
-  ExternalLink,
   Zap,
-  CheckCircle2,
   Check,
 } from 'lucide-react';
 import { GITHUB_BADGES } from '../../../data/gitglow/github-badges';
 import { BADGE_CURRICULUM } from '../../../data/gitglow/badge-curriculum';
 import { BadgeCurriculumView } from './BadgeCurriculumView';
 import { useGitGlowStore } from '../../../lib/gitglow/gitglow-store';
-import { cn } from '../../../lib/utils';
 import { GitGlowLogo } from '../../../components/gitglow/GitGlowLogo';
+import '../../../components/gitglow/gitglow-theme.css';
 
 export const GitGlowLearnPage: React.FC = () => {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -36,147 +33,95 @@ export const GitGlowLearnPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#FAF9F5] text-[#101114] selection:bg-[#D7FF36] selection:text-[#101114]">
-      {/* Sticky Reader Header */}
-      <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-[#E5E3DA] px-4 sm:px-8 py-3.5 flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <Link
-            to="/blueprints/gitglow"
-            className="hidden sm:inline-flex items-center mr-1 transition-transform hover:scale-[1.02]"
-            title="GitGlow Platform"
-          >
-            <GitGlowLogo size={26} showWordmark theme="light" />
-          </Link>
-          <span className="hidden sm:inline-block text-[#D5D3CA]">|</span>
-          <Link
-            to={`/blueprints/gitglow/engine?badge=${activeBadge.id}`}
-            className="w-8 h-8 rounded-full bg-[#FAF9F5] border border-[#E5E3DA] flex items-center justify-center text-[#65666A] hover:text-[#101114] hover:bg-white transition-all shadow-2xs"
-            title="Return to 1-Click Sandbox Engine"
-          >
-            <ArrowLeft size={16} />
-          </Link>
-          <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-xl bg-[#FAF9F5] border border-[#E5E3DA] p-1 flex items-center justify-center shrink-0">
-              <img
-                src={activeBadge.image}
-                alt={activeBadge.name}
-                className="w-full h-full object-contain filter drop-shadow-2xs"
-              />
-            </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <span className="font-extrabold text-sm sm:text-base tracking-tight text-[#101114]">
-                  {activeBadge.name}: Deep Learning & Concepts
-                </span>
-                {isOwned ? (
-                  <span className="px-2 py-0.5 rounded-full bg-[#D7FF36] text-[#101114] border border-[#84CC16] text-[9.5px] font-mono font-black uppercase flex items-center gap-1 shadow-2xs">
-                    <Check size={9} strokeWidth={3} />
-                    YOU HAVE THIS
-                  </span>
-                ) : (
-                  <span className="hidden sm:inline-flex px-2 py-0.5 rounded-full bg-[#F7F8EF] text-[#65A30D] border border-[#DCE89E] text-[10px] font-bold">
-                    Chapter Guide
-                  </span>
-                )}
-              </div>
-              <p className="text-[11px] text-[#65666A] hidden sm:block">
-                Dedicated learning companion for real GitHub achievement qualification
-              </p>
-            </div>
+    <div className="gitglow-theme relative min-h-screen bg-background text-foreground selection:bg-primary selection:text-primary-foreground overflow-x-hidden">
+      {/* Ambient Refraction Orbs */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed -top-24 right-[-6%] w-[560px] h-[380px] rounded-full opacity-70 blur-3xl"
+        style={{
+          background:
+            'radial-gradient(circle at 60% 40%, oklch(0.895 0.165 122 / 0.12) 0%, transparent 72%)',
+        }}
+      />
+
+      {/* Floating Glass Capsule Header */}
+      <header className="sticky top-0 z-40 pt-3 sm:pt-4 px-4 sm:px-6 lg:px-8 pointer-events-none">
+        <div className="pointer-events-auto max-w-4xl mx-auto h-12 sm:h-13 px-2.5 sm:px-4 rounded-full gitglow-glass-panel border flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2 min-w-0">
+            <Link
+              to={`/blueprints/gitglow/engine?badge=${activeBadge.id}`}
+              className="size-8 rounded-full flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-white/[0.08] transition-colors shrink-0 group"
+              title="Back to Live Engine"
+            >
+              <ArrowLeft size={15} className="group-hover:-translate-x-0.5 transition-transform" />
+            </Link>
+            <Link to="/blueprints/gitglow" className="inline-flex items-center shrink-0">
+              <GitGlowLogo size={22} showWordmark theme="dark" />
+            </Link>
+            <span className="hidden sm:inline text-white/20 text-sm font-light select-none">/</span>
+            <span className="hidden sm:inline text-xs font-semibold text-foreground/85 truncate">
+              {activeBadge.name} Simulator
+            </span>
+            {isOwned && (
+              <span className="hidden md:inline-flex px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 text-[9.5px] font-code font-bold uppercase items-center gap-1">
+                <Check size={9} strokeWidth={3} />
+                Live
+              </span>
+            )}
           </div>
-        </div>
 
-        {/* Badge Quick Selector + Direct Sandbox Launch */}
-        <div className="flex items-center gap-2.5">
-          <select
-            value={activeBadge.id}
-            onChange={(e) => handleSelectBadge(e.target.value)}
-            className="h-8 px-2.5 rounded-xl bg-[#FAF9F5] border border-[#E5E3DA] text-xs font-bold text-[#101114] focus:outline-hidden cursor-pointer"
-          >
-            {GITHUB_BADGES.map((b) => (
-              <option key={b.id} value={b.id}>
-                {b.name} Guide
-              </option>
-            ))}
-          </select>
+          <div className="flex items-center gap-2 shrink-0">
+            <select
+              value={activeBadge.id}
+              onChange={(e) => handleSelectBadge(e.target.value)}
+              className="h-8 px-2.5 rounded-full bg-white/[0.05] border border-white/12 text-xs font-semibold text-foreground focus:outline-none cursor-pointer"
+            >
+              {GITHUB_BADGES.map((b) => (
+                <option key={b.id} value={b.id} className="bg-[#0d111a] text-foreground">
+                  {b.name}
+                </option>
+              ))}
+            </select>
 
-          <button
-            onClick={handleGoToEngine}
-            className="h-8 px-4 rounded-xl bg-[#101114] hover:bg-[#1C1E24] text-white text-xs font-bold inline-flex items-center gap-1.5 transition-all cursor-pointer shadow-xs"
-          >
-            <Zap size={12} className="text-[#D7FF36]" />
-            <span>Launch Sandbox</span>
-          </button>
+            <button
+              type="button"
+              onClick={handleGoToEngine}
+              className="h-8 px-3.5 rounded-full bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-bold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+            >
+              <Zap size={12} />
+              <span>Live Engine</span>
+            </button>
+          </div>
         </div>
       </header>
 
-      {/* Main Reading Container */}
-      <main className="max-w-4xl mx-auto px-4 sm:px-6 py-8 sm:py-12 space-y-8">
-        {/* Top Quick Breadcrumb & Notice */}
-        <div className="p-4 rounded-2xl bg-white border border-[#E5E3DA] shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="flex items-center gap-2 text-xs text-[#65666A]">
-            <BookOpen size={14} className="text-[#84CC16]" />
-            <span>
-              Learning Window for <strong>{activeBadge.name}</strong> · Take your time reading concepts before executing in the sandbox.
-            </span>
-          </div>
-
-          <button
-            onClick={handleGoToEngine}
-            className="text-xs font-bold text-[#4D7C0F] hover:text-[#65A30D] inline-flex items-center gap-1 cursor-pointer"
-          >
-            <span>Switch to 1-Click Sandbox</span>
-            <ArrowRight size={12} />
-          </button>
-        </div>
-
-        {/* Curriculum Body */}
+      {/* Main Simulator Container */}
+      <main className="relative max-w-4xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
         {pedagogy ? (
           <BadgeCurriculumView
             pedagogy={pedagogy}
             onGoToExecution={handleGoToEngine}
           />
         ) : (
-          <div className="p-16 rounded-3xl bg-white border border-[#E5E3DA] text-center space-y-4">
-            <BookOpen size={36} className="mx-auto text-slate-400" />
-            <h3 className="text-base font-extrabold text-[#101114]">Curriculum Loading</h3>
-            <p className="text-xs text-[#65666A] max-w-sm mx-auto">
-              Curriculum module for {activeBadge.name} is being drafted. You can still test the 1-click execution sandbox directly!
+          <div className="p-14 rounded-3xl gitglow-glass-panel border text-center space-y-4">
+            <BookOpen size={32} className="mx-auto text-muted-foreground/60" />
+            <h3 className="text-base font-extrabold text-foreground">
+              Simulator Coming Soon for {activeBadge.name}
+            </h3>
+            <p className="text-xs text-muted-foreground max-w-sm mx-auto">
+              You can still explore {activeBadge.name} directly in the Live Engine.
             </p>
             <button
+              type="button"
               onClick={handleGoToEngine}
-              className="h-10 px-6 rounded-full bg-[#101114] text-white text-xs font-bold inline-flex items-center gap-2 cursor-pointer"
+              className="h-9 px-5 rounded-full bg-primary text-primary-foreground text-xs font-bold inline-flex items-center gap-2 cursor-pointer"
             >
-              <span>Go to 1-Click Engine</span>
+              <span>Go to Live Engine</span>
               <ArrowRight size={13} />
             </button>
           </div>
         )}
-
-        {/* Bottom Action Footer */}
-        <div className="p-6 sm:p-8 rounded-3xl bg-white border border-[#E5E3DA] shadow-xs text-center space-y-4">
-          <div className="w-12 h-12 rounded-2xl bg-[#F7F8EF] border border-[#DCE89E] mx-auto flex items-center justify-center text-[#65A30D]">
-            <Sparkles size={24} />
-          </div>
-          <div>
-            <h3 className="text-lg font-extrabold text-[#101114]">
-              Understood the {activeBadge.name} Concept?
-            </h3>
-            <p className="text-xs text-[#65666A] max-w-md mx-auto mt-1">
-              Switch back to the GitGlow Engine to trigger real GitHub API events or run the interactive simulation.
-            </p>
-          </div>
-
-          <button
-            onClick={handleGoToEngine}
-            className="h-11 px-7 rounded-full bg-[#101114] hover:bg-[#1C1E24] text-white text-xs font-bold inline-flex items-center gap-2 transition-all cursor-pointer shadow-md"
-          >
-            <span>Open 1-Click Execution Sandbox</span>
-            <ArrowRight size={14} />
-          </button>
-        </div>
       </main>
     </div>
   );
 };
-
