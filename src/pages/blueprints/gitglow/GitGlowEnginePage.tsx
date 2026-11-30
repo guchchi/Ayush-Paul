@@ -58,7 +58,7 @@ export const GitGlowEnginePage: React.FC = () => {
     connectedUser,
   } = useGitGlowStore();
 
-  const [activeTab, setActiveTab] = useState<'sandbox' | 'terminal' | 'actions' | 'console' | 'security'>('sandbox');
+  const [activeTab, setActiveTab] = useState<'sandbox' | 'terminal' | 'actions'>('sandbox');
   const [showLearnModal, setShowLearnModal] = useState<boolean>(false);
   const [showSlaInfoModal, setShowSlaInfoModal] = useState<boolean>(false);
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
@@ -153,73 +153,52 @@ export const GitGlowEnginePage: React.FC = () => {
       />
 
       {/* Top Glass Engine Header */}
-      <header className="sticky top-0 z-40 bg-background/80 backdrop-blur-xl border-b border-white/10 px-4 sm:px-8 py-3.5 flex items-center justify-between gap-4">
-        <div className="flex items-center gap-3 min-w-0">
+      <header className="sticky top-0 z-40 bg-background/80 backdrop-blur-xl border-b border-white/10 px-3 sm:px-8 py-3 sm:py-3.5 flex items-center justify-between gap-2 sm:gap-4">
+        <div className="flex items-center gap-2 sm:gap-3 min-w-0 overflow-hidden">
           <Link
             to="/blueprints/gitglow"
-            className="size-9 rounded-full bg-white/[0.06] border border-white/12 flex items-center justify-center text-muted-foreground hover:text-foreground hover:border-primary/60 transition-colors shrink-0 group"
+            className="size-8 sm:size-9 rounded-full bg-white/[0.06] border border-white/12 flex items-center justify-center text-muted-foreground hover:text-foreground hover:border-primary/60 transition-colors shrink-0 group"
             title="Return to GitGlow Overview"
           >
-            <ArrowLeft size={16} className="group-hover:-translate-x-0.5 transition-transform" />
+            <ArrowLeft size={15} className="group-hover:-translate-x-0.5 transition-transform" />
           </Link>
           <div className="min-w-0">
-            <div className="flex items-center gap-2.5 flex-wrap">
-              <Link to="/blueprints/gitglow" title="GitGlow Home" className="transition-transform hover:scale-[1.02]">
-                <GitGlowLogo size={28} showWordmark theme="dark" subtitle="Engine" />
-              </Link>
-              <span className="px-2.5 py-0.5 rounded-full bg-primary/15 text-primary border border-primary/30 text-[10px] font-code font-bold uppercase tracking-wider">
-                {activeBadge.name}
-              </span>
-              {AUTOMATED_BADGE_IDS.includes(activeBadge.id) && (
-                <span className="hidden sm:inline-flex px-2.5 py-0.5 rounded-full bg-white/[0.06] border border-white/10 text-primary text-[10px] font-code font-semibold uppercase tracking-wider items-center gap-1.5">
-                  <span className="size-1.5 rounded-full bg-primary animate-pulse" />
-                  1-Click Live
-                </span>
-              )}
-            </div>
+            <Link to="/blueprints/gitglow" title="GitGlow Home" className="transition-transform hover:scale-[1.02] inline-flex items-center">
+              <GitGlowLogo size={24} showWordmark theme="dark" subtitle="Engine" />
+            </Link>
           </div>
         </div>
 
         {/* User Handle & Sync Controls */}
-        <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
+        <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
           {connectedUser ? (
-            <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/25">
+            <div className="flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/25">
               <span className="size-2 rounded-full bg-emerald-400 animate-pulse shrink-0" />
-              <span className="text-xs font-code font-bold text-foreground truncate max-w-[120px]">
+              <span className="text-[11px] sm:text-xs font-code font-bold text-foreground truncate max-w-[85px] sm:max-w-[120px]">
                 @{connectedUser.githubUsername}
               </span>
-              <span className="px-1.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-[9px] font-code font-bold uppercase">
+              <span className="hidden sm:inline px-1.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-[9px] font-code font-bold uppercase">
                 Auth
               </span>
             </div>
           ) : (
-            <div className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/[0.05] border border-white/12 text-xs font-code">
+            <div className="flex items-center gap-1 sm:gap-1.5 px-2.5 sm:px-3.5 py-1.5 rounded-full bg-white/[0.05] border border-white/12 text-xs font-code">
               <span className="text-muted-foreground hidden sm:inline">@</span>
               <input
                 type="text"
                 value={targetUsername}
                 onChange={(e) => setTargetUsername(e.target.value)}
-                placeholder="github-username"
-                className="bg-transparent border-none text-foreground font-semibold focus:outline-none w-24 sm:w-28 text-xs placeholder:text-muted-foreground/60"
+                placeholder="username"
+                className="bg-transparent border-none text-foreground font-semibold focus:outline-none w-16 sm:w-28 text-[11px] sm:text-xs placeholder:text-muted-foreground/60"
               />
             </div>
           )}
 
           <button
             type="button"
-            onClick={() => setShowSlaInfoModal(true)}
-            className="h-9 px-3.5 rounded-full bg-white/[0.05] hover:bg-white/[0.1] border border-white/12 text-foreground/85 text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
-            title="GitHub 24h-72h Indexing SLA Explained"
-          >
-            <Clock size={13} className="text-primary" />
-            <span className="hidden sm:inline">24h–72h SLA</span>
-          </button>
-
-          <button
-            type="button"
             onClick={() => runScan(connectedUser?.githubUsername || targetUsername)}
             disabled={isScanning}
-            className="h-9 px-4 rounded-full bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-bold uppercase tracking-wider flex items-center gap-1.5 transition-all cursor-pointer shadow-[0_0_20px_rgba(209,243,77,0.22)] active:scale-95 disabled:opacity-60"
+            className="h-8 sm:h-9 px-3 sm:px-4 rounded-full bg-primary hover:bg-primary/90 text-primary-foreground text-[11px] sm:text-xs font-bold uppercase tracking-wider flex items-center gap-1.5 transition-all cursor-pointer shadow-[0_0_20px_rgba(209,243,77,0.22)] active:scale-95 disabled:opacity-60"
             title="Rescan GitHub Profile for Achievements"
           >
             <RefreshCw size={12} className={cn(isScanning && 'animate-spin')} />
@@ -228,10 +207,10 @@ export const GitGlowEnginePage: React.FC = () => {
         </div>
       </header>
 
-      {/* Main 2-Column Workspace (Left 3 cols: Badge Switcher & Profile | Right 9 cols: Spacious Engine Stage) */}
-      <div className="relative max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 py-8 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        {/* ─── LEFT SIDEBAR (3 Cols) ─── */}
-        <aside className="lg:col-span-3 space-y-4">
+      {/* Main 2-Column Workspace (Mobile: Engine First | Desktop: Left 3 cols Switcher + Right 9 cols Engine) */}
+      <div className="relative max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        {/* ─── LEFT SIDEBAR (3 Cols, below main on mobile) ─── */}
+        <aside className="lg:col-span-3 order-2 lg:order-1 space-y-4">
           <div className="p-4 rounded-3xl gitglow-glass-panel border space-y-4">
             <div className="flex items-center justify-between pb-2.5 border-b border-white/10">
               <span className="text-[11px] font-code font-bold uppercase tracking-wider text-muted-foreground">
@@ -359,256 +338,133 @@ export const GitGlowEnginePage: React.FC = () => {
             </div>
           </div>
 
-          {/* Profile Insight Glass Card */}
-          {scanAnalysis && (
-            <div className="p-4 rounded-3xl gitglow-glass-card border space-y-3">
-              <div className="flex items-center justify-between gap-2">
-                <div className="flex items-center gap-2.5 min-w-0">
-                  <img
-                    src={scanAnalysis.user.avatar_url}
-                    alt={scanAnalysis.user.login}
-                    className="size-9 rounded-full border border-white/15 shrink-0"
-                  />
-                  <div className="min-w-0">
-                    <div className="text-xs font-bold text-foreground truncate">
-                      {scanAnalysis.user.name || `@${scanAnalysis.user.login}`}
-                    </div>
-                    <div className="text-[10px] font-code text-muted-foreground">
-                      @{scanAnalysis.user.login}
-                    </div>
-                  </div>
-                </div>
-                <a
-                  href={`https://github.com/${scanAnalysis.user.login}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="p-1.5 rounded-full bg-white/[0.06] border border-white/10 text-muted-foreground hover:text-primary hover:border-primary/40 transition-colors"
-                  title="View Profile on GitHub"
-                >
-                  <ExternalLink size={12} />
-                </a>
-              </div>
-
-              <div className="grid grid-cols-2 gap-2 text-center pt-2 border-t border-white/10">
-                <div className="p-2 rounded-xl bg-white/[0.03] border border-white/5">
-                  <span className="text-[10px] text-muted-foreground block">Merged PRs</span>
-                  <span className="text-sm font-extrabold text-foreground tabular-nums">
-                    {scanAnalysis.totalMergedPrs}
-                  </span>
-                </div>
-                <div className="p-2 rounded-xl bg-white/[0.03] border border-white/5">
-                  <span className="text-[10px] text-muted-foreground block">Public Repos</span>
-                  <span className="text-sm font-extrabold text-foreground tabular-nums">
-                    {scanAnalysis.user.public_repos}
-                  </span>
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* Community Sandbox Card */}
-          <div className="p-4 rounded-3xl gitglow-glass-card border space-y-2.5">
-            <div className="flex items-center gap-2">
-              <GitPullRequest size={14} className="text-primary" />
-              <h3 className="text-[11px] font-code font-bold text-foreground uppercase tracking-wider">
-                Community Sandbox
-              </h3>
-            </div>
-            <p className="text-[11px] text-muted-foreground leading-relaxed">
-              Fork our open-source sandbox repo for zero-risk automated PR tests.
-            </p>
-            <a
-              href="https://github.com/guchchi"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="w-full h-8.5 rounded-full bg-white/[0.06] hover:bg-primary hover:text-primary-foreground border border-white/12 text-foreground text-[11px] font-bold inline-flex items-center justify-center gap-1.5 transition-all"
-            >
-              <span>View on GitHub</span>
-              <ExternalLink size={11} />
-            </a>
-          </div>
         </aside>
 
-        {/* ─── MAIN WORKSPACE (9 Cols) ─── */}
-        <main className="lg:col-span-9 space-y-6">
+        {/* ─── MAIN WORKSPACE (9 Cols, first on mobile) ─── */}
+        <main className="lg:col-span-9 order-1 lg:order-2 space-y-5">
           {/* Compact Active Badge Hero Glass Card */}
-          <div className="p-4 sm:p-5 rounded-3xl gitglow-glass-panel border space-y-3.5">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div className="flex items-center gap-3.5 min-w-0">
-                <div className="size-12 sm:size-14 rounded-full gitglow-medal-stage flex items-center justify-center shrink-0">
-                  <img
-                    src={activeBadge.image}
-                    alt={activeBadge.name}
-                    className="size-9 sm:size-10 object-contain drop-shadow-[0_6px_12px_rgba(0,0,0,0.5)]"
-                  />
-                </div>
-                <div className="min-w-0">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <h1 className="text-xl sm:text-2xl font-extrabold font-heading text-foreground tracking-tight">
-                      {activeBadge.name}{' '}
-                      <span className="font-editorial-serif italic font-normal text-primary">
-                        Engine
-                      </span>
-                    </h1>
-                    {activeLifecycle.state === 'live_verified' ? (
-                      <span className="px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 text-[10px] font-code font-bold uppercase tracking-wider flex items-center gap-1">
-                        <Check size={11} strokeWidth={3} />
-                        Live on Profile
-                      </span>
-                    ) : activeLifecycle.state === 'indexing_queued' ? (
-                      <span className="px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30 text-[10px] font-code font-bold uppercase tracking-wider flex items-center gap-1">
-                        <Clock size={11} />
-                        Queued (24–72h)
-                      </span>
-                    ) : (
-                      <span className="px-2.5 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/25 text-[10px] font-code font-bold uppercase tracking-wider">
-                        {activeBadge.statusLabel}
-                      </span>
-                    )}
-                  </div>
-                  <p className="text-xs text-muted-foreground mt-0.5 truncate">{activeBadge.tagline}</p>
-                </div>
+          <div className="p-4 sm:p-5 rounded-3xl gitglow-glass-panel border flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="flex items-center gap-3.5 min-w-0">
+              <div className="size-12 sm:size-14 rounded-full gitglow-medal-stage flex items-center justify-center shrink-0">
+                <img
+                  src={activeBadge.image}
+                  alt={activeBadge.name}
+                  className="size-9 sm:size-10 object-contain drop-shadow-[0_6px_12px_rgba(0,0,0,0.5)]"
+                />
               </div>
-
-              {/* Compact Progress + Next Badge Action */}
-              <div className="flex items-center gap-3 shrink-0">
-                <div className="sm:text-right">
-                  <span className="text-[11px] font-code font-bold text-primary">
-                    {activeLifecycle.state === 'live_verified'
-                      ? '100% Verified Live'
-                      : activeLifecycle.state === 'indexing_queued'
-                      ? 'Merged · Ingesting'
-                      : currentEval
-                      ? `${currentEval.progressPercent}% Qualification`
-                      : 'Ready to Run'}
-                  </span>
-                  <div className="w-24 h-1.5 rounded-full bg-white/10 mt-1 overflow-hidden">
-                    <div
-                      className="h-full rounded-full bg-primary shadow-[0_0_10px_rgba(209,243,77,0.5)] transition-all duration-500"
-                      style={{
-                        width: `${
-                          activeLifecycle.state === 'live_verified'
-                            ? 100
-                            : activeLifecycle.state === 'indexing_queued'
-                            ? 85
-                            : currentEval?.progressPercent || 20
-                        }%`,
-                      }}
-                    />
-                  </div>
+              <div className="min-w-0">
+                <div className="flex flex-wrap items-center gap-2">
+                  <h1 className="text-xl sm:text-2xl font-extrabold font-heading text-foreground tracking-tight">
+                    {activeBadge.name}{' '}
+                    <span className="font-editorial-serif italic font-normal text-primary">
+                      Engine
+                    </span>
+                  </h1>
+                  {activeLifecycle.state === 'live_verified' ? (
+                    <span className="px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 text-[10px] font-code font-bold uppercase tracking-wider flex items-center gap-1">
+                      <Check size={11} strokeWidth={3} />
+                      Live on Profile
+                    </span>
+                  ) : activeLifecycle.state === 'indexing_queued' ? (
+                    <button
+                      type="button"
+                      onClick={() => setShowSlaInfoModal(true)}
+                      className="px-2.5 py-0.5 rounded-full bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 text-[10px] font-code font-bold uppercase tracking-wider flex items-center gap-1 cursor-pointer"
+                      title="Why does GitHub take 24h-72h?"
+                    >
+                      <Clock size={11} />
+                      <span>Queued (24–72h) ?</span>
+                    </button>
+                  ) : (
+                    <span className="px-2.5 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/25 text-[10px] font-code font-bold uppercase tracking-wider">
+                      {activeBadge.statusLabel}
+                    </span>
+                  )}
                 </div>
+                <p className="text-xs text-muted-foreground mt-0.5 truncate">{activeBadge.tagline}</p>
               </div>
             </div>
 
-            {/* Pre-Flight Readiness & Status Strip */}
-            <div className="flex flex-wrap items-center justify-between gap-2.5 pt-2.5 border-t border-white/10 text-[11px]">
-              <div className="flex flex-wrap items-center gap-2">
-                <span
-                  className={cn(
-                    'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border font-code',
-                    connectedUser
-                      ? 'bg-emerald-500/10 border-emerald-500/25 text-emerald-300'
-                      : 'bg-white/[0.04] border-white/12 text-muted-foreground'
-                  )}
+            <div className="flex flex-wrap items-center gap-2 shrink-0">
+              {activeLifecycle.state === 'live_verified' ? (
+                <a
+                  href={`https://github.com/${effectiveUsername}?tab=achievements`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="h-8 px-3 rounded-full bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-300 text-xs font-semibold inline-flex items-center gap-1.5 transition-colors"
                 >
-                  <span className={cn('size-1.5 rounded-full', connectedUser ? 'bg-emerald-400' : 'bg-amber-400')} />
-                  {connectedUser ? `GitHub: @${connectedUser.githubUsername}` : `Target: @${effectiveUsername} (Read-only)`}
-                </span>
-
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/[0.04] border border-white/10 text-muted-foreground font-code">
-                  <CheckCircle2 size={11} className="text-primary" />
-                  <span>Sandbox: {testRepoName}</span>
-                </span>
-
-                {activeLifecycle.state === 'live_verified' && (
-                  <a
-                    href={`https://github.com/${effectiveUsername}?tab=achievements`}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-300 font-semibold transition-colors"
-                  >
-                    <span>View on GitHub</span>
-                    <ExternalLink size={10} />
-                  </a>
-                )}
-
-                {activeLifecycle.state === 'indexing_queued' && (
-                  <button
-                    type="button"
-                    onClick={() => refreshLiveAchievements(effectiveUsername)}
-                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 text-amber-300 font-semibold transition-colors cursor-pointer"
-                  >
-                    <RefreshCw size={10} className={cn(isScanning && 'animate-spin')} />
-                    <span>Check Live</span>
-                  </button>
-                )}
-
-                {activeLifecycle.state !== 'live_verified' && activeLifecycle.state !== 'indexing_queued' && (
-                  <button
-                    type="button"
-                    onClick={() => toggleBadgeOwnership(activeBadge.id)}
-                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/[0.04] hover:bg-white/[0.1] border border-white/10 text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
-                  >
-                    <Check size={10} />
-                    <span>Mark Owned</span>
-                  </button>
-                )}
-              </div>
-
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => setShowLearnModal(true)}
-                  className="h-7 px-3 rounded-full bg-primary/10 hover:bg-primary/20 border border-primary/25 text-primary text-[11px] font-bold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
-                >
-                  <BookOpen size={12} />
-                  <span>Guide</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => window.open(`/blueprints/gitglow/learn?badge=${activeBadge.id}`, '_blank')}
-                  className="h-7 px-2.5 rounded-full bg-white/[0.05] hover:bg-white/[0.1] border border-white/12 text-muted-foreground hover:text-foreground text-[11px] font-semibold inline-flex items-center gap-1 transition-colors cursor-pointer"
-                  title="Open Guide in New Tab"
-                >
+                  <span>View on GitHub</span>
                   <ExternalLink size={11} />
+                </a>
+              ) : activeLifecycle.state === 'indexing_queued' ? (
+                <button
+                  type="button"
+                  onClick={() => refreshLiveAchievements(effectiveUsername)}
+                  className="h-8 px-3 rounded-full bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 text-amber-300 text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+                >
+                  <RefreshCw size={11} className={cn(isScanning && 'animate-spin')} />
+                  <span>Check Live</span>
                 </button>
-                {nextUnownedBadge && nextUnownedBadge.id !== activeBadge.id && (
-                  <button
-                    type="button"
-                    onClick={() => handleSelectBadge(nextUnownedBadge.id)}
-                    className="h-7 px-3 rounded-full bg-primary text-primary-foreground hover:bg-primary/90 text-[11px] font-bold inline-flex items-center gap-1 transition-colors cursor-pointer"
-                  >
-                    <span>Next: {nextUnownedBadge.name}</span>
-                    <span>→</span>
-                  </button>
-                )}
-              </div>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => toggleBadgeOwnership(activeBadge.id)}
+                  className="h-8 px-3 rounded-full bg-white/[0.04] hover:bg-white/[0.1] border border-white/10 text-muted-foreground hover:text-foreground text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+                >
+                  <Check size={11} />
+                  <span>Mark Owned</span>
+                </button>
+              )}
+
+              <button
+                type="button"
+                onClick={() => setShowLearnModal(true)}
+                className="h-8 px-3 rounded-full bg-white/[0.05] hover:bg-white/[0.1] border border-white/12 text-foreground/85 text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+              >
+                <BookOpen size={12} className="text-primary" />
+                <span>Guide</span>
+              </button>
+
+              {nextUnownedBadge && nextUnownedBadge.id !== activeBadge.id && (
+                <button
+                  type="button"
+                  onClick={() => handleSelectBadge(nextUnownedBadge.id)}
+                  className="h-8 px-3.5 rounded-full bg-primary text-primary-foreground hover:bg-primary/90 text-xs font-bold inline-flex items-center gap-1 transition-colors cursor-pointer"
+                >
+                  <span>Next: {nextUnownedBadge.name}</span>
+                  <span>→</span>
+                </button>
+              )}
             </div>
           </div>
 
-          {/* Pill Navigation Tabs */}
-          <div className="flex items-center gap-1.5 p-1 rounded-full bg-white/[0.04] border border-white/10 w-fit max-w-full overflow-x-auto">
-            {[
-              { id: 'sandbox', label: '1-Click Sandbox' },
-              { id: 'terminal', label: 'Terminal CLI' },
-              { id: 'actions', label: 'GitHub Action' },
-              { id: 'console', label: `Live Console${activeLogs.length ? ` (${activeLogs.length})` : ''}` },
-              { id: 'security', label: 'Security & Rules' },
-            ].map((tab) => (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => setActiveTab(tab.id as typeof activeTab)}
-                className={cn(
-                  'px-4 py-1.5 rounded-full text-xs font-bold transition-all cursor-pointer whitespace-nowrap',
-                  activeTab === tab.id
-                    ? 'bg-primary text-primary-foreground shadow-[0_0_16px_rgba(209,243,77,0.28)]'
-                    : 'text-muted-foreground hover:text-foreground'
-                )}
-              >
-                {tab.label}
-              </button>
-            ))}
+          {/* 3 Clean Workspace Tabs + 1-Line Trust Note */}
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-1.5 p-1 rounded-full bg-white/[0.04] border border-white/10 w-fit max-w-full overflow-x-auto">
+              {[
+                { id: 'sandbox', label: '1-Click Sandbox' },
+                { id: 'terminal', label: 'Terminal CLI' },
+                { id: 'actions', label: 'GitHub Action' },
+              ].map((tab) => (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setActiveTab(tab.id as typeof activeTab)}
+                  className={cn(
+                    'px-3 sm:px-4 py-1.5 rounded-full text-[11px] sm:text-xs font-bold transition-all cursor-pointer whitespace-nowrap',
+                    activeTab === tab.id
+                      ? 'bg-primary text-primary-foreground shadow-[0_0_16px_rgba(209,243,77,0.28)]'
+                      : 'text-muted-foreground hover:text-foreground'
+                  )}
+                >
+                  {tab.label}
+                </button>
+              ))}
+            </div>
+            <span className="text-[11px] text-muted-foreground font-code hidden sm:inline-flex items-center gap-1.5">
+              <Shield size={12} className="text-primary" />
+              Only touches your sandbox repo · No stored tokens
+            </span>
           </div>
 
           {/* ─── TAB 1: Interactive Sandbox ─── */}
@@ -776,74 +632,6 @@ export const GitGlowEnginePage: React.FC = () => {
             </div>
           )}
 
-          {/* ─── TAB 4: Live Execution Console ─── */}
-          {activeTab === 'console' && (
-            <div className="p-5 rounded-3xl bg-black/60 border border-white/12 space-y-3 font-code">
-              <div className="flex items-center justify-between pb-2.5 border-b border-white/10">
-                <div className="flex items-center gap-2">
-                  <Terminal size={14} className="text-primary" />
-                  <span className="text-xs text-muted-foreground">runner@gitglow:~</span>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => clearLogs(activeBadge.id)}
-                  className="text-xs text-muted-foreground hover:text-foreground cursor-pointer"
-                >
-                  Clear
-                </button>
-              </div>
-              <div className="h-72 text-xs leading-relaxed text-muted-foreground overflow-y-auto space-y-1 select-all">
-                <div className="text-muted-foreground/60">
-                  # GitGlow Live Execution Console
-                  <br /># Ready for badge recipe trigger.
-                </div>
-                {activeLogs.map((log, i) => (
-                  <div key={i} className={cn(log.includes('✓') ? 'text-emerald-300 font-bold' : 'text-foreground/90')}>
-                    {log}
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {/* ─── TAB 5: Security & Rules ─── */}
-          {activeTab === 'security' && (
-            <div className="p-6 rounded-3xl gitglow-glass-panel border space-y-5">
-              <div className="space-y-2.5">
-                <h2 className="text-xs font-code font-bold text-foreground uppercase tracking-wider flex items-center gap-1.5">
-                  <Shield size={14} className="text-primary" />
-                  <span>Security &amp; Automation Boundaries</span>
-                </h2>
-                <ul className="space-y-2">
-                  {(automationBlueprint?.securityChecks || [
-                    'Only runs locally on developer machine or sandbox repository',
-                    'No elevated OAuth tokens stored or shared',
-                    'Strict separation of personal repositories and community sandboxes',
-                  ]).map((chk, i) => (
-                    <li key={i} className="text-xs text-muted-foreground flex items-center gap-2">
-                      <span className="size-1.5 rounded-full bg-primary shrink-0" />
-                      <span>{chk}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-
-              <div className="space-y-2.5 pt-4 border-t border-white/10">
-                <h3 className="text-xs font-code font-bold text-foreground uppercase tracking-wider flex items-center gap-1.5">
-                  <AlertTriangle size={14} className="text-amber-400" />
-                  <span>GitHub Ingestion Gotchas</span>
-                </h3>
-                <ul className="space-y-2">
-                  {activeBadge.gotchas.map((gotcha, i) => (
-                    <li key={i} className="text-xs text-muted-foreground flex items-start gap-2">
-                      <span className="text-amber-400 font-bold shrink-0">!</span>
-                      <span>{gotcha}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </div>
-          )}
         </main>
       </div>
 
