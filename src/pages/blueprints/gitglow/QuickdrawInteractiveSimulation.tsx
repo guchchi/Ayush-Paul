@@ -34,10 +34,14 @@ import { BadgeRewardModal } from '../../../components/gitglow/BadgeRewardModal';
 
 interface QuickdrawInteractiveSimulationProps {
   onCompleted?: () => void;
+  autoRunSignal?: number;
+  onRunningChange?: (running: boolean) => void;
 }
 
 export const QuickdrawInteractiveSimulation: React.FC<QuickdrawInteractiveSimulationProps> = ({
   onCompleted,
+  autoRunSignal = 0,
+  onRunningChange,
 }) => {
   const {
     connectedUser,
@@ -325,119 +329,70 @@ export const QuickdrawInteractiveSimulation: React.FC<QuickdrawInteractiveSimula
     }
   };
 
+  const prevSignalRef = useRef(autoRunSignal);
+  useEffect(() => {
+    if (autoRunSignal > prevSignalRef.current) {
+      prevSignalRef.current = autoRunSignal;
+      handleAutoRun1Click();
+    }
+  }, [autoRunSignal]);
+
+  useEffect(() => {
+    onRunningChange?.(isExecutingLive);
+  }, [isExecutingLive, onRunningChange]);
+
   const minutesRemaining = Math.max(0, Math.floor((300 - elapsedSeconds) / 60));
   const secondsRemaining = Math.max(0, (300 - elapsedSeconds) % 60);
 
   return (
     <div className="space-y-4 text-left">
-      {/* ── 1. UNIFIED 1-CLICK STATUS & AUTO-RUN BAR ── */}
-      <div className="p-5 rounded-3xl gitglow-glass-panel border space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div className="flex items-center gap-3.5 min-w-0">
-            <div className={cn(
-              "w-11 h-11 rounded-2xl flex items-center justify-center shrink-0",
-              simState === 'verified'
-                ? "bg-primary text-primary-foreground"
-                : simState === 'opened'
-                ? "bg-amber-500/15 text-amber-300/90 animate-pulse"
-                : "bg-white/[0.04] border border-white/10 text-primary"
-            )}>
+      {/* ── LIVE EXECUTION STATUS (Only shown once run starts) ── */}
+      {(simState !== 'idle' || realIssueResult) && (
+        <div className="p-4 rounded-2xl gitglow-glass-panel border space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-2.5">
               {simState === 'verified' ? (
-                <Trophy size={22} />
-              ) : simState === 'opened' ? (
-                <Clock size={22} className="animate-spin" />
+                <Trophy size={16} className="text-primary shrink-0" />
               ) : (
-                <Zap size={20} />
+                <Clock size={16} className="text-amber-300 animate-spin shrink-0" />
               )}
+              <span className="text-xs font-bold text-foreground">
+                {simState === 'opened' && `Live Stopwatch: ${elapsedSeconds}s / 300s Window`}
+                {simState === 'closed' && `Issue #${issueNumber} Closed in ${elapsedSeconds}s!`}
+                {simState === 'verifying' && 'Verifying Webhook Telemetry with GitHub...'}
+                {simState === 'verified' && 'Mission Complete · Quickdraw Badge Qualified!'}
+              </span>
             </div>
 
-            <div className="min-w-0">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="text-sm font-extrabold text-foreground">
-                  {simState === 'idle' && '1-Click Quickdraw Runner'}
-                  {simState === 'opened' && `Live Stopwatch: ${elapsedSeconds}s / 300s Window`}
-                  {simState === 'closed' && `Issue #${issueNumber} Closed in ${elapsedSeconds}s!`}
-                  {simState === 'verifying' && 'Verifying Webhook Telemetry with GitHub...'}
-                  {simState === 'verified' && 'Mission Complete · Quickdraw Badge Qualified!'}
-                </span>
-                <span className={cn(
-                  "px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase",
-                  simState === 'verified'
-                    ? "bg-primary text-primary-foreground"
-                    : simState === 'opened'
-                    ? "bg-amber-500/15 text-amber-300/90"
-                    : "bg-primary/[0.08] text-primary border border-primary/25"
-                )}>
-                  {simState === 'idle' ? 'Ready' : simState}
-                </span>
-              </div>
-              <p className="text-xs text-muted-foreground mt-0.5 truncate">
-                {simState === 'idle' && (connectedUser
-                  ? `Sandbox: ${connectedUser.githubUsername}/${activeRepoName} · Opens & closes issue under 300s automatically.`
-                  : 'Connect GitHub to run live, or test the 3-step practice flow below.')}
-                {simState === 'opened' && 'Issue is OPEN on GitHub. Closing before 300s expires...'}
-                {simState === 'closed' && 'Great triage speed! Verifying badge trigger...'}
-                {simState === 'verified' && `GitHub server has queued the achievement for @${connectedUser?.githubUsername || targetUsername}.`}
-              </p>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-2 shrink-0">
-            {simState === 'idle' && (
-              <button
-                type="button"
-                onClick={handleAutoRun1Click}
-                disabled={isExecutingLive}
-                className="h-10 px-5 rounded-full bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-bold inline-flex items-center gap-2 transition-all cursor-pointer shadow-[0_0_20px_rgba(209,243,77,0.22)] disabled:opacity-50"
-              >
-                <Zap size={14} />
-                <span>{isExecutingLive ? 'Running…' : connectedUser ? 'Run 1-Click Auto-Claim' : 'Run 1-Click Practice'}</span>
-              </button>
-            )}
             {realIssueResult && (
               <a
                 href={realIssueResult.html_url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="h-9 px-3.5 rounded-full bg-white/[0.05] border border-white/12 hover:border-primary/50 text-foreground text-xs font-semibold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap"
+                className="h-8 px-3 rounded-full bg-white/[0.05] border border-white/12 hover:border-primary/50 text-foreground text-xs font-semibold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap"
               >
                 <span>Issue #{realIssueResult.number}</span>
-                <ExternalLink size={12} />
+                <ExternalLink size={11} />
               </a>
             )}
           </div>
+
+          {simState === 'opened' && (
+            <div className="space-y-1">
+              <div className="flex items-center justify-between text-[11px] font-mono">
+                <span className="text-muted-foreground">5m Window Remaining:</span>
+                <span className="font-bold text-amber-300">{minutesRemaining}m {secondsRemaining}s</span>
+              </div>
+              <div className="w-full h-1.5 rounded-full bg-white/[0.04] overflow-hidden border border-white/10">
+                <div
+                  className="h-full bg-amber-500 rounded-full transition-all duration-1000"
+                  style={{ width: `${Math.min(100, (elapsedSeconds / 300) * 100)}%` }}
+                />
+              </div>
+            </div>
+          )}
         </div>
-
-        {/* Stopwatch Progress Bar */}
-        {simState === 'opened' && (
-          <div className="space-y-1.5 pt-2 border-t border-white/10">
-            <div className="flex items-center justify-between text-xs font-mono">
-              <span className="text-muted-foreground">Time Remaining Before 5m Window Expires:</span>
-              <span className="font-bold text-amber-300">{minutesRemaining}m {secondsRemaining}s</span>
-            </div>
-            <div className="w-full h-2 rounded-full bg-white/[0.03] overflow-hidden border border-white/10">
-              <div
-                className="h-full bg-amber-500 rounded-full transition-all duration-1000"
-                style={{ width: `${Math.min(100, (elapsedSeconds / 300) * 100)}%` }}
-              />
-            </div>
-          </div>
-        )}
-
-        {isAlreadyEarned && simState === 'idle' && (
-          <div className="p-3 rounded-2xl bg-primary/[0.07] border border-primary/20 flex items-center justify-between gap-3 text-xs">
-            <div className="flex items-center gap-2 text-primary">
-              <CheckCircle2 size={15} className="text-primary shrink-0" />
-              <span>
-                You already own Quickdraw on GitHub — you can still run this sandbox to practice.
-              </span>
-            </div>
-            <span className="px-2.5 py-0.5 rounded-full bg-primary/15 text-primary border border-primary/30 text-[10px] font-mono font-bold shrink-0">
-              OWNED
-            </span>
-          </div>
-        )}
-      </div>
+      )}
 
       {/* ── 2. CONNECT GITHUB PROMPT (Only shown when logged out) ── */}
       {!connectedUser && (

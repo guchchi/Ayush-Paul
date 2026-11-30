@@ -70,6 +70,8 @@ export const GitGlowEnginePage: React.FC = () => {
   const [showSlaInfoModal, setShowSlaInfoModal] = useState<boolean>(false);
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const [isRunningSim, setIsRunningSim] = useState<boolean>(false);
+  const [quickdrawRunTrigger, setQuickdrawRunTrigger] = useState<number>(0);
+  const [quickdrawRunning, setQuickdrawRunning] = useState<boolean>(false);
   const [isAccountMenuOpen, setIsAccountMenuOpen] = useState<boolean>(false);
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState<boolean>(() => {
     try {
@@ -706,10 +708,25 @@ export const GitGlowEnginePage: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setShowLearnModal(true)}
-                  className="h-8 px-3.5 rounded-full bg-white/[0.06] hover:bg-white/[0.12] border border-white/12 text-foreground text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+                  className="h-9 px-3.5 rounded-full bg-white/[0.06] hover:bg-white/[0.12] border border-white/12 text-foreground text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
                 >
                   <Play size={11} className="text-primary" />
                   <span>Visual Guide</span>
+                </button>
+              )}
+
+              {activeBadge.id === 'quickdraw' && activeLifecycle.state === 'unclaimed' && (
+                <button
+                  type="button"
+                  disabled={quickdrawRunning}
+                  onClick={() => {
+                    setActiveTab('sandbox');
+                    setQuickdrawRunTrigger((n) => n + 1);
+                  }}
+                  className="h-9 px-4 rounded-full bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-bold inline-flex items-center gap-1.5 transition-all cursor-pointer shadow-[0_0_20px_rgba(209,243,77,0.22)] disabled:opacity-50"
+                >
+                  <Zap size={13} />
+                  <span>{quickdrawRunning ? 'Running…' : connectedUser ? 'Run 1-Click Auto-Claim' : 'Run 1-Click Practice'}</span>
                 </button>
               )}
 
@@ -726,11 +743,16 @@ export const GitGlowEnginePage: React.FC = () => {
             </div>
           </div>
 
-          {/* 3 Clean Workspace Tabs + 1-Line Trust Note */}
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-1.5 p-1 rounded-full bg-white/[0.04] border border-white/10 w-fit max-w-full overflow-x-auto">
+          {/* Slim Mode Strip + 1-Line Trust Note */}
+          <div className="flex flex-wrap items-center justify-between gap-3 px-1">
+            <span className="text-[11px] text-muted-foreground font-code inline-flex items-center gap-1.5">
+              <Shield size={12} className="text-primary shrink-0" />
+              Only touches your sandbox repo · No stored tokens
+            </span>
+
+            <div className="flex items-center gap-1 p-0.5 rounded-full bg-white/[0.03] border border-white/10">
               {[
-                { id: 'sandbox', label: '1-Click Sandbox' },
+                { id: 'sandbox', label: '1-Click' },
                 { id: 'terminal', label: 'Terminal CLI' },
                 { id: 'actions', label: 'GitHub Action' },
               ].map((tab) => (
@@ -739,9 +761,9 @@ export const GitGlowEnginePage: React.FC = () => {
                   type="button"
                   onClick={() => setActiveTab(tab.id as typeof activeTab)}
                   className={cn(
-                    'px-3 sm:px-4 py-1.5 rounded-full text-[11px] sm:text-xs font-bold transition-all cursor-pointer whitespace-nowrap',
+                    'px-3 py-1 rounded-full text-[11px] font-semibold transition-all cursor-pointer whitespace-nowrap',
                     activeTab === tab.id
-                      ? 'bg-primary text-primary-foreground shadow-[0_0_16px_rgba(209,243,77,0.28)]'
+                      ? 'bg-white/12 text-foreground'
                       : 'text-muted-foreground hover:text-foreground'
                   )}
                 >
@@ -749,17 +771,16 @@ export const GitGlowEnginePage: React.FC = () => {
                 </button>
               ))}
             </div>
-            <span className="text-[11px] text-muted-foreground font-code hidden sm:inline-flex items-center gap-1.5">
-              <Shield size={12} className="text-primary" />
-              Only touches your sandbox repo · No stored tokens
-            </span>
           </div>
 
           {/* ─── TAB 1: Interactive Sandbox ─── */}
           {activeTab === 'sandbox' && (
             <div className="space-y-4">
               {activeBadge.id === 'quickdraw' ? (
-                <QuickdrawInteractiveSimulation />
+                <QuickdrawInteractiveSimulation
+                  autoRunSignal={quickdrawRunTrigger}
+                  onRunningChange={setQuickdrawRunning}
+                />
               ) : activeBadge.id === 'pull-shark' ? (
                 <PullSharkInteractiveSimulation />
               ) : activeBadge.id === 'yolo' ? (
