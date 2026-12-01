@@ -108,7 +108,7 @@ export const BADGE_ENGINE_SPECS: Record<string, BadgeMetaSpec> = {
     whatItProves: 'Two of your answers in GitHub Discussions were marked as accepted.',
     steps: [
       'Open two Q&A discussions in the GitGlow community hub',
-      'Post your solutions and have the GitGlow agent accept both answers',
+      'Answer two discussion questions. The GitGlow agent marks them accepted once reviewed.',
       'GitHub verifies them and awards the badge',
     ],
     usesPracticeRepo: false,

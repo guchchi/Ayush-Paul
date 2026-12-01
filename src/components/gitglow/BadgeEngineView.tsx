@@ -347,14 +347,14 @@ export const BadgeEngineView: React.FC<BadgeEngineViewProps> = ({
       )}
 
       {uiState === 'earned' && (
-        <div className="p-5 rounded-2xl bg-amber-400/[0.07] border border-amber-400/30 flex flex-wrap items-center justify-between gap-3">
+        <div className="p-5 rounded-2xl bg-white/[0.03] border border-white/10 flex flex-wrap items-center justify-between gap-3">
           <div className="space-y-0.5">
-            <div className="text-sm font-bold text-amber-300 inline-flex items-center gap-1.5">
-              <Check size={16} strokeWidth={3} />
+            <div className="text-sm font-bold text-foreground inline-flex items-center gap-1.5">
+              <Check size={16} strokeWidth={3} className="text-amber-300" />
               <span>On your profile ✓</span>
             </div>
             <p className="text-xs text-muted-foreground">
-              Verified on @{displayUsername}&apos;s GitHub Achievements tab.
+              Verified on your GitHub Achievements tab.
             </p>
           </div>
 
