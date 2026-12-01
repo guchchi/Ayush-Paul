@@ -348,14 +348,63 @@ export const BadgeEngineView: React.FC<BadgeEngineViewProps> = ({
 
       {uiState === 'earned' && (
         <div className="p-5 rounded-2xl bg-white/[0.03] border border-white/10 flex flex-wrap items-center justify-between gap-3">
-          <div className="space-y-0.5">
-            <div className="text-sm font-bold text-foreground inline-flex items-center gap-1.5">
-              <Check size={16} strokeWidth={3} className="text-amber-300" />
-              <span>On your profile ✓</span>
+          <div className="flex items-center gap-3.5">
+            <div className="size-10 rounded-xl bg-white/[0.04] border border-white/10 flex items-center justify-center shrink-0">
+              <svg
+                viewBox="0 0 48 48"
+                className="size-7 drop-shadow-[0_4px_10px_rgba(251,191,36,0.35)]"
+                aria-hidden="true"
+              >
+                <defs>
+                  <linearGradient id="gg-3d-gold-outer" x1="8" y1="6" x2="40" y2="42" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stopColor="#FDE68A" />
+                    <stop offset="45%" stopColor="#FBBF24" />
+                    <stop offset="100%" stopColor="#B45309" />
+                  </linearGradient>
+                  <linearGradient id="gg-3d-gold-inner" x1="12" y1="10" x2="36" y2="38" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stopColor="#FEF3C7" />
+                    <stop offset="55%" stopColor="#F59E0B" />
+                    <stop offset="100%" stopColor="#92400E" />
+                  </linearGradient>
+                  <linearGradient id="gg-3d-check" x1="17" y1="18" x2="31" y2="31" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stopColor="#FFFBEB" />
+                    <stop offset="100%" stopColor="#FDE68A" />
+                  </linearGradient>
+                </defs>
+                {/* 3D extruded base */}
+                <circle cx="24" cy="25.5" r="19" fill="#78350F" opacity="0.7" />
+                {/* Main 3D sphere/medallion */}
+                <circle cx="24" cy="23.5" r="19" fill="url(#gg-3d-gold-outer)" />
+                <circle cx="24" cy="23.5" r="15.5" fill="url(#gg-3d-gold-inner)" />
+                {/* Specular top highlight */}
+                <ellipse cx="20" cy="14.5" rx="8.5" ry="4" fill="#FFFFFF" opacity="0.32" transform="rotate(-18 20 14.5)" />
+                {/* 3D Checkmark */}
+                <path
+                  d="M16.5 24.2L21.5 29.2L32 18.7"
+                  fill="none"
+                  stroke="#78350F"
+                  strokeWidth="4.2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  opacity="0.45"
+                  transform="translate(0 1.2)"
+                />
+                <path
+                  d="M16.5 24.2L21.5 29.2L32 18.7"
+                  fill="none"
+                  stroke="url(#gg-3d-check)"
+                  strokeWidth="3.8"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
             </div>
-            <p className="text-xs text-muted-foreground">
-              Verified on your GitHub Achievements tab.
-            </p>
+            <div className="space-y-0.5">
+              <div className="text-sm font-bold text-foreground">On your profile</div>
+              <p className="text-xs text-muted-foreground">
+                Verified on your GitHub Achievements tab.
+              </p>
+            </div>
           </div>
 
           <div className="flex items-center gap-2">
