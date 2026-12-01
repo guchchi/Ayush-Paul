@@ -283,7 +283,7 @@ export const GitGlowEnginePage: React.FC = () => {
                       className="size-4 rounded-full border border-white/20 shrink-0"
                     />
                   ) : (
-                    <span className="size-2 rounded-full bg-emerald-400 shrink-0" />
+                    <span className="size-2 rounded-full bg-primary shrink-0" />
                   )}
                   <span className="text-xs font-code font-medium text-foreground truncate max-w-[90px] sm:max-w-[130px]">
                     @{connectedUser.githubUsername}
@@ -397,7 +397,7 @@ export const GitGlowEnginePage: React.FC = () => {
                 </span>
                 <span className="flex items-center gap-2">
                   <span className="text-xs font-code font-bold text-primary">
-                    {totalLiveCount}/{GITHUB_BADGES.length} Live
+                    {automatedLiveCount}/5 Live
                   </span>
                   <ChevronDown
                     size={14}
@@ -417,7 +417,7 @@ export const GitGlowEnginePage: React.FC = () => {
                   </span>
                   <div className="flex items-center gap-2 shrink-0">
                     <span className="text-xs font-code font-bold text-primary">
-                      {totalLiveCount}/{GITHUB_BADGES.length}
+                      {automatedLiveCount}/5
                     </span>
                     <button
                       type="button"
@@ -445,7 +445,7 @@ export const GitGlowEnginePage: React.FC = () => {
                     <PanelLeftOpen size={15} />
                   </button>
                   <span className="text-[10px] font-code font-bold text-primary">
-                    {totalLiveCount}/{GITHUB_BADGES.length}
+                    {automatedLiveCount}/5
                   </span>
                 </div>
               )}
@@ -488,7 +488,7 @@ export const GitGlowEnginePage: React.FC = () => {
                         >
                           <img src={badge.image} alt={badge.name} className="size-7 object-contain" />
                           {isOwned && (
-                            <span className="absolute -top-1 -right-1 size-3.5 rounded-full bg-primary text-primary-foreground flex items-center justify-center text-[8px] font-black shadow">
+                            <span className="absolute -top-1 -right-1 size-3.5 rounded-full bg-amber-400 text-black flex items-center justify-center text-[8px] font-black shadow">
                               ✓
                             </span>
                           )}
@@ -542,8 +542,8 @@ export const GitGlowEnginePage: React.FC = () => {
                         </div>
 
                         {isOwned ? (
-                          <span className="px-2 py-0.5 rounded-full bg-white/[0.06] text-foreground/85 border border-white/12 text-[9px] font-code font-semibold inline-flex items-center gap-1 shrink-0">
-                            <Check size={9} className="text-primary" strokeWidth={3} />
+                          <span className="px-2 py-0.5 rounded-full bg-amber-400/15 text-amber-300 border border-amber-400/30 text-[9px] font-code font-semibold inline-flex items-center gap-1 shrink-0">
+                            <Check size={9} strokeWidth={3} />
                             Earned
                           </span>
                         ) : isQueued ? (
@@ -578,7 +578,7 @@ export const GitGlowEnginePage: React.FC = () => {
                     <span>Manual</span>
                   </div>
                 )}
-                {GITHUB_BADGES.filter((b) => !AUTOMATED_BADGE_IDS.includes(b.id)).map((badge) => {
+                {GITHUB_BADGES.filter((b) => !AUTOMATED_BADGE_IDS.includes(b.id) && b.id !== 'starstruck').map((badge) => {
                   const isSelected = badge.id === activeBadge.id;
                   const isOwned = getBadgeLifecycle(badge.id).state === 'live_verified';
 
@@ -658,7 +658,7 @@ export const GitGlowEnginePage: React.FC = () => {
                     {jobStatus === 'running' ? (
                       <span className="size-1.5 rounded-full bg-sky-400 animate-pulse" />
                     ) : isOwned ? (
-                      <span className="text-[10px] text-emerald-400 font-bold">✓</span>
+                      <span className="text-[10px] text-amber-300 font-bold">✓</span>
                     ) : null}
                   </button>
                 );
@@ -693,7 +693,7 @@ export const GitGlowEnginePage: React.FC = () => {
                   Other badges
                 </span>
                 <div className="flex flex-wrap gap-1.5">
-                  {GITHUB_BADGES.filter((b) => b.id !== activeBadge.id)
+                  {GITHUB_BADGES.filter((b) => b.id !== activeBadge.id && b.id !== 'starstruck')
                     .slice(0, 5)
                     .map((b) => (
                       <button
@@ -730,7 +730,7 @@ export const GitGlowEnginePage: React.FC = () => {
                         </span>
                       </h1>
                       {activeLifecycle.state === 'live_verified' ? (
-                        <span className="px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 text-[10px] font-code font-bold uppercase tracking-wider flex items-center gap-1">
+                        <span className="px-2.5 py-0.5 rounded-full bg-amber-400/15 text-amber-300 border border-amber-400/35 text-[10px] font-code font-bold uppercase tracking-wider flex items-center gap-1">
                           <Check size={11} strokeWidth={3} />
                           Live on Profile
                         </span>
@@ -760,7 +760,7 @@ export const GitGlowEnginePage: React.FC = () => {
                       href={`https://github.com/${effectiveUsername}?tab=achievements`}
                       target="_blank"
                       rel="noreferrer"
-                      className="h-8 px-3.5 rounded-full bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-300 text-xs font-semibold inline-flex items-center gap-1.5 transition-colors"
+                      className="h-8 px-3.5 rounded-full bg-white/[0.06] hover:bg-white/[0.12] border border-white/15 text-foreground text-xs font-semibold inline-flex items-center gap-1.5 transition-colors"
                     >
                       <span>View on GitHub</span>
                       <ExternalLink size={11} />

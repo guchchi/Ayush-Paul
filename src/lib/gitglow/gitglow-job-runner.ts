@@ -31,9 +31,9 @@ export const BADGE_ENGINE_SPECS: Record<string, BadgeMetaSpec> = {
     difficulty: 'Easy',
     whatItProves: 'You closed an issue or pull request within 5 minutes of opening it.',
     steps: [
-      'Create a practice repo in your account',
-      'Open an issue and close it within 5 minutes',
-      'GitHub verifies it and awards the badge',
+      'Open an issue in your sandbox repo',
+      'Close it quickly',
+      'GitHub checks the timing and awards the badge',
     ],
     usesPracticeRepo: true,
     permissionSummary:

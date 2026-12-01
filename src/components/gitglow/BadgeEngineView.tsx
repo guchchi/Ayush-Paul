@@ -115,7 +115,7 @@ export const BadgeEngineView: React.FC<BadgeEngineViewProps> = ({
     },
     earned: {
       label: 'Earned',
-      className: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/35',
+      className: 'bg-amber-400/15 text-amber-300 border-amber-400/35',
     },
     failed: {
       label: 'Failed',
@@ -202,75 +202,77 @@ export const BadgeEngineView: React.FC<BadgeEngineViewProps> = ({
         </div>
       </section>
 
-      {/* ── 2. WHAT THE BOT WILL DO (3 REAL STEPS) + TARGET REPO ── */}
-      <section className="p-5 sm:p-6 rounded-2xl bg-white/[0.03] border border-white/10 space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
-            What the bot will do
-          </h2>
-          {spec.usesPracticeRepo && (
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/[0.04] border border-white/10 text-[11px] font-mono text-foreground/90">
-              <FolderGit2 size={12} className="text-primary shrink-0" />
-              <span className="truncate max-w-[230px] sm:max-w-none">{targetRepoFull}</span>
+      {/* ── 2. WHAT THE BOT WILL DO (Hidden once badge is earned) ── */}
+      {uiState !== 'earned' && (
+        <section className="p-5 sm:p-6 rounded-2xl bg-white/[0.03] border border-white/10 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+              What the bot will do
+            </h2>
+            {spec.usesPracticeRepo && (
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/[0.04] border border-white/10 text-[11px] font-mono text-foreground/90">
+                <FolderGit2 size={12} className="text-primary shrink-0" />
+                <span className="truncate max-w-[230px] sm:max-w-none">{targetRepoFull}</span>
+              </span>
+            )}
+          </div>
+
+          <ol className="space-y-2.5">
+            {spec.steps.map((stepText, idx) => {
+              const stepState =
+                uiState === 'processing'
+                  ? 'done'
+                  : job?.steps[idx] || 'pending';
+
+              return (
+                <li
+                  key={idx}
+                  className={cn(
+                    'flex items-start gap-3 p-3 rounded-xl border text-xs sm:text-sm transition-colors',
+                    stepState === 'done'
+                      ? 'bg-primary/[0.07] border-primary/25 text-foreground'
+                      : stepState === 'active'
+                      ? 'bg-sky-500/[0.08] border-sky-500/30 text-foreground'
+                      : stepState === 'failed'
+                      ? 'bg-rose-500/[0.08] border-rose-500/30 text-rose-200'
+                      : 'bg-white/[0.02] border-white/10 text-muted-foreground'
+                  )}
+                >
+                  <span className="mt-0.5 shrink-0 font-mono text-xs">
+                    {stepState === 'done'
+                      ? '✅'
+                      : stepState === 'active'
+                      ? '🔵'
+                      : stepState === 'failed'
+                      ? '❌'
+                      : `${idx + 1}.`}
+                  </span>
+                  <span className="leading-snug">{stepText}</span>
+                </li>
+              );
+            })}
+          </ol>
+
+          <p className="text-xs text-muted-foreground">
+            Only in your account. Nothing on main repos.
+          </p>
+
+          {/* ── 3. PERMISSION LINE ── */}
+          <div className="pt-3 border-t border-white/10 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span className="text-muted-foreground inline-flex items-center gap-1.5">
+              <Shield size={13} className="text-primary shrink-0" />
+              <span>{spec.permissionSummary}</span>
             </span>
-          )}
-        </div>
-
-        <ol className="space-y-2.5">
-          {spec.steps.map((stepText, idx) => {
-            const stepState =
-              uiState === 'earned' || uiState === 'processing'
-                ? 'done'
-                : job?.steps[idx] || 'pending';
-
-            return (
-              <li
-                key={idx}
-                className={cn(
-                  'flex items-start gap-3 p-3 rounded-xl border text-xs sm:text-sm transition-colors',
-                  stepState === 'done'
-                    ? 'bg-emerald-500/[0.06] border-emerald-500/25 text-foreground'
-                    : stepState === 'active'
-                    ? 'bg-sky-500/[0.08] border-sky-500/30 text-foreground'
-                    : stepState === 'failed'
-                    ? 'bg-rose-500/[0.08] border-rose-500/30 text-rose-200'
-                    : 'bg-white/[0.02] border-white/10 text-muted-foreground'
-                )}
-              >
-                <span className="mt-0.5 shrink-0 font-mono text-xs">
-                  {stepState === 'done'
-                    ? '✅'
-                    : stepState === 'active'
-                    ? '🔵'
-                    : stepState === 'failed'
-                    ? '❌'
-                    : `${idx + 1}.`}
-                </span>
-                <span className="leading-snug">{stepText}</span>
-              </li>
-            );
-          })}
-        </ol>
-
-        <p className="text-xs text-muted-foreground">
-          Only in your account. Nothing on main repos.
-        </p>
-
-        {/* ── 3. PERMISSION LINE ── */}
-        <div className="pt-3 border-t border-white/10 flex flex-wrap items-center justify-between gap-2 text-xs">
-          <span className="text-muted-foreground inline-flex items-center gap-1.5">
-            <Shield size={13} className="text-primary shrink-0" />
-            <span>{spec.permissionSummary}</span>
-          </span>
-          <button
-            type="button"
-            onClick={() => setShowPermissionsModal(true)}
-            className="text-primary hover:underline font-semibold cursor-pointer shrink-0"
-          >
-            See exact permissions
-          </button>
-        </div>
-      </section>
+            <button
+              type="button"
+              onClick={() => setShowPermissionsModal(true)}
+              className="text-primary hover:underline font-semibold cursor-pointer shrink-0"
+            >
+              See exact permissions
+            </button>
+          </div>
+        </section>
+      )}
 
       {/* ── 4. STATE-SPECIFIC STATUS & PRIMARY ACTION ── */}
       {uiState === 'not_your_account' && (
@@ -345,9 +347,9 @@ export const BadgeEngineView: React.FC<BadgeEngineViewProps> = ({
       )}
 
       {uiState === 'earned' && (
-        <div className="p-5 rounded-2xl bg-emerald-500/[0.08] border border-emerald-500/30 flex flex-wrap items-center justify-between gap-3">
+        <div className="p-5 rounded-2xl bg-amber-400/[0.07] border border-amber-400/30 flex flex-wrap items-center justify-between gap-3">
           <div className="space-y-0.5">
-            <div className="text-sm font-bold text-emerald-300 inline-flex items-center gap-1.5">
+            <div className="text-sm font-bold text-amber-300 inline-flex items-center gap-1.5">
               <Check size={16} strokeWidth={3} />
               <span>On your profile ✓</span>
             </div>
@@ -369,9 +371,9 @@ export const BadgeEngineView: React.FC<BadgeEngineViewProps> = ({
               href={`https://github.com/${encodeURIComponent(displayUsername)}?tab=achievements`}
               target="_blank"
               rel="noopener noreferrer"
-              className="h-9 px-3.5 rounded-full bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-bold inline-flex items-center gap-1.5"
+              className="h-9 px-3.5 rounded-full bg-white/[0.06] hover:bg-white/[0.12] border border-white/15 text-xs font-semibold text-foreground inline-flex items-center gap-1.5"
             >
-              <span>GitHub Profile</span>
+              <span>View on GitHub</span>
               <ExternalLink size={12} />
             </a>
           </div>
@@ -466,7 +468,7 @@ export const BadgeEngineView: React.FC<BadgeEngineViewProps> = ({
                     entry.status === 'failed'
                       ? 'text-rose-300'
                       : entry.status === 'done'
-                      ? 'text-emerald-200'
+                      ? 'text-foreground'
                       : 'text-foreground'
                   )}
                 >
