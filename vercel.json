@@ -76,6 +76,13 @@
     { "source": "/api/validate-coupon", "destination": "/api/checkout?action=validate-coupon" },
     { "source": "/api/validate-creator-code", "destination": "/api/checkout?action=validate-creator-code" },
     { "source": "/api/download-product", "destination": "/api/download-product" },
+    { "source": "/api/gitglow/achievements/:username", "destination": "/api/gitglow/achievements?username=:username" },
+    { "source": "/api/gitglow/bot/status", "destination": "/api/gitglow/bot?action=status" },
+    { "source": "/api/gitglow/bot/accept-invite", "destination": "/api/gitglow/bot?action=accept-invite" },
+    { "source": "/api/gitglow/bot/leave-repo", "destination": "/api/gitglow/bot?action=leave-repo" },
+    { "source": "/api/gitglow/bot/create-coauthored-pr", "destination": "/api/gitglow/bot?action=create-coauthored-pr" },
+    { "source": "/api/gitglow/bot/create-galaxy-discussion", "destination": "/api/gitglow/bot?action=create-galaxy-discussion" },
+    { "source": "/api/gitglow/bot/mark-galaxy-answer", "destination": "/api/gitglow/bot?action=mark-galaxy-answer" },
     { "source": "/((?!api/).*)", "destination": "/index.html" }
   ],
   "headers": [
