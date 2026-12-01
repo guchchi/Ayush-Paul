@@ -482,15 +482,13 @@ export const GitGlowEnginePage: React.FC = () => {
                           className={cn(
                             'relative hidden lg:flex size-11 rounded-2xl border items-center justify-center transition-all group cursor-pointer',
                             isSelected
-                              ? 'bg-primary/[0.14] border-primary/70 shadow-[0_0_20px_rgba(209,243,77,0.16)]'
-                              : isOwned
-                              ? 'bg-emerald-500/[0.06] border-emerald-500/25 hover:border-emerald-500/50'
-                              : 'bg-white/[0.025] border-white/10 hover:bg-white/[0.07] hover:border-white/25'
+                              ? 'bg-primary/[0.12] border-primary/60 shadow-[0_0_18px_rgba(209,243,77,0.12)]'
+                              : 'bg-white/[0.025] border-white/10 hover:bg-white/[0.06] hover:border-white/20'
                           )}
                         >
                           <img src={badge.image} alt={badge.name} className="size-7 object-contain" />
                           {isOwned && (
-                            <span className="absolute -top-1 -right-1 size-3.5 rounded-full bg-emerald-400 text-background flex items-center justify-center text-[8px] font-black shadow">
+                            <span className="absolute -top-1 -right-1 size-3.5 rounded-full bg-primary text-primary-foreground flex items-center justify-center text-[8px] font-black shadow">
                               ✓
                             </span>
                           )}
@@ -500,8 +498,8 @@ export const GitGlowEnginePage: React.FC = () => {
                           {/* SaaS Hover Tooltip */}
                           <span className="pointer-events-none absolute left-full ml-3 px-2.5 py-1.5 rounded-xl bg-[#131923]/95 border border-white/15 shadow-xl text-xs font-semibold text-foreground whitespace-nowrap opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all z-50">
                             {badge.name}{' '}
-                            <span className={cn('ml-1 text-[10px] font-code', isOwned ? 'text-emerald-300' : 'text-primary')}>
-                              {isOwned ? '· Live' : isQueued ? '· Queued' : '· Ready'}
+                            <span className={cn('ml-1 text-[10px] font-code', isOwned ? 'text-foreground/80' : 'text-primary')}>
+                              {isOwned ? '· Earned' : isQueued ? '· Queued' : '· Ready'}
                             </span>
                           </span>
                         </button>
@@ -514,10 +512,8 @@ export const GitGlowEnginePage: React.FC = () => {
                           'w-full text-left p-2.5 rounded-2xl border transition-all flex items-center justify-between gap-2 group cursor-pointer',
                           isSidebarCollapsed && 'lg:hidden',
                           isSelected
-                            ? 'bg-primary/[0.12] border-primary/65 shadow-[0_0_24px_rgba(209,243,77,0.12)]'
-                            : isOwned
-                            ? 'bg-emerald-500/[0.06] border-emerald-500/20 hover:border-emerald-500/40'
-                            : 'bg-white/[0.025] border-white/8 hover:bg-white/[0.06] hover:border-white/20'
+                            ? 'bg-primary/[0.1] border-primary/55 shadow-[0_0_20px_rgba(209,243,77,0.1)]'
+                            : 'bg-white/[0.02] border-white/8 hover:bg-white/[0.05] hover:border-white/20'
                         )}
                       >
                         <div className="flex items-center gap-2.5 min-w-0">
@@ -530,11 +526,6 @@ export const GitGlowEnginePage: React.FC = () => {
                                 (e.target as HTMLElement).style.display = 'none';
                               }}
                             />
-                            {isOwned && (
-                              <span className="absolute -top-0.5 -right-0.5 size-3.5 rounded-full bg-emerald-400 text-background flex items-center justify-center text-[8px] font-black">
-                                ✓
-                              </span>
-                            )}
                           </div>
                           <div className="min-w-0">
                             <div className="text-xs font-bold text-foreground truncate">{badge.name}</div>
@@ -542,7 +533,7 @@ export const GitGlowEnginePage: React.FC = () => {
                               {isOwned
                                 ? 'On Profile'
                                 : isQueued
-                                ? 'Queued (24–72h)'
+                                ? 'Processing'
                                 : evalData
                                 ? evalData.statusLabel
                                 : badge.difficulty}
@@ -551,11 +542,12 @@ export const GitGlowEnginePage: React.FC = () => {
                         </div>
 
                         {isOwned ? (
-                          <span className="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/25 text-[9px] font-code font-bold uppercase shrink-0">
-                            Live
+                          <span className="px-2 py-0.5 rounded-full bg-white/[0.06] text-foreground/85 border border-white/12 text-[9px] font-code font-semibold inline-flex items-center gap-1 shrink-0">
+                            <Check size={9} className="text-primary" strokeWidth={3} />
+                            Earned
                           </span>
                         ) : isQueued ? (
-                          <span className="px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/25 text-[9px] font-code font-bold uppercase shrink-0">
+                          <span className="px-2 py-0.5 rounded-full bg-amber-500/12 text-amber-300 border border-amber-500/25 text-[9px] font-code font-semibold uppercase shrink-0">
                             Queued
                           </span>
                         ) : (
@@ -606,7 +598,7 @@ export const GitGlowEnginePage: React.FC = () => {
                         >
                           <img src={badge.image} alt={badge.name} className="size-5 object-contain" />
                           {isOwned && (
-                            <span className="absolute -top-0.5 -right-0.5 size-3 rounded-full bg-emerald-400 text-background flex items-center justify-center text-[7px] font-black">
+                            <span className="absolute -top-0.5 -right-0.5 size-3 rounded-full bg-primary text-primary-foreground flex items-center justify-center text-[7px] font-black">
                               ✓
                             </span>
                           )}
