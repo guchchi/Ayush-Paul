@@ -1,4 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { motion } from 'motion/react';
+import { EASING } from '../../../lib/motion-presets';
 import {
   Play,
   CheckCircle2,
@@ -441,199 +443,342 @@ export const QuickdrawInteractiveSimulation: React.FC<QuickdrawInteractiveSimula
         </div>
       )}
 
-      {/* ── 3. PROGRESS-FIRST 3-STEP PIPELINE ── */}
-      <div className="space-y-2.5">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-          {/* Step 1 */}
+      {/* ── 3. CONNECTED DOPAMINE PIPELINE ── */}
+      {(() => {
+        const step1Done = simState !== 'idle';
+        const step2Active = simState === 'opened';
+        const step2Done = simState === 'closed' || simState === 'verifying' || simState === 'verified';
+        const step3Active = simState === 'closed' || simState === 'verifying';
+        const step3Done = simState === 'verified';
+        const completedCount = step3Done ? 3 : step2Done ? 2 : step1Done ? 1 : 0;
+        const progressPct = (completedCount / 3) * 100;
+
+        return (
           <div
             className={cn(
-              'p-4 rounded-2xl border transition-all flex flex-col justify-between gap-3',
-              simState !== 'idle'
-                ? 'bg-primary/[0.08] border-primary/30'
+              'relative overflow-hidden rounded-2xl border p-4 sm:p-5 space-y-4 transition-colors duration-300',
+              step3Done
+                ? 'bg-emerald-500/[0.06] border-emerald-500/35 shadow-[0_0_40px_-15px_rgba(16,185,129,0.35)]'
                 : 'bg-white/[0.03] border-white/10'
             )}
           >
-            <div className="space-y-1.5">
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-[10px] font-mono font-bold text-primary uppercase tracking-wider">
-                  Step 01
-                </span>
-                {simState !== 'idle' ? (
-                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/25">
-                    <Check size={10} strokeWidth={3} />
-                    Issue #{issueNumber}
+            {/* Top Progress Header + Slim Dopamine Bar */}
+            <div className="space-y-2.5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-muted-foreground">
+                    Execution Pipeline
                   </span>
-                ) : (
-                  <span className="text-[10px] font-mono text-muted-foreground/70">Queued</span>
-                )}
+                  {step3Done ? (
+                    <motion.span
+                      initial={{ scale: 0.85, opacity: 0 }}
+                      animate={{ scale: 1, opacity: 1 }}
+                      transition={EASING.SPRING_INTERACTIVE}
+                      className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/35"
+                    >
+                      <Trophy size={10} />
+                      Quickdraw Qualified
+                    </motion.span>
+                  ) : completedCount > 0 || isExecutingLive ? (
+                    <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30">
+                      <span className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse" />
+                      Live Run
+                    </span>
+                  ) : (
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-primary/15 text-primary border border-primary/25">
+                      Ready
+                    </span>
+                  )}
+                </div>
+
+                <div className="flex items-center gap-3">
+                  <span className="text-[11px] font-mono font-bold text-foreground/90">
+                    {completedCount}/3 <span className="text-muted-foreground font-normal">Steps</span>
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setShowManualControls((prev) => !prev)}
+                    className="text-[11px] font-medium text-muted-foreground/75 hover:text-foreground inline-flex items-center gap-1 transition-colors cursor-pointer"
+                  >
+                    <span>{showManualControls ? 'Hide manual' : 'Manual mode'}</span>
+                    <ChevronDown
+                      size={12}
+                      className={cn('transition-transform duration-200', showManualControls && 'rotate-180')}
+                    />
+                  </button>
+                </div>
               </div>
-              <h4 className="text-xs font-bold text-foreground">1. Open Real Issue</h4>
-              <p className="text-[11px] text-muted-foreground leading-relaxed">
-                Creates a tracking issue on your sandbox repo and starts the 300s timer.
-              </p>
+
+              {/* Slim Progress Bar */}
+              <div className="w-full h-1.5 rounded-full bg-white/[0.06] overflow-hidden">
+                <motion.div
+                  className="h-full rounded-full bg-gradient-to-r from-primary via-[#D7FF36] to-emerald-400"
+                  initial={false}
+                  animate={{ width: `${Math.max(progressPct, isExecutingLive && completedCount === 0 ? 12 : 0)}%` }}
+                  transition={{ duration: 0.45, ease: EASING.PREMIUM }}
+                />
+              </div>
             </div>
 
-            {showManualControls && (
-              <button
-                type="button"
-                onClick={handleStep1CreateIssue}
-                disabled={simState !== 'idle' || isExecutingLive}
+            {/* 3 Connected Step Nodes */}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-3 relative">
+              {/* Step 1 */}
+              <div
                 className={cn(
-                  'w-full h-8 rounded-xl text-[11px] font-bold flex items-center justify-center gap-1.5 transition-all border',
-                  simState === 'idle'
-                    ? 'bg-white/[0.06] hover:bg-white/[0.12] border-white/12 text-foreground cursor-pointer'
-                    : 'bg-emerald-500/10 border-emerald-500/25 text-emerald-300 cursor-default'
+                  'relative p-4 rounded-xl border transition-all flex flex-col justify-between gap-3',
+                  step1Done
+                    ? 'bg-emerald-500/[0.07] border-emerald-500/30'
+                    : isExecutingLive
+                    ? 'bg-primary/[0.08] border-primary/40 ring-1 ring-primary/30'
+                    : 'bg-white/[0.03] border-white/15'
                 )}
               >
-                <Play size={11} className={cn(isExecutingLive && 'animate-spin')} />
-                <span>
-                  {simState === 'idle'
-                    ? connectedUser
-                      ? 'Run Step 1'
-                      : 'Open Practice Issue'
-                    : `Issue #${issueNumber} Created`}
-                </span>
-              </button>
-            )}
-          </div>
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2">
+                      <motion.div
+                        key={step1Done ? 'done-1' : 'idle-1'}
+                        initial={step1Done ? { scale: 0.7 } : false}
+                        animate={{ scale: 1 }}
+                        transition={EASING.SPRING_INTERACTIVE}
+                        className={cn(
+                          'w-6 h-6 rounded-full flex items-center justify-center text-[11px] font-mono font-bold border shrink-0',
+                          step1Done
+                            ? 'bg-emerald-500/20 border-emerald-400/50 text-emerald-300'
+                            : isExecutingLive
+                            ? 'bg-primary/20 border-primary/50 text-primary animate-pulse'
+                            : 'bg-primary/15 border-primary/35 text-primary'
+                        )}
+                      >
+                        {step1Done ? <Check size={12} strokeWidth={3} /> : '1'}
+                      </motion.div>
+                      <h4 className="text-xs font-bold text-foreground">Open Real Issue</h4>
+                    </div>
 
-          {/* Step 2 */}
-          <div
-            className={cn(
-              'p-4 rounded-2xl border transition-all flex flex-col justify-between gap-3',
-              simState === 'closed' || simState === 'verifying' || simState === 'verified'
-                ? 'bg-primary/[0.08] border-primary/30'
-                : simState === 'opened'
-                ? 'bg-amber-500/10 border-amber-500/35 ring-1 ring-amber-400/40'
-                : 'bg-white/[0.03] border-white/10 opacity-75'
-            )}
-          >
-            <div className="space-y-1.5">
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-[10px] font-mono font-bold text-primary uppercase tracking-wider">
-                  Step 02
-                </span>
-                {simState === 'opened' ? (
-                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30 animate-pulse">
-                    <Clock size={10} />
-                    {elapsedSeconds}s / 300s
-                  </span>
-                ) : simState === 'closed' || simState === 'verifying' || simState === 'verified' ? (
-                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/25">
-                    <Check size={10} strokeWidth={3} />
-                    {elapsedSeconds}s
-                  </span>
-                ) : (
-                  <span className="text-[10px] font-mono text-muted-foreground/70">Queued</span>
+                    {step1Done ? (
+                      realIssueResult?.html_url ? (
+                        <a
+                          href={realIssueResult.html_url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 hover:bg-emerald-500/25 transition-colors"
+                        >
+                          <span>#{issueNumber} Live</span>
+                          <ExternalLink size={9} />
+                        </a>
+                      ) : (
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+                          #{issueNumber} Opened
+                        </span>
+                      )
+                    ) : (
+                      <span className="text-[10px] font-semibold text-primary">
+                        {isExecutingLive ? 'Opening...' : 'Next'}
+                      </span>
+                    )}
+                  </div>
+                  <p className="text-[11px] text-muted-foreground leading-relaxed pl-8">
+                    Creates a tracking issue on your sandbox repo and starts the 300s SLA clock.
+                  </p>
+                </div>
+
+                {showManualControls && (
+                  <button
+                    type="button"
+                    onClick={handleStep1CreateIssue}
+                    disabled={simState !== 'idle' || isExecutingLive}
+                    className={cn(
+                      'w-full h-8 rounded-lg text-[11px] font-bold flex items-center justify-center gap-1.5 transition-all border',
+                      simState === 'idle'
+                        ? 'bg-white/[0.06] hover:bg-white/[0.12] border-white/12 text-foreground cursor-pointer'
+                        : 'bg-emerald-500/10 border-emerald-500/25 text-emerald-300 cursor-default'
+                    )}
+                  >
+                    <Play size={11} className={cn(isExecutingLive && 'animate-spin')} />
+                    <span>
+                      {simState === 'idle'
+                        ? connectedUser
+                          ? 'Run Step 1'
+                          : 'Open Practice Issue'
+                        : `Issue #${issueNumber} Created`}
+                    </span>
+                  </button>
                 )}
               </div>
-              <h4 className="text-xs font-bold text-foreground">2. Close Under 300s</h4>
-              <p className="text-[11px] text-muted-foreground leading-relaxed">
-                Closes the issue on GitHub so servers evaluate the &lt;5m SLA window.
-              </p>
-            </div>
 
-            {showManualControls && (
-              <button
-                type="button"
-                onClick={handleStep2CloseIssue}
-                disabled={simState !== 'opened' || isExecutingLive}
+              {/* Step 2 */}
+              <div
                 className={cn(
-                  'w-full h-8 rounded-xl text-[11px] font-bold flex items-center justify-center gap-1.5 transition-all border',
-                  simState === 'opened'
-                    ? 'bg-primary hover:bg-primary/90 border-primary text-primary-foreground cursor-pointer'
-                    : simState === 'idle'
-                    ? 'bg-white/[0.03] border-white/10 text-muted-foreground/60 cursor-not-allowed'
-                    : 'bg-emerald-500/10 border-emerald-500/25 text-emerald-300 cursor-default'
+                  'relative p-4 rounded-xl border transition-all flex flex-col justify-between gap-3',
+                  step2Done
+                    ? 'bg-emerald-500/[0.07] border-emerald-500/30'
+                    : step2Active
+                    ? 'bg-amber-500/[0.08] border-amber-400/45 ring-1 ring-amber-400/30'
+                    : 'bg-white/[0.02] border-white/10 opacity-70'
                 )}
               >
-                <Check size={12} strokeWidth={3} />
-                <span>
-                  {simState === 'opened'
-                    ? `Close Issue (${elapsedSeconds}s)`
-                    : simState === 'idle'
-                    ? 'Waiting for Step 1'
-                    : `Closed in ${elapsedSeconds}s`}
-                </span>
-              </button>
-            )}
-          </div>
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2">
+                      <motion.div
+                        key={step2Done ? 'done-2' : step2Active ? 'active-2' : 'idle-2'}
+                        initial={step2Done ? { scale: 0.7 } : false}
+                        animate={{ scale: 1 }}
+                        transition={EASING.SPRING_INTERACTIVE}
+                        className={cn(
+                          'w-6 h-6 rounded-full flex items-center justify-center text-[11px] font-mono font-bold border shrink-0',
+                          step2Done
+                            ? 'bg-emerald-500/20 border-emerald-400/50 text-emerald-300'
+                            : step2Active
+                            ? 'bg-amber-500/20 border-amber-400/50 text-amber-300'
+                            : 'bg-white/[0.05] border-white/15 text-muted-foreground'
+                        )}
+                      >
+                        {step2Done ? (
+                          <Check size={12} strokeWidth={3} />
+                        ) : step2Active ? (
+                          <Clock size={11} className="animate-spin" />
+                        ) : (
+                          '2'
+                        )}
+                      </motion.div>
+                      <h4 className="text-xs font-bold text-foreground">Close Under 300s</h4>
+                    </div>
 
-          {/* Step 3 */}
-          <div
-            className={cn(
-              'p-4 rounded-2xl border transition-all flex flex-col justify-between gap-3',
-              simState === 'verified'
-                ? 'bg-primary/[0.08] border-primary/30'
-                : simState === 'closed' || simState === 'verifying'
-                ? 'bg-white/[0.05] border-primary/50 ring-1 ring-primary/35'
-                : 'bg-white/[0.03] border-white/10 opacity-75'
-            )}
-          >
-            <div className="space-y-1.5">
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-[10px] font-mono font-bold text-primary uppercase tracking-wider">
-                  Step 03
-                </span>
-                {simState === 'verified' ? (
-                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/25">
-                    <Check size={10} strokeWidth={3} />
-                    Verified
-                  </span>
-                ) : simState === 'verifying' ? (
-                  <span className="text-[10px] font-mono text-primary animate-pulse">Verifying...</span>
-                ) : (
-                  <span className="text-[10px] font-mono text-muted-foreground/70">Queued</span>
+                    {step2Active ? (
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30 animate-pulse">
+                        {elapsedSeconds}s / 300s
+                      </span>
+                    ) : step2Done ? (
+                      <motion.span
+                        initial={{ scale: 0.85, opacity: 0 }}
+                        animate={{ scale: 1, opacity: 1 }}
+                        transition={EASING.SPRING_INTERACTIVE}
+                        className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30"
+                      >
+                        <Zap size={9} />
+                        {elapsedSeconds}s · SLA Passed
+                      </motion.span>
+                    ) : (
+                      <span className="text-[10px] font-mono text-muted-foreground/60">Waiting</span>
+                    )}
+                  </div>
+                  <p className="text-[11px] text-muted-foreground leading-relaxed pl-8">
+                    Closes the issue so GitHub evaluates the &lt;5m Quickdraw window.
+                  </p>
+                </div>
+
+                {showManualControls && (
+                  <button
+                    type="button"
+                    onClick={handleStep2CloseIssue}
+                    disabled={simState !== 'opened' || isExecutingLive}
+                    className={cn(
+                      'w-full h-8 rounded-lg text-[11px] font-bold flex items-center justify-center gap-1.5 transition-all border',
+                      simState === 'opened'
+                        ? 'bg-primary hover:bg-primary/90 border-primary text-primary-foreground cursor-pointer'
+                        : simState === 'idle'
+                        ? 'bg-white/[0.03] border-white/10 text-muted-foreground/60 cursor-not-allowed'
+                        : 'bg-emerald-500/10 border-emerald-500/25 text-emerald-300 cursor-default'
+                    )}
+                  >
+                    <Check size={12} strokeWidth={3} />
+                    <span>
+                      {simState === 'opened'
+                        ? `Close Issue (${elapsedSeconds}s)`
+                        : simState === 'idle'
+                        ? 'Waiting for Step 1'
+                        : `Closed in ${elapsedSeconds}s`}
+                    </span>
+                  </button>
                 )}
               </div>
-              <h4 className="text-xs font-bold text-foreground">3. Webhook Telemetry</h4>
-              <p className="text-[11px] text-muted-foreground leading-relaxed">
-                Verifies event duration with GitHub Achievement ingestion.
-              </p>
-            </div>
 
-            {showManualControls && (
-              <button
-                type="button"
-                onClick={triggerStep3Verify}
-                disabled={simState !== 'closed'}
+              {/* Step 3 */}
+              <div
                 className={cn(
-                  'w-full h-8 rounded-xl text-[11px] font-bold flex items-center justify-center gap-1.5 transition-all border',
-                  simState === 'closed'
-                    ? 'bg-primary hover:bg-primary/90 border-primary text-primary-foreground cursor-pointer'
-                    : simState === 'verified'
-                    ? 'bg-emerald-500/10 border-emerald-500/25 text-emerald-300 cursor-default'
-                    : 'bg-white/[0.03] border-white/10 text-muted-foreground/60 cursor-not-allowed'
+                  'relative p-4 rounded-xl border transition-all flex flex-col justify-between gap-3',
+                  step3Done
+                    ? 'bg-emerald-500/[0.09] border-emerald-400/40'
+                    : step3Active
+                    ? 'bg-primary/[0.08] border-primary/45 ring-1 ring-primary/35'
+                    : 'bg-white/[0.02] border-white/10 opacity-70'
                 )}
               >
-                <Shield size={12} />
-                <span>
-                  {simState === 'verifying'
-                    ? 'Verifying...'
-                    : simState === 'verified'
-                    ? 'Webhook Verified'
-                    : 'Verify Trigger'}
-                </span>
-              </button>
-            )}
-          </div>
-        </div>
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2">
+                      <motion.div
+                        key={step3Done ? 'done-3' : step3Active ? 'active-3' : 'idle-3'}
+                        initial={step3Done ? { scale: 0.7 } : false}
+                        animate={{ scale: 1 }}
+                        transition={EASING.SPRING_INTERACTIVE}
+                        className={cn(
+                          'w-6 h-6 rounded-full flex items-center justify-center text-[11px] font-mono font-bold border shrink-0',
+                          step3Done
+                            ? 'bg-emerald-500/25 border-emerald-400/60 text-emerald-300'
+                            : step3Active
+                            ? 'bg-primary/20 border-primary/50 text-primary animate-pulse'
+                            : 'bg-white/[0.05] border-white/15 text-muted-foreground'
+                        )}
+                      >
+                        {step3Done ? <Trophy size={11} /> : '3'}
+                      </motion.div>
+                      <h4 className="text-xs font-bold text-foreground">Webhook Telemetry</h4>
+                    </div>
 
-        {/* Subtle power-user toggle for manual step-by-step */}
-        <div className="flex items-center justify-end px-1">
-          <button
-            type="button"
-            onClick={() => setShowManualControls((prev) => !prev)}
-            className="text-[11px] font-medium text-muted-foreground/75 hover:text-foreground inline-flex items-center gap-1 transition-colors cursor-pointer"
-          >
-            <span>{showManualControls ? 'Hide manual step controls' : 'Run step-by-step manually'}</span>
-            <ChevronDown
-              size={12}
-              className={cn('transition-transform duration-200', showManualControls && 'rotate-180')}
-            />
-          </button>
-        </div>
-      </div>
+                    {step3Done ? (
+                      <motion.span
+                        initial={{ scale: 0.85, opacity: 0 }}
+                        animate={{ scale: 1, opacity: 1 }}
+                        transition={EASING.SPRING_INTERACTIVE}
+                        className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/35"
+                      >
+                        <Check size={9} strokeWidth={3} />
+                        Badge Triggered
+                      </motion.span>
+                    ) : step3Active ? (
+                      <span className="text-[10px] font-mono font-semibold text-primary animate-pulse">
+                        Verifying...
+                      </span>
+                    ) : (
+                      <span className="text-[10px] font-mono text-muted-foreground/60">Waiting</span>
+                    )}
+                  </div>
+                  <p className="text-[11px] text-muted-foreground leading-relaxed pl-8">
+                    Confirms event duration with GitHub Achievement ingestion.
+                  </p>
+                </div>
+
+                {showManualControls && (
+                  <button
+                    type="button"
+                    onClick={triggerStep3Verify}
+                    disabled={simState !== 'closed'}
+                    className={cn(
+                      'w-full h-8 rounded-lg text-[11px] font-bold flex items-center justify-center gap-1.5 transition-all border',
+                      simState === 'closed'
+                        ? 'bg-primary hover:bg-primary/90 border-primary text-primary-foreground cursor-pointer'
+                        : simState === 'verified'
+                        ? 'bg-emerald-500/10 border-emerald-500/25 text-emerald-300 cursor-default'
+                        : 'bg-white/[0.03] border-white/10 text-muted-foreground/60 cursor-not-allowed'
+                    )}
+                  >
+                    <Shield size={12} />
+                    <span>
+                      {simState === 'verifying'
+                        ? 'Verifying...'
+                        : simState === 'verified'
+                        ? 'Webhook Verified'
+                        : 'Verify Trigger'}
+                    </span>
+                  </button>
+                )}
+              </div>
+            </div>
+          </div>
+        );
+      })()}
 
       {/* ── 4. COLLAPSIBLE / AUTO-EXPANDING EXECUTION LOG CONSOLE ── */}
       <div className="rounded-2xl bg-black/50 text-foreground border border-white/10 shadow-sm overflow-hidden">
@@ -656,7 +801,13 @@ export const QuickdrawInteractiveSimulation: React.FC<QuickdrawInteractiveSimula
               )}
             />
             <span className="text-[11px] font-mono text-muted-foreground group-hover:text-foreground transition-colors truncate">
-              gitglow-runner@{connectedUser ? connectedUser.githubUsername : targetUsername}:{activeRepoName}
+              {showLogs
+                ? `gitglow-runner@${connectedUser ? connectedUser.githubUsername : targetUsername}:${activeRepoName}`
+                : simState === 'verified'
+                ? 'Execution Console · Complete'
+                : logs.length > 0
+                ? `Execution Console · ${logs.length} events`
+                : 'Execution Console · Ready'}
             </span>
             {logs.length > 0 && (
               <span className="px-1.5 py-0.5 rounded-md bg-white/[0.06] border border-white/10 text-[10px] font-mono text-muted-foreground shrink-0">
