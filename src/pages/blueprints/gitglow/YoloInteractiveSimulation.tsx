@@ -35,6 +35,10 @@ import {
   GitHubPullRequestResult,
 } from '../../../lib/gitglow/gitglow-github-executor';
 import { BadgeRewardModal } from '../../../components/gitglow/BadgeRewardModal';
+import {
+  BadgeDopaminePipeline,
+  BadgeExecutionConsole,
+} from '../../../components/gitglow/BadgeExecutionUI';
 
 interface YoloInteractiveSimulationProps {
   onCompleted?: () => void;
@@ -744,248 +748,103 @@ export const YoloInteractiveSimulation: React.FC<YoloInteractiveSimulationProps>
       </div>
 
       {authError && (
-        <div className="p-4 rounded-2xl bg-[#FFF1F2] border border-[#FECDD3] text-xs text-[#BE123C] flex items-center gap-2.5">
-          <AlertTriangle size={16} className="shrink-0" />
+        <div className="p-3.5 rounded-2xl bg-rose-500/10 border border-rose-500/25 text-xs text-rose-300 flex items-center gap-2.5">
+          <AlertTriangle size={15} className="shrink-0" />
           <span>{authError}</span>
         </div>
       )}
 
-      {/* ── 3. 3-STATION REAL WORKSPACE PIPELINE ── */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        {/* Station 1: Branch & Atomic Commit */}
-        <div
-          className={cn(
-            'p-5 rounded-2xl border transition-all flex flex-col justify-between space-y-4',
-            simState !== 'idle'
-              ? 'bg-primary/[0.08] border-primary/60'
-              : 'bg-white/[0.04] border-white/10'
-          )}
-        >
-          <div className="space-y-2">
-            <div className="flex items-center justify-between">
-              <span className="w-6 h-6 rounded-full bg-black/55 text-foreground flex items-center justify-center text-[11px] font-mono font-bold">
-                1
-              </span>
-              {simState !== 'idle' && (
-                <CheckCircle2 size={18} className="text-primary" />
-              )}
-            </div>
-            <h4 className="text-xs font-bold text-foreground">Station 1: Hotfix Branch</h4>
-            <p className="text-[11px] text-muted-foreground">
-              Creates branch <code className="text-foreground font-bold">hotfix/yolo-bypass</code> and commits an atomic emergency patch.
-            </p>
-          </div>
-
-          <div className="pt-2 border-t border-white/10">
-            <span className="text-[10px] font-mono text-muted-foreground block truncate">
-              Branch: {branchName}
-            </span>
-          </div>
-        </div>
-
-        {/* Station 2: Pull Request with Zero Reviewers */}
-        <div
-          className={cn(
-            'p-5 rounded-2xl border transition-all flex flex-col justify-between space-y-4',
-            ['pr_opened', 'merged', 'verified'].includes(simState)
-              ? 'bg-primary/[0.08] border-primary/60'
-              : 'bg-white/[0.04] border-white/10'
-          )}
-        >
-          <div className="space-y-2">
-            <div className="flex items-center justify-between">
-              <span className="w-6 h-6 rounded-full bg-black/55 text-foreground flex items-center justify-center text-[11px] font-mono font-bold">
-                2
-              </span>
-              {['pr_opened', 'merged', 'verified'].includes(simState) && (
-                <CheckCircle2 size={18} className="text-primary" />
-              )}
-            </div>
-            <h4 className="text-xs font-bold text-foreground">Station 2: PR &amp; Review Request</h4>
-            <p className="text-[11px] text-muted-foreground">
-              Opens PR targeting main and requests review from @{collaboratorReviewer || 'collaborator'} to arm the bypass event.
-            </p>
-          </div>
-
-          <div className="pt-2 border-t border-white/10">
-            {realPrResult ? (
-              <a
-                href={realPrResult.html_url}
-                target="_blank"
-                rel="noreferrer"
-                className="text-[10px] font-mono text-primary hover:underline flex items-center gap-1 font-bold"
-              >
-                PR #{realPrResult.number} on GitHub <ExternalLink size={10} />
-              </a>
-            ) : (
-              <span className="text-[10px] font-mono text-muted-foreground">
-                Reviewer: @{collaboratorReviewer || 'collaborator'}
-              </span>
-            )}
-          </div>
-        </div>
-
-        {/* Station 3: The YOLO Direct Merge */}
-        <div
-          className={cn(
-            'p-5 rounded-2xl border transition-all flex flex-col justify-between space-y-4',
-            ['merged', 'verified'].includes(simState)
-              ? 'bg-primary/[0.08] border-primary/60'
-              : 'bg-white/[0.04] border-white/10'
-          )}
-        >
-          <div className="space-y-2">
-            <div className="flex items-center justify-between">
-              <span className="w-6 h-6 rounded-full bg-black/55 text-foreground flex items-center justify-center text-[11px] font-mono font-bold">
-                3
-              </span>
-              {['merged', 'verified'].includes(simState) && (
-                <CheckCircle2 size={18} className="text-primary" />
-              )}
-            </div>
-            <h4 className="text-xs font-bold text-foreground">Station 3: YOLO Direct Merge</h4>
-            <p className="text-[11px] text-muted-foreground">
-              Directly merges PR into main without code review, firing the YOLO achievement webhook.
-            </p>
-          </div>
-
-          <div className="pt-2 border-t border-white/10">
-            <span className="text-[10px] font-mono text-muted-foreground block">
-              Result: Achievement Triggered
-            </span>
-          </div>
-        </div>
-      </div>
-
-      {/* ── 4. ACTION CONTROLS & REAL EXECUTION BUTTONS ── */}
-      <div className="p-6 rounded-3xl bg-white/[0.04] border border-white/10 shadow-xs space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div>
-            <h4 className="text-sm font-bold text-foreground">
-              {simState === 'idle'
-                ? 'Step 1: Create Branch & Open PR with Review Request'
+      {/* ── 3. CONNECTED DOPAMINE PIPELINE ── */}
+      <BadgeDopaminePipeline
+        badgeName="YOLO"
+        isRunning={isExecutingLive || simState === 'pr_opened' || simState === 'merged'}
+        isComplete={simState === 'verified'}
+        primaryCta={
+          simState === 'idle'
+            ? {
+                label: isExecutingLive
+                  ? 'Executing on GitHub...'
+                  : connectedUser
+                  ? '1-Click Create Real YOLO PR'
+                  : 'Connect & Execute Real PR',
+                onClick: handleRealStep1CreatePR,
+                loading: isExecutingLive,
+              }
+            : simState === 'pr_opened'
+            ? {
+                label: isExecutingLive ? 'Merging...' : 'Direct Merge without Review (YOLO)',
+                onClick: handleRealStep2MergePR,
+                loading: isExecutingLive,
+              }
+            : {
+                label: 'Claim & View YOLO Reward',
+                onClick: triggerStep3Verify,
+              }
+        }
+        steps={[
+          {
+            id: 'hotfix-branch',
+            title: 'Hotfix Branch',
+            description: `Creates branch ${branchName} and commits an atomic emergency patch.`,
+            status: simState !== 'idle' ? 'done' : isExecutingLive ? 'active' : 'next',
+            activeLabel: 'Committing...',
+            rewardLabel: 'Committed',
+          },
+          {
+            id: 'pr-review-request',
+            title: 'PR & Review Request',
+            description: `Opens PR targeting main and requests review from @${collaboratorReviewer || 'collaborator'}.`,
+            status:
+              ['merged', 'verified'].includes(simState)
+                ? 'done'
                 : simState === 'pr_opened'
-                ? 'Step 2: Execute YOLO Direct Merge into Main'
-                : 'Step 3: Direct YOLO Merge Completed!'}
-            </h4>
-            <p className="text-xs text-muted-foreground mt-0.5">
-              {simState === 'idle'
-                ? `Click below to create the hotfix branch and open PR with review requested from @${collaboratorReviewer || 'collaborator'}.`
-                : simState === 'pr_opened'
-                ? 'PR is open with review pending! Click below to merge it directly before any review is submitted.'
-                : 'Pull request merged! Review bypass event registered by GitHub.'}
-            </p>
-          </div>
+                ? 'active'
+                : 'idle',
+            activeLabel: 'Review Armed',
+            rewardLabel: realPrResult ? `PR #${realPrResult.number}` : 'PR Opened',
+            rewardHref: realPrResult?.html_url,
+          },
+          {
+            id: 'yolo-merge',
+            title: 'YOLO Direct Merge',
+            description: 'Directly merges PR into main without review, firing the YOLO webhook.',
+            status:
+              simState === 'verified'
+                ? 'done'
+                : simState === 'merged'
+                ? 'active'
+                : 'idle',
+            activeLabel: 'Merged',
+            rewardLabel: 'Badge Triggered',
+          },
+        ]}
+      />
 
-          <div className="flex items-center gap-2">
-            {simState === 'idle' && (
-              <button
-                onClick={handleRealStep1CreatePR}
-                disabled={isExecutingLive}
-                className="px-5 py-2.5 rounded-xl bg-[#101114] hover:bg-[#202228] text-white text-xs font-bold flex items-center gap-2 transition-all cursor-pointer shadow-xs disabled:opacity-50"
-              >
-                <Play size={14} className={cn(isExecutingLive && 'animate-spin')} />
-                <span>
-                  {isExecutingLive
-                    ? 'Executing on GitHub...'
-                    : connectedUser
-                    ? '1-Click Create Real YOLO PR'
-                    : 'Connect & Execute Real PR'}
-                </span>
-              </button>
-            )}
-
-            {simState === 'pr_opened' && (
-              <button
-                onClick={handleRealStep2MergePR}
-                disabled={isExecutingLive}
-                className="px-5 py-2.5 rounded-xl bg-primary hover:bg-[#65A30D] text-foreground text-xs font-black flex items-center gap-2 transition-all cursor-pointer shadow-xs disabled:opacity-50 animate-pulse"
-              >
-                <GitMerge size={14} />
-                <span>{isExecutingLive ? 'Merging...' : 'Direct Merge without Review (YOLO)'}</span>
-              </button>
-            )}
-
-            {['merged', 'verified'].includes(simState) && (
-              <button
-                onClick={triggerStep3Verify}
-                className="px-5 py-2.5 rounded-xl bg-primary text-primary-foreground border border-primary/60 text-xs font-black flex items-center gap-2 transition-all cursor-pointer shadow-xs"
-              >
-                <Trophy size={14} />
-                <span>Claim & View YOLO Reward</span>
-              </button>
-            )}
-
-            {simState !== 'idle' && (
-              <button
-                onClick={resetSimulation}
-                className="px-3 py-2 rounded-xl bg-white/[0.03] text-muted-foreground hover:text-foreground border border-white/10 text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer shadow-2xs"
-                title="Reset Workspace"
-              >
-                <RotateCcw size={13} />
-                <span>Reset</span>
-              </button>
-            )}
-          </div>
+      {!connectedUser && simState === 'idle' && (
+        <div className="px-4 py-2.5 rounded-2xl bg-white/[0.02] border border-white/10 flex items-center justify-between text-xs text-muted-foreground">
+          <span>Don&apos;t want to connect your account right now?</span>
+          <button
+            type="button"
+            onClick={handleRunMockSimulation}
+            disabled={isExecutingLive}
+            className="text-primary font-bold hover:underline cursor-pointer inline-flex items-center gap-1"
+          >
+            <span>Run Instant In-Browser Simulation</span>
+            <Zap size={12} />
+          </button>
         </div>
+      )}
 
-        {/* Optional Sandbox Simulation Mode */}
-        {!connectedUser && simState === 'idle' && (
-          <div className="pt-3 border-t border-white/10 flex items-center justify-between text-xs text-muted-foreground">
-            <span>Don't want to connect your account right now?</span>
-            <button
-              onClick={handleRunMockSimulation}
-              disabled={isExecutingLive}
-              className="text-primary font-bold hover:underline cursor-pointer flex items-center gap-1"
-            >
-              Run Instant In-Browser Simulation <Zap size={12} />
-            </button>
-          </div>
-        )}
-      </div>
-
-      {/* ── 5. LIVE TERMINAL & EXECUTION AUDIT LOG ── */}
-      <div className="p-5 rounded-3xl bg-black/55 text-foreground border border-[#202228] shadow-sm space-y-3 font-mono">
-        <div className="flex items-center justify-between pb-3 border-b border-[#202228] text-xs">
-          <div className="flex items-center gap-2">
-            <div className="flex gap-1.5">
-              <span className="w-2.5 h-2.5 rounded-full bg-[#EF4444]" />
-              <span className="w-2.5 h-2.5 rounded-full bg-[#F59E0B]" />
-              <span className="w-2.5 h-2.5 rounded-full bg-[#10B981]" />
-            </div>
-            <span className="text-[#8E9099] ml-2 text-[11px]">yolo-sandbox-terminal</span>
-          </div>
-          <span className="text-[10px] text-primary">
-            {isExecutingLive ? '● Live GitHub API Link' : '● Ready'}
-          </span>
-        </div>
-
-        <div className="space-y-1 text-xs max-h-56 overflow-y-auto">
-          <div className="text-muted-foreground">
-            # YOLO Qualification: Merging PR without code review
-          </div>
-          {logs.length === 0 ? (
-            <div className="text-[#8E9099] italic">
-              Terminal idle. Click "1-Click Create Real YOLO PR" to start the live execution pipeline.
-            </div>
-          ) : (
-            logs.map((log, i) => (
-              <div
-                key={i}
-                className={cn(
-                  'leading-relaxed break-all',
-                  log.type === 'cmd' && 'text-[#60A5FA]',
-                  log.type === 'success' && 'text-primary font-bold',
-                  log.type === 'error' && 'text-[#F87171] font-bold',
-                  log.type === 'info' && 'text-[#E5E7EB]'
-                )}
-              >
-                {log.text}
-              </div>
-            ))
-          )}
-        </div>
-      </div>
+      {/* ── 4. COLLAPSIBLE / AUTO-EXPANDING EXECUTION CONSOLE ── */}
+      <BadgeExecutionConsole
+        logs={logs}
+        runnerLabel={`yolo-sandbox-terminal · ${connectedUser ? connectedUser.githubUsername : targetUsername}/${activeRepoName}`}
+        isRunning={isExecutingLive || simState === 'pr_opened'}
+        isComplete={simState === 'verified'}
+        isConnected={Boolean(connectedUser)}
+        emptyPrompt='Click "1-Click Create Real YOLO PR" above to start the live execution pipeline.'
+        onReset={resetSimulation}
+      />
 
       {/* ── 6. REWARD CELEBRATION MODAL ── */}
       <BadgeRewardModal

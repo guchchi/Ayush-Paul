@@ -28,6 +28,10 @@ import {
   GitHubPullRequestResult,
 } from '../../../lib/gitglow/gitglow-github-executor';
 import { BadgeRewardModal } from '../../../components/gitglow/BadgeRewardModal';
+import {
+  BadgeDopaminePipeline,
+  BadgeExecutionConsole,
+} from '../../../components/gitglow/BadgeExecutionUI';
 
 interface PullSharkInteractiveSimulationProps {
   onCompleted?: () => void;
@@ -272,133 +276,62 @@ export const PullSharkInteractiveSimulation: React.FC<PullSharkInteractiveSimula
   };
 
   return (
-    <div className="space-y-6 text-left">
-      {/* ── 1. ACTIVE RUN STATUS OVERVIEW CARD ── */}
-      <div className="p-6 rounded-3xl bg-white/[0.04] border border-white/10 shadow-xs space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div className="flex items-center gap-3.5">
-            <div
-              className={cn(
-                'w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 shadow-2xs',
-                simState === 'verified'
-                  ? 'bg-primary text-primary-foreground'
-                  : simState === 'merged' || simState === 'pr_opened'
-                  ? 'bg-sky-500/15 text-sky-200'
-                  : 'bg-white/[0.03] border border-white/10 text-primary'
-              )}
-            >
-              {simState === 'verified' ? (
-                <Trophy size={24} />
-              ) : simState === 'merged' ? (
-                <GitMerge size={24} />
-              ) : (
-                <GitPullRequest size={24} />
-              )}
-            </div>
-
-            <div>
-              <div className="flex items-center gap-2">
-                <span className="text-sm font-extrabold text-foreground">
-                  {simState === 'idle' && 'Step 1: Open Real Pull Request on GitHub'}
-                  {simState === 'pr_opened' && `Pull Request #${prNumber} is Open on GitHub!`}
-                  {simState === 'merged' && `PR #${prNumber} Successfully Merged into Main!`}
-                  {simState === 'verified' && 'Pull Shark Achievement Unlocked! 🎉'}
-                </span>
-                <span
-                  className={cn(
-                    'px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase',
-                    simState === 'verified'
-                      ? 'bg-primary text-primary-foreground'
-                      : simState === 'merged'
-                      ? 'bg-emerald-500/15 text-emerald-300'
-                      : 'bg-primary/[0.08] text-primary border border-primary/25'
-                  )}
-                >
-                  {simState === 'idle' ? 'Ready to Start' : simState}
-                </span>
-              </div>
-              <p className="text-xs text-muted-foreground mt-1">
-                {simState === 'idle' && 'Click Station 1 below to stage your contributor card and open a PR.'}
-                {simState === 'pr_opened' && 'PR is waiting. Click "Merge PR into Main" to trigger Pull Shark.'}
-                {simState === 'merged' && 'PR merged! Click "Verify Webhook Telemetry" to claim your achievement.'}
-                {simState === 'verified' && `GitHub server has registered the merged PR for @${connectedUser?.githubUsername || targetUsername}.`}
-              </p>
-            </div>
+    <div className="space-y-4 text-left">
+      {/* ── 1. LIVE EXECUTION STATUS (Only shown once run starts or PR exists) ── */}
+      {(simState !== 'idle' || realPrResult) && (
+        <div className="p-4 rounded-2xl gitglow-glass-panel border flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5">
+            {simState === 'verified' ? (
+              <Trophy size={16} className="text-primary shrink-0" />
+            ) : (
+              <GitPullRequest size={16} className="text-amber-300 shrink-0" />
+            )}
+            <span className="text-xs font-bold text-foreground">
+              {simState === 'pr_opened' && `PR #${prNumber} is Open — ready to merge into main`}
+              {simState === 'merged' && `PR #${prNumber} Merged — verifying achievement trigger`}
+              {simState === 'verified' && 'Mission Complete · Pull Shark Qualified!'}
+            </span>
           </div>
 
-          {/* Real PR Link if available */}
           {realPrResult && (
             <a
               href={realPrResult.html_url}
               target="_blank"
               rel="noopener noreferrer"
-              className="h-9 px-4 rounded-xl bg-white/[0.03] border border-white/10 hover:border-primary/60 text-foreground text-xs font-bold inline-flex items-center justify-center gap-2 transition-all shadow-2xs whitespace-nowrap"
+              className="h-8 px-3 rounded-full bg-white/[0.05] border border-white/12 hover:border-primary/50 text-foreground text-xs font-semibold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap"
             >
-              <span>View PR #{realPrResult.number} on GitHub</span>
-              <ExternalLink size={12} />
+              <span>PR #{realPrResult.number}</span>
+              <ExternalLink size={11} />
             </a>
           )}
         </div>
+      )}
 
-        {isAlreadyEarned && simState === 'idle' && (
-          <div className="p-3.5 rounded-2xl bg-primary/[0.08] border border-primary/25 flex items-center justify-between gap-3 text-xs">
-            <div className="flex items-center gap-2 text-primary">
-              <CheckCircle2 size={16} className="text-primary shrink-0" />
-              <span>
-                <strong>Profile Status:</strong> You already unlocked Pull Shark on your GitHub profile! Merging PRs here will help you advance toward higher tier multipliers (x2, x16, x128).
-              </span>
+      {/* ── 2. CONNECT GITHUB PROMPT (Only shown when logged out) ── */}
+      {!connectedUser && (
+        <div className="p-4 rounded-2xl bg-white/[0.03] border border-white/10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <div className="w-9 h-9 rounded-xl bg-black/55 text-foreground flex items-center justify-center shrink-0">
+              <Github size={18} />
             </div>
-            <span className="px-2.5 py-0.5 rounded-full bg-primary text-primary-foreground text-[9.5px] font-mono font-black shrink-0 shadow-2xs">
-              YOU HAVE THIS
-            </span>
-          </div>
-        )}
-      </div>
-
-      {/* ── 2. GITHUB ACCOUNT CONNECTION BAR ── */}
-      <div className="p-5 rounded-3xl bg-white/[0.04] border border-white/10 shadow-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-        <div className="flex items-center gap-3.5">
-          <div className="w-11 h-11 rounded-2xl bg-black/55 text-foreground flex items-center justify-center shrink-0 shadow-xs">
-            <Github size={22} />
-          </div>
-          <div>
-            <div className="flex items-center gap-2">
-              <h4 className="text-xs font-bold text-foreground">
-                {connectedUser ? `Connected as @${connectedUser.githubUsername}` : 'Connect GitHub for Pull Shark'}
-              </h4>
-              {connectedUser && (
-                <span className="w-2 h-2 rounded-full bg-primary animate-pulse" />
-              )}
+            <div>
+              <div className="text-xs font-bold text-foreground">Connect GitHub for Real Execution</div>
+              <p className="text-[11px] text-muted-foreground">
+                1-click popup authorization. No passwords or tokens stored.
+              </p>
             </div>
-            <p className="text-[11px] text-muted-foreground mt-0.5">
-              {connectedUser
-                ? `Authorized sandbox: ${connectedUser.githubUsername}/${activeRepoName}. 1-click in-app execution enabled.`
-                : '1-click popup authorization. No passwords or tokens stored.'}
-            </p>
           </div>
+          <button
+            type="button"
+            onClick={handleConnectGitHub}
+            disabled={isConnecting}
+            className="h-9 px-4 rounded-full bg-white/[0.08] hover:bg-white/[0.14] border border-white/15 text-foreground text-xs font-bold inline-flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50"
+          >
+            <LogIn size={13} className={cn(isConnecting && 'animate-spin')} />
+            <span>{isConnecting ? 'Connecting...' : 'Connect GitHub'}</span>
+          </button>
         </div>
-
-        <div>
-          {connectedUser ? (
-            <button
-              onClick={handleDisconnect}
-              className="h-9 px-4 rounded-xl bg-white/[0.03] border border-white/10 hover:border-red-300 hover:text-red-600 text-xs font-bold inline-flex items-center gap-1.5 transition-all cursor-pointer shadow-2xs"
-            >
-              <LogOut size={13} />
-              <span>Disconnect</span>
-            </button>
-          ) : (
-            <button
-              onClick={handleConnectGitHub}
-              disabled={isConnecting}
-              className="h-10 px-5 rounded-full bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-bold inline-flex items-center gap-2 transition-all cursor-pointer shadow-md disabled:opacity-50 border border-[#D7FF36]/40"
-            >
-              <LogIn size={14} className={cn(isConnecting && 'animate-spin')} />
-              <span>{isConnecting ? 'Connecting...' : 'Connect GitHub Account'}</span>
-            </button>
-          )}
-        </div>
-      </div>
+      )}
 
       {authError && (
         <div className="p-3.5 rounded-2xl bg-rose-500/10 border border-rose-500/25 text-xs text-rose-300 flex items-center gap-2">
@@ -407,171 +340,106 @@ export const PullSharkInteractiveSimulation: React.FC<PullSharkInteractiveSimula
         </div>
       )}
 
-      {/* ── 3. VISUAL 3-STATION FLOW CONTROLLER ── */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5">
-        {/* Station 1 Card */}
-        <div
-          className={cn(
-            'p-5 rounded-2xl border transition-all flex flex-col justify-between space-y-4',
-            simState !== 'idle'
-              ? 'bg-primary/[0.08] border-primary/25'
-              : 'bg-white/[0.04] border-white/10 shadow-xs'
-          )}
-        >
-          <div className="space-y-1.5">
-            <div className="flex items-center justify-between">
-              <span className="text-[10px] font-mono font-bold text-primary uppercase">Station 01</span>
-              {simState !== 'idle' && <Check size={16} className="text-primary" />}
-            </div>
-            <h4 className="text-xs font-bold text-foreground">1. Open Contributor PR</h4>
-            <p className="text-[11px] text-muted-foreground leading-relaxed">
-              Creates a feature branch, commits contributor JSON card, and opens a Pull Request.
-            </p>
-          </div>
+      {/* ── 3. CONNECTED DOPAMINE PIPELINE ── */}
+      <BadgeDopaminePipeline
+        badgeName="Pull Shark"
+        isRunning={isExecutingLive || simState === 'pr_opened' || simState === 'merged'}
+        isComplete={simState === 'verified'}
+        primaryCta={
+          simState === 'idle'
+            ? {
+                label: connectedUser ? '1-Click Open Real PR' : 'Connect GitHub to Run',
+                onClick: connectedUser ? handleRealStep1CreatePR : handleConnectGitHub,
+                loading: isExecutingLive || isConnecting,
+              }
+            : simState === 'pr_opened'
+            ? {
+                label: `Merge PR #${prNumber}`,
+                onClick: handleRealStep2MergePR,
+                loading: isExecutingLive,
+              }
+            : simState === 'merged'
+            ? {
+                label: 'Verify Badge Trigger',
+                onClick: triggerStep3Verify,
+              }
+            : undefined
+        }
+        steps={[
+          {
+            id: 'open-pr',
+            title: 'Open Contributor PR',
+            description: 'Creates a feature branch, commits a contributor card, and opens a PR.',
+            status: simState !== 'idle' ? 'done' : isExecutingLive ? 'active' : 'next',
+            activeLabel: 'Opening PR...',
+            rewardLabel: `PR #${prNumber} Live`,
+            rewardHref: realPrResult?.html_url,
+            manualAction: {
+              label: simState === 'idle' ? 'Open Real PR' : `PR #${prNumber} Created`,
+              onClick: connectedUser ? handleRealStep1CreatePR : handleConnectGitHub,
+              disabled: simState !== 'idle' || isExecutingLive,
+              loading: isExecutingLive && simState === 'idle',
+            },
+          },
+          {
+            id: 'merge-pr',
+            title: 'Merge PR into Main',
+            description: 'Merges the PR into your default branch so GitHub counts it toward Pull Shark.',
+            status:
+              simState === 'merged' || simState === 'verified'
+                ? 'done'
+                : simState === 'pr_opened'
+                ? 'active'
+                : 'idle',
+            activeLabel: 'Ready to Merge',
+            rewardLabel: `PR #${prNumber} Merged`,
+            manualAction: {
+              label:
+                simState === 'pr_opened'
+                  ? 'Merge PR into Main'
+                  : simState === 'idle'
+                  ? 'Waiting for Step 1'
+                  : `PR #${prNumber} Merged`,
+              onClick: connectedUser ? handleRealStep2MergePR : () => {},
+              disabled: simState !== 'pr_opened' || isExecutingLive,
+              loading: isExecutingLive && simState === 'pr_opened',
+            },
+          },
+          {
+            id: 'webhook',
+            title: 'Webhook Telemetry',
+            description: 'Confirms merged PR ingestion with GitHub Achievement evaluation.',
+            status:
+              simState === 'verified'
+                ? 'done'
+                : simState === 'merged'
+                ? 'active'
+                : 'idle',
+            activeLabel: 'Ready to Verify',
+            rewardLabel: 'Badge Triggered',
+            manualAction: {
+              label: simState === 'verified' ? 'Webhook Verified' : 'Verify Trigger',
+              onClick: triggerStep3Verify,
+              disabled: simState !== 'merged',
+            },
+          },
+        ]}
+      />
 
-          <button
-            onClick={connectedUser ? handleRealStep1CreatePR : handleConnectGitHub}
-            disabled={simState !== 'idle' || isExecutingLive}
-            className="w-full h-10 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-bold flex items-center justify-center gap-2 transition-all cursor-pointer disabled:opacity-50 shadow-xs"
-          >
-            <GitPullRequest size={13} className={cn(isExecutingLive && 'animate-spin')} />
-            <span>
-              {simState === 'idle'
-                ? connectedUser
-                  ? 'Execute: Open Real PR'
-                  : 'Connect GitHub to Execute'
-                : `PR #${prNumber} Created ✓`}
-            </span>
-          </button>
-        </div>
-
-        {/* Station 2 Card */}
-        <div
-          className={cn(
-            'p-5 rounded-2xl border transition-all flex flex-col justify-between space-y-4',
-            simState === 'merged' || simState === 'verified'
-              ? 'bg-primary/[0.08] border-primary/25'
-              : simState === 'pr_opened'
-              ? 'bg-sky-500/10 border-blue-300 ring-2 ring-blue-300/50 shadow-md'
-              : 'bg-white/[0.04] border-white/10 opacity-60'
-          )}
-        >
-          <div className="space-y-1.5">
-            <div className="flex items-center justify-between">
-              <span className="text-[10px] font-mono font-bold text-primary uppercase">Station 02</span>
-              {(simState === 'merged' || simState === 'verified') && (
-                <Check size={16} className="text-primary" />
-              )}
-            </div>
-            <h4 className="text-xs font-bold text-foreground">2. Merge PR into Main</h4>
-            <p className="text-[11px] text-muted-foreground leading-relaxed">
-              Merges the Pull Request into default branch. Only merged PRs qualify for Pull Shark.
-            </p>
-          </div>
-
-          <button
-            onClick={connectedUser ? handleRealStep2MergePR : () => {}}
-            disabled={simState !== 'pr_opened' || isExecutingLive}
-            className="w-full h-10 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-bold flex items-center justify-center gap-2 transition-all cursor-pointer disabled:bg-white/[0.04] disabled:text-muted-foreground/70 disabled:border disabled:border-white/10 disabled:cursor-not-allowed shadow-xs"
-          >
-            <GitMerge size={14} />
-            <span>
-              {simState === 'pr_opened'
-                ? 'Merge PR into Main'
-                : simState === 'idle'
-                ? 'Waiting for Step 1'
-                : `PR #${prNumber} Merged ✓`}
-            </span>
-          </button>
-        </div>
-
-        {/* Station 3 Card */}
-        <div
-          className={cn(
-            'p-5 rounded-2xl border transition-all flex flex-col justify-between space-y-4',
-            simState === 'verified'
-              ? 'bg-primary/[0.08] border-primary/25'
-              : simState === 'merged'
-              ? 'bg-white/[0.04] border-primary/60 ring-2 ring-[#84CC16]/40 shadow-md'
-              : 'bg-white/[0.04] border-white/10 opacity-60'
-          )}
-        >
-          <div className="space-y-1.5">
-            <div className="flex items-center justify-between">
-              <span className="text-[10px] font-mono font-bold text-primary uppercase">Station 03</span>
-              {simState === 'verified' && <Check size={16} className="text-primary" />}
-            </div>
-            <h4 className="text-xs font-bold text-foreground">3. Webhook Telemetry</h4>
-            <p className="text-[11px] text-muted-foreground leading-relaxed">
-              Verifies event duration with GitHub Achievement ingestion.
-            </p>
-          </div>
-
-          <button
-            onClick={triggerStep3Verify}
-            disabled={simState !== 'merged'}
-            className="w-full h-10 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-bold flex items-center justify-center gap-2 transition-all cursor-pointer disabled:bg-white/[0.04] disabled:text-muted-foreground/70 disabled:border disabled:border-white/10 disabled:cursor-not-allowed shadow-xs"
-          >
-            <Shield size={13} />
-            <span>
-              {simState === 'verified'
-                ? 'Webhook Verified! ✓'
-                : 'Verify Badge Trigger'}
-            </span>
-          </button>
-        </div>
-      </div>
-
-      {/* ── 4. REAL EXECUTION LOG CONSOLE ── */}
-      <div className="p-5 rounded-3xl bg-black/55 text-foreground border border-[#23262D] space-y-3 shadow-md">
-        <div className="flex items-center justify-between pb-2 border-b border-[#23262D]">
-          <div className="flex items-center gap-2">
-            <span className="w-2.5 h-2.5 rounded-full bg-red-500/80" />
-            <span className="w-2.5 h-2.5 rounded-full bg-amber-500/100/80" />
-            <span className="w-2.5 h-2.5 rounded-full bg-emerald-500/100/80" />
-            <span className="text-[11px] font-mono text-muted-foreground/80 ml-1">
-              gitglow-runner@{connectedUser ? connectedUser.githubUsername : targetUsername}:{activeRepoName}
-            </span>
-          </div>
-
-          {logs.length > 0 && (
-            <button
-              onClick={resetSimulation}
-              className="text-[10px] font-mono text-muted-foreground/80 hover:text-white flex items-center gap-1 cursor-pointer"
-            >
-              <RotateCcw size={10} />
-              <span>Reset</span>
-            </button>
-          )}
-        </div>
-
-        <div className="h-44 overflow-y-auto font-mono text-[11px] leading-relaxed space-y-1.5 text-slate-300">
-          {logs.length === 0 ? (
-            <div className="text-muted-foreground py-6 text-center">
-              {connectedUser
-                ? 'Click "Execute: Open Real PR" above to start live Pull Shark execution!'
-                : 'Connect your GitHub account above to begin.'}
-            </div>
-          ) : (
-            logs.map((log, i) => (
-              <div
-                key={i}
-                className={cn(
-                  log.type === 'cmd'
-                    ? 'text-emerald-400 font-bold'
-                    : log.type === 'success'
-                    ? 'text-[#D7FF36] font-bold'
-                    : log.type === 'error'
-                    ? 'text-rose-400'
-                    : 'text-muted-foreground/80'
-                )}
-              >
-                {log.text}
-              </div>
-            ))
-          )}
-        </div>
-      </div>
+      {/* ── 4. COLLAPSIBLE / AUTO-EXPANDING EXECUTION CONSOLE ── */}
+      <BadgeExecutionConsole
+        logs={logs}
+        runnerLabel={`gitglow-runner@${connectedUser ? connectedUser.githubUsername : targetUsername}:${activeRepoName}`}
+        isRunning={isExecutingLive || simState === 'pr_opened' || simState === 'merged'}
+        isComplete={simState === 'verified'}
+        isConnected={Boolean(connectedUser)}
+        emptyPrompt={
+          connectedUser
+            ? 'Click "1-Click Open Real PR" above to start live Pull Shark execution.'
+            : 'Connect your GitHub account above to begin.'
+        }
+        onReset={resetSimulation}
+      />
 
       {/* ── 5. CELEBRATORY BADGE REWARD MODAL ── */}
       <BadgeRewardModal

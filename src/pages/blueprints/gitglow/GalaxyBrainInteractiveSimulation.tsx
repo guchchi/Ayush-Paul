@@ -31,6 +31,10 @@ import {
   GalaxyDiscussionResult,
 } from '../../../lib/gitglow/gitglow-github-executor';
 import { BadgeRewardModal } from '../../../components/gitglow/BadgeRewardModal';
+import {
+  BadgeDopaminePipeline,
+  BadgeExecutionConsole,
+} from '../../../components/gitglow/BadgeExecutionUI';
 
 interface GalaxyBrainInteractiveSimulationProps {
   onCompleted?: () => void;
@@ -541,105 +545,95 @@ export const GalaxyBrainInteractiveSimulation: React.FC<GalaxyBrainInteractiveSi
         </div>
       )}
 
-      {/* ── 4. ACTION CONTROLS & REAL EXECUTION BUTTONS ── */}
-      <div className="p-6 rounded-3xl bg-white/[0.04] border border-white/10 shadow-xs space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div>
-            <h4 className="text-sm font-bold text-foreground">
-              {simState === 'idle'
-                ? `Step 1: Open Community Discussion (Solution ${acceptedCount + 1} of 2)`
+      {/* ── 4. CONNECTED DOPAMINE PIPELINE ── */}
+      <BadgeDopaminePipeline
+        badgeName="Galaxy Brain"
+        isRunning={isExecutingLive || simState !== 'idle'}
+        isComplete={simState === 'verified'}
+        headerMeta={
+          <span className="px-2 py-0.5 rounded-full bg-violet-500/15 border border-violet-500/30 text-[10px] font-mono font-bold text-violet-300">
+            {acceptedCount}/2 Accepted
+          </span>
+        }
+        primaryCta={
+          simState === 'idle'
+            ? {
+                label: isExecutingLive
+                  ? 'Creating Discussion...'
+                  : `1-Click Create Q&A (${acceptedCount + 1}/2)`,
+                onClick: handleCreateDiscussion,
+                loading: isExecutingLive,
+              }
+            : simState === 'discussion_created'
+            ? {
+                label: isExecutingLive ? 'Submitting...' : 'Submit Verified Solution',
+                onClick: handleSubmitAnswer,
+                loading: isExecutingLive,
+              }
+            : simState === 'answer_submitted'
+            ? {
+                label: isExecutingLive ? 'Marking Answer...' : '1-Click Bot Accepts Answer',
+                onClick: handleMarkAccepted,
+                loading: isExecutingLive,
+              }
+            : simState === 'answer_accepted' && acceptedCount < 2
+            ? {
+                label: 'Start Solution 2 (Qualify)',
+                onClick: handleStartRound2,
+              }
+            : {
+                label: 'Claim & View Certificate',
+                onClick: () => setShowRewardModal(true),
+              }
+        }
+        steps={[
+          {
+            id: 'open-qa',
+            title: 'Open Q&A Discussion',
+            description: 'Bot opens a real technical question on the community hub.',
+            status:
+              simState !== 'idle'
+                ? 'done'
+                : isExecutingLive
+                ? 'active'
+                : 'next',
+            activeLabel: 'Creating...',
+            rewardLabel: activeDiscussion
+              ? `#${activeDiscussion.discussionNumber} Live`
+              : 'Opened',
+            rewardHref: activeDiscussion?.discussionUrl,
+          },
+          {
+            id: 'submit-answer',
+            title: 'Submit Solution',
+            description: 'Posts your verified technical solution to the discussion.',
+            status:
+              simState === 'answer_submitted' ||
+              simState === 'answer_accepted' ||
+              simState === 'verified'
+                ? 'done'
                 : simState === 'discussion_created'
-                ? 'Step 2: Submit Solution to Discussion'
-                : simState === 'answer_submitted'
-                ? 'Step 3: Bot Marks Answer as Accepted'
-                : simState === 'answer_accepted'
-                ? 'Round 1 Complete! Ready for Round 2'
-                : 'Galaxy Brain Milestone Qualified!'}
-            </h4>
-            <p className="text-xs text-muted-foreground mt-0.5">
-              {simState === 'idle'
-                ? 'Click below to have the bot open an authentic technical question on the community hub.'
-                : simState === 'discussion_created'
-                ? 'Review your solution above and submit it directly to the discussion.'
-                : simState === 'answer_submitted'
-                ? 'Solution posted! Click below to have the bot maintainer accept your answer.'
-                : simState === 'answer_accepted'
-                ? '1 solution accepted! Complete the second solution to claim your badge.'
-                : 'All 2 accepted answers registered! Click Claim to view your certificate.'}
-            </p>
-          </div>
-
-          <div className="flex items-center gap-2">
-            {simState === 'idle' && (
-              <button
-                onClick={handleCreateDiscussion}
-                disabled={isExecutingLive}
-                className="px-5 py-2.5 rounded-xl bg-[#101114] hover:bg-[#202228] text-white text-xs font-bold flex items-center gap-2 transition-all cursor-pointer shadow-xs disabled:opacity-50"
-              >
-                <Play size={14} className={cn(isExecutingLive && 'animate-spin')} />
-                <span>
-                  {isExecutingLive
-                    ? 'Creating Discussion...'
-                    : `1-Click Create Q&A Discussion (${acceptedCount + 1}/2)`}
-                </span>
-              </button>
-            )}
-
-            {simState === 'discussion_created' && (
-              <button
-                onClick={handleSubmitAnswer}
-                disabled={isExecutingLive}
-                className="px-5 py-2.5 rounded-xl bg-[#7C3AED] hover:bg-[#6D28D9] text-white text-xs font-bold flex items-center gap-2 transition-all cursor-pointer shadow-xs disabled:opacity-50"
-              >
-                <MessageSquare size={14} />
-                <span>{isExecutingLive ? 'Submitting to GitHub...' : 'Submit Verified Solution'}</span>
-              </button>
-            )}
-
-            {simState === 'answer_submitted' && (
-              <button
-                onClick={handleMarkAccepted}
-                disabled={isExecutingLive}
-                className="px-5 py-2.5 rounded-xl bg-primary hover:bg-[#65A30D] text-foreground text-xs font-black flex items-center gap-2 transition-all cursor-pointer shadow-xs disabled:opacity-50 animate-pulse"
-              >
-                <CheckCircle2 size={14} />
-                <span>{isExecutingLive ? 'Marking Answer...' : '1-Click Bot Accepts Answer'}</span>
-              </button>
-            )}
-
-            {simState === 'answer_accepted' && acceptedCount < 2 && (
-              <button
-                onClick={handleStartRound2}
-                className="px-5 py-2.5 rounded-xl bg-[#7C3AED] hover:bg-[#6D28D9] text-white text-xs font-bold flex items-center gap-2 transition-all cursor-pointer shadow-xs"
-              >
-                <span>Start Solution 2 (Qualify for Galaxy Brain)</span>
-                <ArrowRight size={14} />
-              </button>
-            )}
-
-            {simState === 'verified' && (
-              <button
-                onClick={() => setShowRewardModal(true)}
-                className="px-5 py-2.5 rounded-xl bg-primary hover:bg-[#C9F227] text-foreground border border-primary/60 text-xs font-black flex items-center gap-2 transition-all cursor-pointer shadow-xs"
-              >
-                <Trophy size={14} />
-                <span>Claim & View Galaxy Brain</span>
-              </button>
-            )}
-
-            {simState !== 'idle' && (
-              <button
-                onClick={handleReset}
-                className="px-3 py-2 rounded-xl bg-white/[0.03] text-muted-foreground hover:text-foreground border border-white/10 text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer shadow-2xs"
-                title="Reset Workspace"
-              >
-                <RotateCcw size={13} />
-                <span>Reset</span>
-              </button>
-            )}
-          </div>
-        </div>
-      </div>
+                ? 'active'
+                : 'idle',
+            activeLabel: 'Ready to Post',
+            rewardLabel: 'Posted',
+          },
+          {
+            id: 'accept-answer',
+            title: 'Accepted Answer',
+            description: 'Bot marks your answer as Accepted (2 rounds unlock Galaxy Brain).',
+            status:
+              simState === 'verified'
+                ? 'done'
+                : simState === 'answer_submitted' || simState === 'answer_accepted'
+                ? 'active'
+                : 'idle',
+            activeLabel:
+              simState === 'answer_accepted' ? '1/2 Accepted' : 'Ready to Accept',
+            rewardLabel: '2/2 Accepted',
+          },
+        ]}
+      />
 
       {/* ── 5. CLEAN REASSURING DELIVERY NOTICE (When Verified) ── */}
       {simState === 'verified' && (
@@ -651,7 +645,7 @@ export const GalaxyBrainInteractiveSimulation: React.FC<GalaxyBrainInteractiveSi
             <div className="space-y-1">
               <div className="flex items-center gap-2 flex-wrap">
                 <h4 className="text-sm font-extrabold text-foreground">All Done! 2/2 Solutions Accepted</h4>
-                <span className="px-2 py-0.5 rounded-full bg-violet-200 text-violet-200 text-[10px] font-mono font-bold uppercase">
+                <span className="px-2 py-0.5 rounded-full bg-violet-500/20 text-violet-200 border border-violet-500/30 text-[10px] font-mono font-bold uppercase">
                   Galaxy Brain Qualified
                 </span>
               </div>
@@ -675,48 +669,16 @@ export const GalaxyBrainInteractiveSimulation: React.FC<GalaxyBrainInteractiveSi
         </div>
       )}
 
-      {/* ── 6. LIVE TERMINAL & EXECUTION AUDIT LOG ── */}
-      <div className="p-5 rounded-3xl bg-black/55 text-foreground border border-[#202228] shadow-sm space-y-3 font-mono">
-        <div className="flex items-center justify-between pb-3 border-b border-[#202228] text-xs">
-          <div className="flex items-center gap-2">
-            <div className="flex gap-1.5">
-              <span className="w-2.5 h-2.5 rounded-full bg-[#EF4444]" />
-              <span className="w-2.5 h-2.5 rounded-full bg-[#F59E0B]" />
-              <span className="w-2.5 h-2.5 rounded-full bg-[#10B981]" />
-            </div>
-            <span className="text-[#8E9099] font-bold">gitglow-galaxy-terminal</span>
-          </div>
-          <span className="text-[10px] text-[#7C3AED]">
-            {isExecutingLive ? '● EXECUTING GRAPHQL...' : '● IDLE'}
-          </span>
-        </div>
-
-        <div className="space-y-1.5 text-xs max-h-48 overflow-y-auto">
-          <div className="text-muted-foreground">
-            # Galaxy Brain: GitHub Discussions Accepted Solution Pipeline via GraphQL
-          </div>
-          {logs.length === 0 ? (
-            <div className="text-[#8E9099] italic">
-              Terminal idle. Click &quot;1-Click Create Q&amp;A Discussion&quot; to begin Round 1.
-            </div>
-          ) : (
-            logs.map((log, i) => (
-              <div
-                key={i}
-                className={cn(
-                  'leading-relaxed break-all',
-                  log.type === 'cmd' && 'text-[#60A5FA]',
-                  log.type === 'success' && 'text-primary font-bold',
-                  log.type === 'error' && 'text-[#F87171] font-bold',
-                  log.type === 'info' && 'text-[#E5E7EB]'
-                )}
-              >
-                {log.text}
-              </div>
-            ))
-          )}
-        </div>
-      </div>
+      {/* ── 6. COLLAPSIBLE / AUTO-EXPANDING EXECUTION CONSOLE ── */}
+      <BadgeExecutionConsole
+        logs={logs}
+        runnerLabel="gitglow-galaxy-terminal · graphql-discussions"
+        isRunning={isExecutingLive}
+        isComplete={simState === 'verified'}
+        isConnected={Boolean(connectedUser)}
+        emptyPrompt='Click "1-Click Create Q&A (1/2)" above to begin Round 1.'
+        onReset={handleReset}
+      />
 
       {/* ── 7. REWARD CELEBRATION MODAL ── */}
       <BadgeRewardModal
