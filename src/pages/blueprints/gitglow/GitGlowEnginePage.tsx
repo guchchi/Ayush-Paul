@@ -22,6 +22,7 @@ import {
   LogOut,
   PanelLeftClose,
   PanelLeftOpen,
+  Code2,
 } from 'lucide-react';
 import { cn } from '../../../lib/utils';
 import { GITHUB_BADGES } from '../../../data/gitglow/github-badges';
@@ -65,7 +66,8 @@ export const GitGlowEnginePage: React.FC = () => {
     logoutGitHub,
   } = useGitGlowStore();
 
-  const [activeTab, setActiveTab] = useState<'sandbox' | 'terminal' | 'actions'>('sandbox');
+  const [showCliDrawer, setShowCliDrawer] = useState<boolean>(false);
+  const [cliDrawerTab, setCliDrawerTab] = useState<'terminal' | 'actions'>('terminal');
   const [showLearnModal, setShowLearnModal] = useState<boolean>(false);
   const [showSlaInfoModal, setShowSlaInfoModal] = useState<boolean>(false);
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
@@ -720,7 +722,6 @@ export const GitGlowEnginePage: React.FC = () => {
                   type="button"
                   disabled={quickdrawRunning}
                   onClick={() => {
-                    setActiveTab('sandbox');
                     setQuickdrawRunTrigger((n) => n + 1);
                   }}
                   className="h-9 px-4 rounded-full bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-bold inline-flex items-center gap-1.5 transition-all cursor-pointer shadow-[0_0_20px_rgba(209,243,77,0.22)] disabled:opacity-50"
@@ -743,39 +744,28 @@ export const GitGlowEnginePage: React.FC = () => {
             </div>
           </div>
 
-          {/* Slim Mode Strip + 1-Line Trust Note */}
+          {/* Slim Trust Note + Subtle Developer Escape Hatch */}
           <div className="flex flex-wrap items-center justify-between gap-3 px-1">
             <span className="text-[11px] text-muted-foreground font-code inline-flex items-center gap-1.5">
               <Shield size={12} className="text-primary shrink-0" />
               Only touches your sandbox repo · No stored tokens
             </span>
 
-            <div className="flex items-center gap-1 p-0.5 rounded-full bg-white/[0.03] border border-white/10">
-              {[
-                { id: 'sandbox', label: '1-Click' },
-                { id: 'terminal', label: 'Terminal CLI' },
-                { id: 'actions', label: 'GitHub Action' },
-              ].map((tab) => (
-                <button
-                  key={tab.id}
-                  type="button"
-                  onClick={() => setActiveTab(tab.id as typeof activeTab)}
-                  className={cn(
-                    'px-3 py-1 rounded-full text-[11px] font-semibold transition-all cursor-pointer whitespace-nowrap',
-                    activeTab === tab.id
-                      ? 'bg-white/12 text-foreground'
-                      : 'text-muted-foreground hover:text-foreground'
-                  )}
-                >
-                  {tab.label}
-                </button>
-              ))}
-            </div>
+            <button
+              type="button"
+              onClick={() => {
+                setCliDrawerTab('terminal');
+                setShowCliDrawer(true);
+              }}
+              className="px-3 py-1 rounded-full bg-white/[0.03] hover:bg-white/[0.08] border border-white/10 text-[11px] font-medium text-muted-foreground hover:text-foreground inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+            >
+              <Code2 size={12} className="text-primary/80" />
+              <span>CLI &amp; Action</span>
+            </button>
           </div>
 
-          {/* ─── TAB 1: Interactive Sandbox ─── */}
-          {activeTab === 'sandbox' && (
-            <div className="space-y-4">
+          {/* ─── PRIMARY 1-CLICK EXECUTION ─── */}
+          <div className="space-y-4">
               {activeBadge.id === 'quickdraw' ? (
                 <QuickdrawInteractiveSimulation
                   autoRunSignal={quickdrawRunTrigger}
@@ -885,61 +875,7 @@ export const GitGlowEnginePage: React.FC = () => {
                   </div>
                 </div>
               )}
-            </div>
-          )}
-
-          {/* ─── TAB 2: Terminal Script ─── */}
-          {activeTab === 'terminal' && (
-            <div className="p-6 rounded-3xl gitglow-glass-panel border space-y-4">
-              <div className="flex items-center justify-between">
-                <span className="text-xs text-muted-foreground">
-                  Run directly in terminal (requires Git and GitHub CLI):
-                </span>
-                <button
-                  type="button"
-                  onClick={() =>
-                    handleCopy(
-                      automationBlueprint?.terminalScript(effectiveUsername, testRepoName) || '',
-                      'termScript'
-                    )
-                  }
-                  className="px-3 py-1 rounded-full bg-primary/10 border border-primary/25 text-xs font-bold text-primary inline-flex items-center gap-1.5 cursor-pointer"
-                >
-                  {copiedKey === 'termScript' ? <Check size={13} /> : <Copy size={13} />}
-                  <span>{copiedKey === 'termScript' ? 'Copied!' : 'Copy Script'}</span>
-                </button>
-              </div>
-              <pre className="p-4 rounded-2xl bg-black/55 border border-white/10 text-emerald-300 font-code text-xs leading-relaxed overflow-x-auto select-all">
-                {automationBlueprint?.terminalScript(effectiveUsername, testRepoName) ||
-                  `# Standard Git Flow\ngit switch -c feat/${activeBadge.id}\ngit commit -m "feat: complete ${activeBadge.name}"\ngh pr merge --auto --merge`}
-              </pre>
-            </div>
-          )}
-
-          {/* ─── TAB 3: GitHub Action YAML ─── */}
-          {activeTab === 'actions' && (
-            <div className="p-6 rounded-3xl gitglow-glass-panel border space-y-4">
-              <div className="flex items-center justify-between">
-                <span className="text-xs text-muted-foreground">
-                  Workflow path:{' '}
-                  <code className="font-code text-foreground">
-                    {automationBlueprint?.actionFile || '.github/workflows/auto-merge.yml'}
-                  </code>
-                </span>
-                <button
-                  type="button"
-                  onClick={() => handleCopy(automationBlueprint?.actionCode || '', 'yamlScript')}
-                  className="px-3 py-1 rounded-full bg-primary/10 border border-primary/25 text-xs font-bold text-primary inline-flex items-center gap-1.5 cursor-pointer"
-                >
-                  {copiedKey === 'yamlScript' ? <Check size={13} /> : <Copy size={13} />}
-                  <span>{copiedKey === 'yamlScript' ? 'Copied!' : 'Copy YAML'}</span>
-                </button>
-              </div>
-              <pre className="p-4 rounded-2xl bg-black/55 border border-white/10 text-foreground/90 font-code text-xs leading-relaxed overflow-x-auto select-all">
-                {automationBlueprint?.actionCode || '# No custom Action required for this badge.'}
-              </pre>
-            </div>
-          )}
+          </div>
 
         </main>
       </div>
@@ -952,9 +888,136 @@ export const GitGlowEnginePage: React.FC = () => {
         pedagogy={pedagogy}
         onGoToExecution={() => {
           setShowLearnModal(false);
-          setActiveTab('sandbox');
         }}
       />
+
+      {/* Developer CLI & GitHub Action Drawer */}
+      {showCliDrawer && (
+        <div
+          className="fixed inset-0 z-50 bg-black/70 backdrop-blur-md flex items-center justify-center p-4"
+          onClick={() => setShowCliDrawer(false)}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-2xl rounded-3xl bg-[#0B0E11]/95 border border-white/12 shadow-2xl p-6 space-y-5"
+          >
+            <div className="flex items-center justify-between gap-3">
+              <div className="flex items-center gap-2.5">
+                <div className="w-8 h-8 rounded-xl bg-primary/15 border border-primary/30 text-primary flex items-center justify-center">
+                  <Terminal size={15} />
+                </div>
+                <div>
+                  <h3 className="text-sm font-bold text-foreground">
+                    Developer Execution · {activeBadge.name}
+                  </h3>
+                  <p className="text-[11px] text-muted-foreground">
+                    Prefer running locally or via CI? Copy and run in your sandbox repo.
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowCliDrawer(false)}
+                className="w-8 h-8 rounded-full bg-white/[0.05] hover:bg-white/[0.1] border border-white/10 text-muted-foreground hover:text-foreground flex items-center justify-center cursor-pointer"
+                aria-label="Close developer drawer"
+              >
+                <X size={14} />
+              </button>
+            </div>
+
+            {/* Mode Switcher inside Drawer */}
+            <div className="flex items-center justify-between gap-3 flex-wrap">
+              <div className="inline-flex items-center gap-1 p-0.5 rounded-full bg-white/[0.04] border border-white/10">
+                <button
+                  type="button"
+                  onClick={() => setCliDrawerTab('terminal')}
+                  className={cn(
+                    'px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer',
+                    cliDrawerTab === 'terminal'
+                      ? 'bg-white/12 text-foreground'
+                      : 'text-muted-foreground hover:text-foreground'
+                  )}
+                >
+                  Terminal CLI
+                </button>
+                {automationBlueprint?.actionCode && (
+                  <button
+                    type="button"
+                    onClick={() => setCliDrawerTab('actions')}
+                    className={cn(
+                      'px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all cursor-pointer',
+                      cliDrawerTab === 'actions'
+                        ? 'bg-white/12 text-foreground'
+                        : 'text-muted-foreground hover:text-foreground'
+                    )}
+                  >
+                    GitHub Action
+                  </button>
+                )}
+              </div>
+
+              <button
+                type="button"
+                onClick={() =>
+                  handleCopy(
+                    cliDrawerTab === 'terminal'
+                      ? automationBlueprint?.terminalScript(effectiveUsername, testRepoName) ||
+                          `# Standard Git Flow\ngit switch -c feat/${activeBadge.id}\ngit commit -m "feat: complete ${activeBadge.name}"\ngh pr merge --auto --merge`
+                      : automationBlueprint?.actionCode || '',
+                    cliDrawerTab === 'terminal' ? 'termScript' : 'yamlScript'
+                  )
+                }
+                className="h-8 px-3.5 rounded-full bg-primary/15 hover:bg-primary/25 border border-primary/30 text-xs font-bold text-primary inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+              >
+                {copiedKey === (cliDrawerTab === 'terminal' ? 'termScript' : 'yamlScript') ? (
+                  <>
+                    <Check size={13} />
+                    <span>Copied!</span>
+                  </>
+                ) : (
+                  <>
+                    <Copy size={13} />
+                    <span>{cliDrawerTab === 'terminal' ? 'Copy CLI Script' : 'Copy YAML'}</span>
+                  </>
+                )}
+              </button>
+            </div>
+
+            {cliDrawerTab === 'actions' && automationBlueprint?.actionFile && (
+              <div className="text-[11px] text-muted-foreground">
+                Save to{' '}
+                <code className="px-1.5 py-0.5 rounded bg-white/[0.06] font-code text-foreground">
+                  {automationBlueprint.actionFile}
+                </code>
+              </div>
+            )}
+
+            <pre className="p-4 rounded-2xl bg-black/70 border border-white/10 text-emerald-300 font-code text-xs leading-relaxed overflow-x-auto max-h-72 select-all">
+              {cliDrawerTab === 'terminal'
+                ? automationBlueprint?.terminalScript(effectiveUsername, testRepoName) ||
+                  `# Standard Git Flow\ngit switch -c feat/${activeBadge.id}\ngit commit -m "feat: complete ${activeBadge.name}"\ngh pr merge --auto --merge`
+                : automationBlueprint?.actionCode || '# No custom Action required for this badge.'}
+            </pre>
+
+            <div className="flex flex-wrap items-center justify-between gap-3 pt-1 border-t border-white/10">
+              <span className="text-[11px] text-muted-foreground">
+                Requires Git &amp; GitHub CLI (<code className="font-code text-foreground/80">gh</code>)
+              </span>
+              <button
+                type="button"
+                onClick={() => {
+                  setAllStepsForBadge(activeBadge.id, true);
+                  setShowCliDrawer(false);
+                }}
+                className="h-9 px-4 rounded-full bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+              >
+                <CheckCheck size={13} />
+                <span>I ran it — Mark Completed</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Dark Glass 24h–72h SLA Dialog */}
       {showSlaInfoModal && (
