@@ -38,6 +38,7 @@ import { GalaxyBrainInteractiveSimulation } from './GalaxyBrainInteractiveSimula
 import { StarstruckInteractiveSimulation } from './StarstruckInteractiveSimulation';
 import { PublicSponsorInteractiveSimulation } from './PublicSponsorInteractiveSimulation';
 import { BadgeLearningModal } from '../../../components/gitglow/BadgeLearningModal';
+import { BadgeEngineView } from '../../../components/gitglow/BadgeEngineView';
 import { GitGlowLogo } from '../../../components/gitglow/GitGlowLogo';
 import '../../../components/gitglow/gitglow-theme.css';
 
@@ -64,7 +65,10 @@ export const GitGlowEnginePage: React.FC = () => {
     connectedUser,
     setConnectedUser,
     logoutGitHub,
+    badgeJobs,
   } = useGitGlowStore();
+
+  const [isConnectingGitHub, setIsConnectingGitHub] = useState<boolean>(false);
 
   const [showCliDrawer, setShowCliDrawer] = useState<boolean>(false);
   const [cliDrawerTab, setCliDrawerTab] = useState<'terminal' | 'actions'>('terminal');
@@ -117,12 +121,15 @@ export const GitGlowEnginePage: React.FC = () => {
 
   const handleSwitchAccount = async () => {
     setIsAccountMenuOpen(false);
+    setIsConnectingGitHub(true);
     try {
       const user = await connectGitHubForGitGlow();
       setConnectedUser(user);
     } catch (err: any) {
       console.error('[GitGlow Auth Error]', err);
-      alert(err.message || 'Failed to switch GitHub account.');
+      alert(err.message || 'Failed to connect GitHub account.');
+    } finally {
+      setIsConnectingGitHub(false);
     }
   };
 
@@ -638,118 +645,33 @@ export const GitGlowEnginePage: React.FC = () => {
         </aside>
 
         {/* ─── MAIN WORKSPACE (Expands smoothly when sidebar collapses) ─── */}
-        <main className="flex-1 min-w-0 w-full order-1 lg:order-2 space-y-5">
-          {/* Compact Active Badge Hero Glass Card */}
-          <div className="p-4 sm:p-5 rounded-3xl gitglow-glass-panel border flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div className="flex items-center gap-3.5 min-w-0">
-              <div className="size-12 sm:size-14 rounded-full gitglow-medal-stage flex items-center justify-center shrink-0">
-                <img
-                  src={activeBadge.image}
-                  alt={activeBadge.name}
-                  className="size-9 sm:size-10 object-contain drop-shadow-[0_6px_12px_rgba(0,0,0,0.5)]"
-                />
-              </div>
-              <div className="min-w-0">
-                <div className="flex flex-wrap items-center gap-2">
-                  <h1 className="text-xl sm:text-2xl font-extrabold font-heading text-foreground tracking-tight">
-                    {activeBadge.name}{' '}
-                    <span className="font-editorial-serif italic font-normal text-primary">
-                      Engine
-                    </span>
-                  </h1>
-                  {activeLifecycle.state === 'live_verified' ? (
-                    <span className="px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 text-[10px] font-code font-bold uppercase tracking-wider flex items-center gap-1">
-                      <Check size={11} strokeWidth={3} />
-                      Live on Profile
-                    </span>
-                  ) : activeLifecycle.state === 'indexing_queued' ? (
-                    <button
-                      type="button"
-                      onClick={() => setShowSlaInfoModal(true)}
-                      className="px-2.5 py-0.5 rounded-full bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 text-[10px] font-code font-bold uppercase tracking-wider flex items-center gap-1 cursor-pointer"
-                      title="Why does GitHub take 24h-72h?"
-                    >
-                      <Clock size={11} />
-                      <span>Queued (24–72h) ?</span>
-                    </button>
-                  ) : (
-                    <span className="px-2.5 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/25 text-[10px] font-code font-bold uppercase tracking-wider">
-                      {activeBadge.statusLabel}
-                    </span>
-                  )}
-                </div>
-                <p className="text-xs text-muted-foreground mt-0.5 truncate">{activeBadge.tagline}</p>
-              </div>
+        <main className="flex-1 min-w-0 w-full order-1 lg:order-2 space-y-4">
+          {/* Top Switcher Chips: Other 4 active badges */}
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center gap-1.5">
+              {GITHUB_BADGES.filter(
+                (b) => AUTOMATED_BADGE_IDS.includes(b.id) && b.id !== activeBadge.id
+              ).map((b) => {
+                const jobStatus = badgeJobs[b.id]?.status;
+                const isOwned = getBadgeLifecycle(b.id).state === 'live_verified';
+                return (
+                  <button
+                    key={b.id}
+                    type="button"
+                    onClick={() => handleSelectBadge(b.id)}
+                    className="h-8 px-3 rounded-full bg-white/[0.03] hover:bg-white/[0.08] border border-white/10 text-xs font-medium text-muted-foreground hover:text-foreground inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+                  >
+                    <img src={b.image} alt={b.name} className="size-4 object-contain" />
+                    <span>{b.name}</span>
+                    {jobStatus === 'running' ? (
+                      <span className="size-1.5 rounded-full bg-sky-400 animate-pulse" />
+                    ) : isOwned ? (
+                      <span className="text-[10px] text-emerald-400 font-bold">✓</span>
+                    ) : null}
+                  </button>
+                );
+              })}
             </div>
-
-            <div className="flex flex-wrap items-center gap-2 shrink-0">
-              {activeLifecycle.state === 'live_verified' && (
-                <a
-                  href={`https://github.com/${effectiveUsername}?tab=achievements`}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="h-8 px-3.5 rounded-full bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-300 text-xs font-semibold inline-flex items-center gap-1.5 transition-colors"
-                >
-                  <span>View on GitHub</span>
-                  <ExternalLink size={11} />
-                </a>
-              )}
-
-              {activeLifecycle.state === 'indexing_queued' && (
-                <button
-                  type="button"
-                  onClick={() => refreshLiveAchievements(effectiveUsername)}
-                  className="h-8 px-3.5 rounded-full bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 text-amber-300 text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
-                >
-                  <RefreshCw size={11} className={cn(isScanning && 'animate-spin')} />
-                  <span>Check Live</span>
-                </button>
-              )}
-
-              {activeLifecycle.state === 'unclaimed' && (
-                <button
-                  type="button"
-                  onClick={() => setShowLearnModal(true)}
-                  className="h-9 px-3.5 rounded-full bg-white/[0.06] hover:bg-white/[0.12] border border-white/12 text-foreground text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
-                >
-                  <Play size={11} className="text-primary" />
-                  <span>Visual Guide</span>
-                </button>
-              )}
-
-              {activeBadge.id === 'quickdraw' && activeLifecycle.state === 'unclaimed' && (
-                <button
-                  type="button"
-                  disabled={quickdrawRunning}
-                  onClick={() => {
-                    setQuickdrawRunTrigger((n) => n + 1);
-                  }}
-                  className="h-9 px-4 rounded-full bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-bold inline-flex items-center gap-1.5 transition-all cursor-pointer shadow-[0_0_20px_rgba(209,243,77,0.22)] disabled:opacity-50"
-                >
-                  <Zap size={13} />
-                  <span>{quickdrawRunning ? 'Running…' : connectedUser ? 'Run 1-Click Auto-Claim' : 'Run 1-Click Practice'}</span>
-                </button>
-              )}
-
-              {activeLifecycle.state !== 'unclaimed' && nextUnownedBadge && nextUnownedBadge.id !== activeBadge.id && (
-                <button
-                  type="button"
-                  onClick={() => handleSelectBadge(nextUnownedBadge.id)}
-                  className="h-8 px-3.5 rounded-full bg-primary text-primary-foreground hover:bg-primary/90 text-xs font-bold inline-flex items-center gap-1 transition-colors cursor-pointer"
-                >
-                  <span>Next: {nextUnownedBadge.name}</span>
-                  <span>→</span>
-                </button>
-              )}
-            </div>
-          </div>
-
-          {/* Slim Trust Note + Subtle Developer Escape Hatch */}
-          <div className="flex flex-wrap items-center justify-between gap-3 px-1">
-            <span className="text-[11px] text-muted-foreground font-code inline-flex items-center gap-1.5">
-              <Shield size={12} className="text-primary shrink-0" />
-              Only touches your sandbox repo · No stored tokens
-            </span>
 
             <button
               type="button"
@@ -764,118 +686,181 @@ export const GitGlowEnginePage: React.FC = () => {
             </button>
           </div>
 
-          {/* ─── PRIMARY 1-CLICK EXECUTION ─── */}
-          <div className="space-y-4">
-              {activeBadge.id === 'quickdraw' ? (
-                <QuickdrawInteractiveSimulation
-                  autoRunSignal={quickdrawRunTrigger}
-                  onRunningChange={setQuickdrawRunning}
-                />
-              ) : activeBadge.id === 'pull-shark' ? (
-                <PullSharkInteractiveSimulation />
-              ) : activeBadge.id === 'yolo' ? (
-                <YoloInteractiveSimulation
-                  onOpenLearnModal={() => setShowLearnModal(true)}
-                  onCompleted={() => handleSelectBadge('pair-extraordinaire')}
-                />
-              ) : activeBadge.id === 'pair-extraordinaire' ? (
-                <PairExtraordinaireInteractiveSimulation
-                  onOpenLearnModal={() => setShowLearnModal(true)}
-                  onCompleted={() => handleSelectBadge('galaxy-brain')}
-                />
-              ) : activeBadge.id === 'galaxy-brain' ? (
-                <GalaxyBrainInteractiveSimulation
-                  onOpenLearnModal={() => setShowLearnModal(true)}
-                  onCompleted={() => handleSelectBadge('starstruck')}
-                />
-              ) : activeBadge.id === 'starstruck' ? (
-                <StarstruckInteractiveSimulation
-                  onOpenLearnModal={() => setShowLearnModal(true)}
-                  onCompleted={() => handleSelectBadge('public-sponsor')}
-                />
-              ) : activeBadge.id === 'public-sponsor' ? (
-                <PublicSponsorInteractiveSimulation
-                  onOpenLearnModal={() => setShowLearnModal(true)}
-                  onCompleted={() => handleSelectBadge('quickdraw')}
-                />
-              ) : (
-                <div className="p-6 rounded-3xl gitglow-glass-panel border space-y-4">
-                  <div className="flex items-center gap-2">
-                    <Zap size={16} className="text-primary" />
-                    <h2 className="text-xs font-code font-bold text-foreground uppercase tracking-wider">
-                      3-Station Qualification Recipe for {activeBadge.name}
-                    </h2>
+          {AUTOMATED_BADGE_IDS.includes(activeBadge.id) ? (
+            <>
+              <BadgeEngineView
+                badge={activeBadge}
+                onOpenManualGuide={() => setShowLearnModal(true)}
+                onConnectGitHub={handleSwitchAccount}
+                isConnecting={isConnectingGitHub}
+              />
+
+              {/* Mobile bottom "Other badges" row */}
+              <div className="sm:hidden pt-2 border-t border-white/10 space-y-2">
+                <span className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">
+                  Other badges
+                </span>
+                <div className="flex flex-wrap gap-1.5">
+                  {GITHUB_BADGES.filter((b) => b.id !== activeBadge.id)
+                    .slice(0, 5)
+                    .map((b) => (
+                      <button
+                        key={b.id}
+                        type="button"
+                        onClick={() => handleSelectBadge(b.id)}
+                        className="h-8 px-2.5 rounded-full bg-white/[0.03] border border-white/10 text-[11px] text-muted-foreground hover:text-foreground inline-flex items-center gap-1.5"
+                      >
+                        <img src={b.image} alt={b.name} className="size-3.5 object-contain" />
+                        <span>{b.name}</span>
+                      </button>
+                    ))}
+                </div>
+              </div>
+            </>
+          ) : (
+            <>
+              {/* Compact Active Badge Hero Glass Card (Non-automated guide badges) */}
+              <div className="p-4 sm:p-5 rounded-3xl gitglow-glass-panel border flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div className="flex items-center gap-3.5 min-w-0">
+                  <div className="size-12 sm:size-14 rounded-full gitglow-medal-stage flex items-center justify-center shrink-0">
+                    <img
+                      src={activeBadge.image}
+                      alt={activeBadge.name}
+                      className="size-9 sm:size-10 object-contain drop-shadow-[0_6px_12px_rgba(0,0,0,0.5)]"
+                    />
                   </div>
-                  <div className="space-y-2.5">
-                    {[
-                      {
-                        idx: 0,
-                        title: 'Station 1: Feature Branch & Contributor Staging',
-                        desc: `Switch to branch feat/gitglow-${activeBadge.id} and stage the required file.`,
-                      },
-                      {
-                        idx: 1,
-                        title: 'Station 2: Verified Commit & PR Creation',
-                        desc: 'Generate signed/attributed git commit and open the Pull Request.',
-                      },
-                      {
-                        idx: 2,
-                        title: 'Station 3: Default Branch Merge & Ingestion',
-                        desc: 'Merge into default branch (main). GitHub triggers profile webhook in 10-30 mins.',
-                      },
-                    ].map((step) => {
-                      const isDone = badgeSteps[step.idx];
-                      return (
-                        <div
-                          key={step.idx}
-                          onClick={() => toggleBadgeStep(activeBadge.id, step.idx)}
-                          className={cn(
-                            'p-4 rounded-2xl border transition-all flex items-start gap-3.5 cursor-pointer',
-                            isDone
-                              ? 'bg-emerald-500/10 border-emerald-500/25'
-                              : 'bg-white/[0.03] border-white/10 hover:border-primary/50'
-                          )}
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <h1 className="text-xl sm:text-2xl font-extrabold font-heading text-foreground tracking-tight">
+                        {activeBadge.name}{' '}
+                        <span className="font-editorial-serif italic font-normal text-primary">
+                          Engine
+                        </span>
+                      </h1>
+                      {activeLifecycle.state === 'live_verified' ? (
+                        <span className="px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 text-[10px] font-code font-bold uppercase tracking-wider flex items-center gap-1">
+                          <Check size={11} strokeWidth={3} />
+                          Live on Profile
+                        </span>
+                      ) : activeLifecycle.state === 'indexing_queued' ? (
+                        <button
+                          type="button"
+                          onClick={() => setShowSlaInfoModal(true)}
+                          className="px-2.5 py-0.5 rounded-full bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 text-[10px] font-code font-bold uppercase tracking-wider flex items-center gap-1 cursor-pointer"
+                          title="Why does GitHub take 24h-72h?"
                         >
-                          <div
-                            className={cn(
-                              'size-6 rounded-full flex items-center justify-center shrink-0 border text-xs font-bold mt-0.5',
-                              isDone
-                                ? 'bg-primary border-primary text-primary-foreground'
-                                : 'bg-white/[0.06] border-white/15 text-muted-foreground'
-                            )}
-                          >
-                            {isDone ? <Check size={14} strokeWidth={3} /> : step.idx + 1}
-                          </div>
-                          <div>
-                            <div className="text-xs font-bold text-foreground">{step.title}</div>
-                            <p className="text-[11px] text-muted-foreground mt-0.5">{step.desc}</p>
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-                  <div className="flex items-center gap-3 pt-2">
-                    <button
-                      type="button"
-                      onClick={runSimulatedAutomation}
-                      disabled={isRunningSim}
-                      className="h-10 px-5 rounded-full bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-bold inline-flex items-center gap-2 transition-all cursor-pointer disabled:opacity-50"
-                    >
-                      <Play size={13} className={cn(isRunningSim && 'animate-spin')} />
-                      <span>{isRunningSim ? 'Executing…' : 'Run Local Simulation'}</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setAllStepsForBadge(activeBadge.id, true)}
-                      className="h-10 px-4 rounded-full bg-white/[0.06] hover:bg-white/[0.1] border border-white/12 text-foreground text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
-                    >
-                      <CheckCheck size={14} />
-                      <span>Mark Completed</span>
-                    </button>
+                          <Clock size={11} />
+                          <span>Queued (24–72h) ?</span>
+                        </button>
+                      ) : (
+                        <span className="px-2.5 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/25 text-[10px] font-code font-bold uppercase tracking-wider">
+                          {activeBadge.statusLabel}
+                        </span>
+                      )}
+                    </div>
+                    <p className="text-xs text-muted-foreground mt-0.5 truncate">{activeBadge.tagline}</p>
                   </div>
                 </div>
-              )}
-          </div>
+
+                <div className="flex flex-wrap items-center gap-2 shrink-0">
+                  {activeLifecycle.state === 'live_verified' && (
+                    <a
+                      href={`https://github.com/${effectiveUsername}?tab=achievements`}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="h-8 px-3.5 rounded-full bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-300 text-xs font-semibold inline-flex items-center gap-1.5 transition-colors"
+                    >
+                      <span>View on GitHub</span>
+                      <ExternalLink size={11} />
+                    </a>
+                  )}
+
+                  {activeLifecycle.state === 'unclaimed' && (
+                    <button
+                      type="button"
+                      onClick={() => setShowLearnModal(true)}
+                      className="h-9 px-3.5 rounded-full bg-white/[0.06] hover:bg-white/[0.12] border border-white/12 text-foreground text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+                    >
+                      <Play size={11} className="text-primary" />
+                      <span>Visual Guide</span>
+                    </button>
+                  )}
+                </div>
+              </div>
+
+              {/* Non-automated Badge Views */}
+              <div className="space-y-4">
+                {activeBadge.id === 'starstruck' ? (
+                  <StarstruckInteractiveSimulation
+                    onOpenLearnModal={() => setShowLearnModal(true)}
+                    onCompleted={() => handleSelectBadge('public-sponsor')}
+                  />
+                ) : activeBadge.id === 'public-sponsor' ? (
+                  <PublicSponsorInteractiveSimulation
+                    onOpenLearnModal={() => setShowLearnModal(true)}
+                    onCompleted={() => handleSelectBadge('quickdraw')}
+                  />
+                ) : (
+                  <div className="p-6 rounded-3xl gitglow-glass-panel border space-y-4">
+                    <div className="flex items-center gap-2">
+                      <Zap size={16} className="text-primary" />
+                      <h2 className="text-xs font-code font-bold text-foreground uppercase tracking-wider">
+                        3-Station Qualification Recipe for {activeBadge.name}
+                      </h2>
+                    </div>
+                    <div className="space-y-2.5">
+                      {[
+                        {
+                          idx: 0,
+                          title: 'Station 1: Feature Branch & Contributor Staging',
+                          desc: `Switch to branch feat/gitglow-${activeBadge.id} and stage the required file.`,
+                        },
+                        {
+                          idx: 1,
+                          title: 'Station 2: Verified Commit & PR Creation',
+                          desc: 'Generate signed/attributed git commit and open the Pull Request.',
+                        },
+                        {
+                          idx: 2,
+                          title: 'Station 3: Default Branch Merge & Ingestion',
+                          desc: 'Merge into default branch (main). GitHub triggers profile webhook in 10-30 mins.',
+                        },
+                      ].map((step) => {
+                        const isDone = badgeSteps[step.idx];
+                        return (
+                          <div
+                            key={step.idx}
+                            onClick={() => toggleBadgeStep(activeBadge.id, step.idx)}
+                            className={cn(
+                              'p-4 rounded-2xl border transition-all flex items-start gap-3.5 cursor-pointer',
+                              isDone
+                                ? 'bg-emerald-500/10 border-emerald-500/25'
+                                : 'bg-white/[0.03] border-white/10 hover:border-primary/50'
+                            )}
+                          >
+                            <div
+                              className={cn(
+                                'size-6 rounded-full flex items-center justify-center shrink-0 border text-xs font-bold mt-0.5',
+                                isDone
+                                  ? 'bg-primary border-primary text-primary-foreground'
+                                  : 'bg-white/[0.06] border-white/15 text-muted-foreground'
+                              )}
+                            >
+                              {isDone ? <Check size={14} strokeWidth={3} /> : step.idx + 1}
+                            </div>
+                            <div>
+                              <div className="text-xs font-bold text-foreground">{step.title}</div>
+                              <p className="text-[11px] text-muted-foreground mt-0.5">{step.desc}</p>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+              </div>
+            </>
+          )}
 
         </main>
       </div>

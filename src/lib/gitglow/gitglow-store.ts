@@ -36,6 +36,26 @@ export interface CommandStationStep {
   outputLog?: string;
 }
 
+export type BadgeJobStatus = 'idle' | 'running' | 'processing' | 'earned' | 'failed';
+export type BadgeJobStepStatus = 'pending' | 'active' | 'done' | 'failed';
+
+export interface BadgeJobLogEntry {
+  id: string;
+  timestamp: string;
+  status: 'done' | 'active' | 'failed';
+  text: string;
+}
+
+export interface BadgeJobState {
+  status: BadgeJobStatus;
+  steps: BadgeJobStepStatus[];
+  logs: BadgeJobLogEntry[];
+  errorMessage?: string;
+  resultUrl?: string;
+  notifyWhenShown?: boolean;
+  startedAt?: string;
+}
+
 export interface GitGlowStoreState {
   // Connected GitHub User (for real in-app execution)
   connectedUser: GitGlowConnectedUser | null;
@@ -86,6 +106,16 @@ export interface GitGlowStoreState {
   executionLogs: Record<string, string[]>;
   appendLog: (badgeId: string, log: string) => void;
   clearLogs: (badgeId: string) => void;
+
+  // Persistent background job state per badge (survives badge switching)
+  badgeJobs: Record<string, BadgeJobState>;
+  startBadgeJob: (badgeId: string, stepCount?: number) => void;
+  setBadgeJobStep: (badgeId: string, stepIndex: number, status: BadgeJobStepStatus) => void;
+  appendBadgeJobLog: (badgeId: string, status: BadgeJobLogEntry['status'], text: string) => void;
+  completeBadgeJob: (badgeId: string, resultUrl?: string) => void;
+  failBadgeJob: (badgeId: string, errorMessage: string) => void;
+  resetBadgeJob: (badgeId: string) => void;
+  toggleNotifyWhenShown: (badgeId: string) => void;
 
   // Quiz scores & answered questions
   quizAnswers: Record<string, number>; // questionId -> selectedOptionIndex
@@ -437,6 +467,110 @@ export const useGitGlowStore = create<GitGlowStoreState>()(
         const logs = { ...get().executionLogs };
         delete logs[badgeId];
         set({ executionLogs: logs });
+      },
+
+      badgeJobs: {},
+      startBadgeJob: (badgeId: string, stepCount = 3) => {
+        const prev = get().badgeJobs[badgeId];
+        set({
+          badgeJobs: {
+            ...get().badgeJobs,
+            [badgeId]: {
+              status: 'running',
+              steps: Array.from({ length: stepCount }, (_, i) => (i === 0 ? 'active' : 'pending')),
+              logs: [],
+              errorMessage: undefined,
+              resultUrl: undefined,
+              notifyWhenShown: prev?.notifyWhenShown ?? false,
+              startedAt: new Date().toISOString(),
+            },
+          },
+        });
+      },
+      setBadgeJobStep: (badgeId: string, stepIndex: number, stepStatus: BadgeJobStepStatus) => {
+        const job = get().badgeJobs[badgeId];
+        if (!job) return;
+        const steps = [...job.steps];
+        steps[stepIndex] = stepStatus;
+        set({
+          badgeJobs: {
+            ...get().badgeJobs,
+            [badgeId]: { ...job, steps },
+          },
+        });
+      },
+      appendBadgeJobLog: (badgeId: string, logStatus: BadgeJobLogEntry['status'], text: string) => {
+        const job = get().badgeJobs[badgeId] || {
+          status: 'running',
+          steps: ['active', 'pending', 'pending'],
+          logs: [],
+        };
+        const now = new Date();
+        const timestamp = now.toTimeString().slice(0, 8);
+        const entry: BadgeJobLogEntry = {
+          id: `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+          timestamp,
+          status: logStatus,
+          text,
+        };
+        set({
+          badgeJobs: {
+            ...get().badgeJobs,
+            [badgeId]: { ...job, logs: [...job.logs, entry] },
+          },
+        });
+      },
+      completeBadgeJob: (badgeId: string, resultUrl?: string) => {
+        const job = get().badgeJobs[badgeId];
+        if (!job) return;
+        set({
+          badgeJobs: {
+            ...get().badgeJobs,
+            [badgeId]: {
+              ...job,
+              status: 'processing',
+              steps: job.steps.map(() => 'done'),
+              resultUrl: resultUrl ?? job.resultUrl,
+            },
+          },
+        });
+      },
+      failBadgeJob: (badgeId: string, errorMessage: string) => {
+        const job = get().badgeJobs[badgeId];
+        if (!job) return;
+        const steps = job.steps.map((s) => (s === 'active' ? 'failed' : s));
+        set({
+          badgeJobs: {
+            ...get().badgeJobs,
+            [badgeId]: {
+              ...job,
+              status: 'failed',
+              steps,
+              errorMessage,
+            },
+          },
+        });
+      },
+      resetBadgeJob: (badgeId: string) => {
+        const jobs = { ...get().badgeJobs };
+        delete jobs[badgeId];
+        set({ badgeJobs: jobs });
+      },
+      toggleNotifyWhenShown: (badgeId: string) => {
+        const current = get().badgeJobs[badgeId] || {
+          status: 'processing',
+          steps: ['done', 'done', 'done'],
+          logs: [],
+        };
+        set({
+          badgeJobs: {
+            ...get().badgeJobs,
+            [badgeId]: {
+              ...current,
+              notifyWhenShown: !current.notifyWhenShown,
+            },
+          },
+        });
       },
 
       reset: () => {

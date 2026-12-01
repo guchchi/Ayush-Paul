@@ -1,0 +1,525 @@
+import React, { useState } from 'react';
+import {
+  Bell,
+  BellRing,
+  Check,
+  Clock,
+  ExternalLink,
+  FolderGit2,
+  Lock,
+  RefreshCw,
+  Share2,
+  Shield,
+  X,
+  Zap,
+} from 'lucide-react';
+import { cn } from '../../lib/utils';
+import { GitHubBadge } from '../../data/gitglow/github-badges';
+import { useGitGlowStore } from '../../lib/gitglow/gitglow-store';
+import { BADGE_ENGINE_SPECS, runBadgeClaimJob } from '../../lib/gitglow/gitglow-job-runner';
+
+interface BadgeEngineViewProps {
+  badge: GitHubBadge;
+  onOpenManualGuide: () => void;
+  onConnectGitHub: () => void;
+  isConnecting?: boolean;
+}
+
+type SixEngineState =
+  | 'available'
+  | 'running'
+  | 'processing'
+  | 'earned'
+  | 'failed'
+  | 'not_your_account';
+
+/**
+ * Clean, trust-first 6-state badge execution view matching the senior-dev spec:
+ * Summary -> 3 Real Steps + Target Repo -> Permission Line -> Action CTA -> Live Log.
+ */
+export const BadgeEngineView: React.FC<BadgeEngineViewProps> = ({
+  badge,
+  onOpenManualGuide,
+  onConnectGitHub,
+  isConnecting = false,
+}) => {
+  const {
+    connectedUser,
+    targetUsername,
+    testRepoName,
+    badgeJobs,
+    getBadgeLifecycle,
+    toggleNotifyWhenShown,
+    resetBadgeJob,
+  } = useGitGlowStore();
+
+  const [showPermissionsModal, setShowPermissionsModal] = useState(false);
+  const [copiedShare, setCopiedShare] = useState(false);
+
+  const spec = BADGE_ENGINE_SPECS[badge.id] || {
+    id: badge.id,
+    timeLabel: '~2 min',
+    difficulty: 'Easy' as const,
+    whatItProves: badge.tagline,
+    steps: [
+      'Create a practice repo in your account',
+      'Complete the qualifying GitHub action',
+      'GitHub verifies it and awards the badge',
+    ] as [string, string, string],
+    usesPracticeRepo: true,
+    permissionSummary:
+      'Creates a repo in your account. Collaboration is done by the GitGlow agent account.',
+    permissionDetails: ['public_repo: Create or reuse your practice sandbox repo'],
+  };
+
+  const lifecycle = getBadgeLifecycle(badge.id);
+  const job = badgeJobs[badge.id];
+
+  const cleanTarget = targetUsername.trim().toLowerCase();
+  const cleanConnected = connectedUser?.githubUsername?.trim().toLowerCase() || '';
+  const isWrongAccount = Boolean(
+    connectedUser && cleanTarget && cleanTarget !== cleanConnected
+  );
+
+  let uiState: SixEngineState = 'available';
+  if (isWrongAccount) {
+    uiState = 'not_your_account';
+  } else if (lifecycle.state === 'live_verified') {
+    uiState = 'earned';
+  } else if (job?.status === 'running') {
+    uiState = 'running';
+  } else if (job?.status === 'failed') {
+    uiState = 'failed';
+  } else if (job?.status === 'processing' || lifecycle.state === 'indexing_queued') {
+    uiState = 'processing';
+  }
+
+  const displayUsername = connectedUser?.githubUsername || targetUsername || 'your-account';
+  const targetRepoFull = `${displayUsername}/${testRepoName || 'gitglow-practice-sandbox'}`;
+
+  const stateBadgeMeta: Record<
+    SixEngineState,
+    { label: string; className: string }
+  > = {
+    available: {
+      label: 'Available',
+      className: 'bg-primary/15 text-primary border-primary/30',
+    },
+    running: {
+      label: 'Running',
+      className: 'bg-sky-500/15 text-sky-300 border-sky-500/30',
+    },
+    processing: {
+      label: 'Processing',
+      className: 'bg-sky-500/15 text-sky-300 border-sky-500/30',
+    },
+    earned: {
+      label: 'Earned',
+      className: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/35',
+    },
+    failed: {
+      label: 'Failed',
+      className: 'bg-rose-500/15 text-rose-300 border-rose-500/30',
+    },
+    not_your_account: {
+      label: 'Not your account',
+      className: 'bg-white/[0.06] text-muted-foreground border-white/15',
+    },
+  };
+
+  const handleShare = async () => {
+    const shareUrl = `${window.location.origin}/blueprints/gitglow/engine?badge=${badge.id}`;
+    try {
+      await navigator.clipboard.writeText(
+        `I earned the ${badge.name} GitHub Achievement! ${shareUrl}`
+      );
+      setCopiedShare(true);
+      setTimeout(() => setCopiedShare(false), 2000);
+    } catch {
+      // Clipboard blocked; no-op
+    }
+  };
+
+  const handlePrimaryClick = () => {
+    if (!connectedUser) {
+      onConnectGitHub();
+      return;
+    }
+    void runBadgeClaimJob(badge.id);
+  };
+
+  const logs = job?.logs || [];
+  const hasLogs = logs.length > 0;
+
+  return (
+    <div className="space-y-4 text-left pb-24 sm:pb-6">
+      {/* ── 1. BADGE SUMMARY CARD ── */}
+      <section className="p-5 sm:p-6 rounded-2xl gitglow-glass-panel border border-white/10 space-y-4">
+        <div className="flex items-start gap-4">
+          <div className="w-14 h-14 rounded-2xl bg-white/[0.04] border border-white/10 p-2 flex items-center justify-center shrink-0">
+            <img
+              src={badge.image}
+              alt={badge.name}
+              className="w-full h-full object-contain"
+              onError={(e) => {
+                (e.currentTarget as HTMLImageElement).style.display = 'none';
+              }}
+            />
+          </div>
+
+          <div className="min-w-0 flex-1 space-y-1.5">
+            <div className="flex flex-wrap items-center gap-2">
+              <h1 className="text-lg sm:text-xl font-bold text-foreground tracking-tight">
+                {badge.name}
+              </h1>
+              <span
+                className={cn(
+                  'px-2.5 py-0.5 rounded-full text-[11px] font-semibold border',
+                  stateBadgeMeta[uiState].className
+                )}
+              >
+                {stateBadgeMeta[uiState].label}
+              </span>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
+              <span className="inline-flex items-center gap-1">
+                <Clock size={12} />
+                Time: <strong className="text-foreground font-medium">{spec.timeLabel}</strong>
+              </span>
+              <span>·</span>
+              <span>
+                Difficulty:{' '}
+                <strong className="text-foreground font-medium">{spec.difficulty}</strong>
+              </span>
+            </div>
+
+            <p className="text-xs sm:text-sm text-foreground/90 pt-0.5">
+              <span className="text-muted-foreground">What it proves: </span>
+              {spec.whatItProves}
+            </p>
+          </div>
+        </div>
+      </section>
+
+      {/* ── 2. WHAT THE BOT WILL DO (3 REAL STEPS) + TARGET REPO ── */}
+      <section className="p-5 sm:p-6 rounded-2xl bg-white/[0.03] border border-white/10 space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+            What the bot will do
+          </h2>
+          {spec.usesPracticeRepo && (
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/[0.04] border border-white/10 text-[11px] font-mono text-foreground/90">
+              <FolderGit2 size={12} className="text-primary shrink-0" />
+              <span className="truncate max-w-[230px] sm:max-w-none">{targetRepoFull}</span>
+            </span>
+          )}
+        </div>
+
+        <ol className="space-y-2.5">
+          {spec.steps.map((stepText, idx) => {
+            const stepState =
+              uiState === 'earned' || uiState === 'processing'
+                ? 'done'
+                : job?.steps[idx] || 'pending';
+
+            return (
+              <li
+                key={idx}
+                className={cn(
+                  'flex items-start gap-3 p-3 rounded-xl border text-xs sm:text-sm transition-colors',
+                  stepState === 'done'
+                    ? 'bg-emerald-500/[0.06] border-emerald-500/25 text-foreground'
+                    : stepState === 'active'
+                    ? 'bg-sky-500/[0.08] border-sky-500/30 text-foreground'
+                    : stepState === 'failed'
+                    ? 'bg-rose-500/[0.08] border-rose-500/30 text-rose-200'
+                    : 'bg-white/[0.02] border-white/10 text-muted-foreground'
+                )}
+              >
+                <span className="mt-0.5 shrink-0 font-mono text-xs">
+                  {stepState === 'done'
+                    ? '✅'
+                    : stepState === 'active'
+                    ? '🔵'
+                    : stepState === 'failed'
+                    ? '❌'
+                    : `${idx + 1}.`}
+                </span>
+                <span className="leading-snug">{stepText}</span>
+              </li>
+            );
+          })}
+        </ol>
+
+        <p className="text-xs text-muted-foreground">
+          Only in your account. Nothing on main repos.
+        </p>
+
+        {/* ── 3. PERMISSION LINE ── */}
+        <div className="pt-3 border-t border-white/10 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <span className="text-muted-foreground inline-flex items-center gap-1.5">
+            <Shield size={13} className="text-primary shrink-0" />
+            <span>{spec.permissionSummary}</span>
+          </span>
+          <button
+            type="button"
+            onClick={() => setShowPermissionsModal(true)}
+            className="text-primary hover:underline font-semibold cursor-pointer shrink-0"
+          >
+            See exact permissions
+          </button>
+        </div>
+      </section>
+
+      {/* ── 4. STATE-SPECIFIC STATUS & PRIMARY ACTION ── */}
+      {uiState === 'not_your_account' && (
+        <div className="p-4 rounded-2xl bg-white/[0.04] border border-white/15 flex items-center gap-3 text-xs sm:text-sm text-foreground">
+          <Lock size={16} className="text-muted-foreground shrink-0" />
+          <span>
+            Log in as <strong>@{targetUsername}</strong> to claim this badge.
+          </span>
+        </div>
+      )}
+
+      {uiState === 'running' && (
+        <div className="space-y-3">
+          <button
+            type="button"
+            disabled
+            className="w-full h-12 rounded-xl bg-primary/60 text-primary-foreground text-sm font-bold inline-flex items-center justify-center gap-2 cursor-not-allowed"
+          >
+            <RefreshCw size={15} className="animate-spin" />
+            <span>Running…</span>
+          </button>
+          <p className="text-xs text-center text-sky-300">
+            Running in background. We&apos;ll update your shelf.
+          </p>
+        </div>
+      )}
+
+      {uiState === 'processing' && (
+        <div className="p-5 rounded-2xl bg-sky-500/[0.08] border border-sky-500/30 space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="space-y-1">
+              <div className="text-sm font-bold text-foreground">
+                🔵 Done on your side. Waiting for GitHub (hours to days).
+              </div>
+              <p className="text-xs text-muted-foreground">
+                You can close this tab or switch badges — GitHub updates your profile automatically.
+              </p>
+            </div>
+            {(job?.resultUrl || lifecycle.prUrl) && (
+              <a
+                href={job?.resultUrl || lifecycle.prUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="h-8 px-3 rounded-full bg-white/[0.06] hover:bg-white/[0.12] border border-white/12 text-xs font-semibold text-foreground inline-flex items-center gap-1.5"
+              >
+                <span>View on GitHub</span>
+                <ExternalLink size={11} />
+              </a>
+            )}
+          </div>
+
+          <div className="flex flex-wrap items-center gap-3 pt-1">
+            <button
+              type="button"
+              onClick={() => toggleNotifyWhenShown(badge.id)}
+              className={cn(
+                'h-9 px-4 rounded-full text-xs font-semibold border inline-flex items-center gap-1.5 transition-colors cursor-pointer',
+                job?.notifyWhenShown
+                  ? 'bg-primary/15 border-primary/40 text-primary'
+                  : 'bg-white/[0.05] hover:bg-white/[0.1] border-white/15 text-foreground'
+              )}
+            >
+              {job?.notifyWhenShown ? <BellRing size={13} /> : <Bell size={13} />}
+              <span>
+                {job?.notifyWhenShown
+                  ? 'We will notify you when shown ✓'
+                  : "Notify me when it's shown"}
+              </span>
+            </button>
+          </div>
+        </div>
+      )}
+
+      {uiState === 'earned' && (
+        <div className="p-5 rounded-2xl bg-emerald-500/[0.08] border border-emerald-500/30 flex flex-wrap items-center justify-between gap-3">
+          <div className="space-y-0.5">
+            <div className="text-sm font-bold text-emerald-300 inline-flex items-center gap-1.5">
+              <Check size={16} strokeWidth={3} />
+              <span>On your profile ✓</span>
+            </div>
+            <p className="text-xs text-muted-foreground">
+              Verified on @{displayUsername}&apos;s GitHub Achievements tab.
+            </p>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={handleShare}
+              className="h-9 px-3.5 rounded-full bg-white/[0.06] hover:bg-white/[0.12] border border-white/15 text-xs font-semibold text-foreground inline-flex items-center gap-1.5 cursor-pointer"
+            >
+              <Share2 size={12} />
+              <span>{copiedShare ? 'Copied!' : 'Share'}</span>
+            </button>
+            <a
+              href={`https://github.com/${encodeURIComponent(displayUsername)}?tab=achievements`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="h-9 px-3.5 rounded-full bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-bold inline-flex items-center gap-1.5"
+            >
+              <span>GitHub Profile</span>
+              <ExternalLink size={12} />
+            </a>
+          </div>
+        </div>
+      )}
+
+      {uiState === 'failed' && (
+        <div className="p-5 rounded-2xl bg-rose-500/[0.08] border border-rose-500/30 space-y-3">
+          <div className="text-sm font-bold text-rose-300">
+            ❌ {job?.errorMessage || 'Something went wrong while running this job.'}
+          </div>
+          <div className="flex flex-wrap items-center gap-3">
+            <button
+              type="button"
+              onClick={() => {
+                resetBadgeJob(badge.id);
+                handlePrimaryClick();
+              }}
+              className="h-10 px-5 rounded-full bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+            >
+              <RefreshCw size={13} />
+              <span>Try again</span>
+            </button>
+            <button
+              type="button"
+              onClick={onOpenManualGuide}
+              className="text-xs font-semibold text-muted-foreground hover:text-foreground underline-offset-4 hover:underline cursor-pointer"
+            >
+              Do it manually
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Primary Button (Available state — sticky at bottom on mobile) */}
+      {uiState === 'available' && (
+        <div className="space-y-2.5">
+          <div className="fixed bottom-3 left-3 right-3 z-30 sm:static sm:z-auto">
+            <button
+              type="button"
+              onClick={handlePrimaryClick}
+              disabled={isConnecting}
+              className="w-full h-12 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground text-sm font-bold inline-flex items-center justify-center gap-2 transition-all cursor-pointer shadow-[0_8px_30px_rgba(209,243,77,0.28)] disabled:opacity-50"
+            >
+              <Zap size={15} />
+              <span>
+                {isConnecting
+                  ? 'Connecting GitHub…'
+                  : connectedUser
+                  ? 'Claim with 1-Click Bot'
+                  : 'Connect GitHub & Claim with 1-Click Bot'}
+              </span>
+            </button>
+          </div>
+
+          <div className="flex justify-center">
+            <button
+              type="button"
+              onClick={onOpenManualGuide}
+              className="text-xs font-medium text-muted-foreground hover:text-foreground underline-offset-4 hover:underline cursor-pointer"
+            >
+              Do it manually
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* ── 5. LIVE LOG PANEL (Only appears after click) ── */}
+      {hasLogs && (
+        <section className="p-4 rounded-2xl bg-black/60 border border-white/10 space-y-2">
+          <div className="flex items-center justify-between text-[11px] font-mono text-muted-foreground border-b border-white/10 pb-2">
+            <span>Live log</span>
+            <span>{logs.length} events</span>
+          </div>
+          <div className="font-mono text-xs leading-relaxed space-y-1.5 max-h-60 overflow-y-auto overflow-x-hidden">
+            {logs.map((entry) => (
+              <div
+                key={entry.id}
+                className="flex items-start gap-2 whitespace-pre-wrap break-words"
+              >
+                <span className="text-muted-foreground/70 shrink-0">[{entry.timestamp}]</span>
+                <span className="shrink-0">
+                  {entry.status === 'done'
+                    ? '✅'
+                    : entry.status === 'failed'
+                    ? '❌'
+                    : '🔵'}
+                </span>
+                <span
+                  className={cn(
+                    'min-w-0 flex-1 break-words',
+                    entry.status === 'failed'
+                      ? 'text-rose-300'
+                      : entry.status === 'done'
+                      ? 'text-emerald-200'
+                      : 'text-foreground'
+                  )}
+                >
+                  {entry.text}
+                </span>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* ── EXACT PERMISSIONS MODAL ── */}
+      {showPermissionsModal && (
+        <div
+          className="fixed inset-0 z-50 bg-black/70 backdrop-blur-md flex items-center justify-center p-4"
+          onClick={() => setShowPermissionsModal(false)}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-md rounded-2xl bg-[#0B0E11] border border-white/15 p-5 space-y-4 shadow-2xl"
+          >
+            <div className="flex items-center justify-between">
+              <h3 className="text-sm font-bold text-foreground inline-flex items-center gap-2">
+                <Shield size={15} className="text-primary" />
+                Exact GitHub Permissions
+              </h3>
+              <button
+                type="button"
+                onClick={() => setShowPermissionsModal(false)}
+                className="w-7 h-7 rounded-full bg-white/[0.06] hover:bg-white/[0.12] flex items-center justify-center text-muted-foreground hover:text-foreground cursor-pointer"
+                aria-label="Close permissions dialog"
+              >
+                <X size={14} />
+              </button>
+            </div>
+
+            <ul className="space-y-2 text-xs text-muted-foreground">
+              {spec.permissionDetails.map((item, i) => (
+                <li
+                  key={i}
+                  className="p-2.5 rounded-xl bg-white/[0.03] border border-white/10 text-foreground/90"
+                >
+                  {item}
+                </li>
+              ))}
+            </ul>
+
+            <p className="text-[11px] text-muted-foreground">
+              Tokens stay in your browser session and are never stored on our servers.
+            </p>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
