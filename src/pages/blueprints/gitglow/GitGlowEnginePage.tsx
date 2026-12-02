@@ -352,14 +352,14 @@ export const GitGlowEnginePage: React.FC = () => {
               </div>
             ) : (
               <div className="flex items-center gap-1.5">
-                <div className="h-8 flex items-center gap-1 px-2.5 rounded-full bg-white/[0.05] border border-white/10 text-xs font-code">
+                <div className="h-11 sm:h-8 flex items-center gap-1 px-2.5 rounded-full bg-white/[0.05] border border-white/10 text-xs font-code">
                   <span className="text-muted-foreground hidden sm:inline">@</span>
                   <input
                     type="text"
                     value={targetUsername}
                     onChange={(e) => setTargetUsername(e.target.value)}
                     placeholder="username"
-                    className="bg-transparent border-none text-foreground font-medium focus:outline-none w-16 sm:w-24 text-xs placeholder:text-muted-foreground/60"
+                    className="bg-transparent border-none text-foreground font-medium focus:outline-none w-20 sm:w-24 text-base sm:text-xs placeholder:text-muted-foreground/60"
                   />
                 </div>
                 <button
@@ -675,7 +675,7 @@ export const GitGlowEnginePage: React.FC = () => {
                     key={b.id}
                     type="button"
                     onClick={() => handleSelectBadge(b.id)}
-                    className="h-8 px-3 rounded-full bg-white/[0.03] hover:bg-white/[0.08] border border-white/10 text-xs font-medium text-muted-foreground hover:text-foreground inline-flex items-center gap-1.5 transition-colors cursor-pointer"
+                    className="h-11 sm:h-8 px-3 rounded-full bg-white/[0.03] hover:bg-white/[0.08] border border-white/10 text-xs font-medium text-muted-foreground hover:text-foreground inline-flex items-center gap-1.5 transition-colors cursor-pointer"
                   >
                     <img src={b.image} alt={b.name} className="size-4 object-contain" />
                     <span>{b.name}</span>
@@ -724,7 +724,7 @@ export const GitGlowEnginePage: React.FC = () => {
                         key={b.id}
                         type="button"
                         onClick={() => handleSelectBadge(b.id)}
-                        className="h-8 px-2.5 rounded-full bg-white/[0.03] border border-white/10 text-[11px] text-muted-foreground hover:text-foreground inline-flex items-center gap-1.5"
+                        className="h-11 px-3 rounded-full bg-white/[0.03] border border-white/10 text-xs text-muted-foreground hover:text-foreground inline-flex items-center gap-1.5"
                       >
                         <img src={b.image} alt={b.name} className="size-3.5 object-contain" />
                         <span>{b.name}</span>

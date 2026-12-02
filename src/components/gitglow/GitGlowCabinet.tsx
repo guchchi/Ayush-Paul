@@ -358,14 +358,14 @@ export const GitGlowCabinet: React.FC<GitGlowCabinetProps> = ({
                   onChange={(e) => setSwitchInput(e.target.value)}
                   placeholder="Enter your GitHub handle"
                   autoFocus
-                  className="flex-1 h-10 px-3 bg-card border border-input focus:border-ring rounded-lg text-sm text-foreground placeholder:text-muted-foreground outline-none transition-colors"
+                  className="flex-1 h-11 sm:h-10 px-3 bg-card border border-input focus:border-ring rounded-lg text-base sm:text-sm text-foreground placeholder:text-muted-foreground outline-none transition-colors"
                   autoCapitalize="none"
                   autoCorrect="off"
                   spellCheck="false"
                 />
                 <button
                   type="submit"
-                  className="h-10 px-4 rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground font-semibold text-xs transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  className="h-11 sm:h-10 px-4 rounded-lg bg-primary hover:bg-primary/90 text-primary-foreground font-semibold text-xs transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   Audit
                 </button>
@@ -462,7 +462,7 @@ export const GitGlowCabinet: React.FC<GitGlowCabinetProps> = ({
                 <label htmlFor="cabinet-quick-audit" className="sr-only">
                   GitHub username to audit
                 </label>
-                <div className="flex-1 min-w-0 flex items-center gap-2 h-10 px-3.5 bg-background/80 border border-white/10 focus-within:border-primary/70 rounded-full transition-colors">
+                <div className="flex-1 min-w-0 flex items-center gap-2 h-11 sm:h-10 px-3.5 bg-background/80 border border-white/10 focus-within:border-primary/70 rounded-full transition-colors">
                   <Github className="size-3.5 text-muted-foreground shrink-0" />
                   <input
                     id="cabinet-quick-audit"
@@ -470,7 +470,7 @@ export const GitGlowCabinet: React.FC<GitGlowCabinetProps> = ({
                     value={quickAuditInput}
                     onChange={(e) => setQuickAuditInput(e.target.value)}
                     placeholder="your-github-handle"
-                    className="w-full min-w-0 bg-transparent text-xs text-foreground placeholder:text-muted-foreground/80 outline-none"
+                    className="w-full min-w-0 bg-transparent text-base sm:text-xs text-foreground placeholder:text-muted-foreground/80 outline-none"
                     autoCapitalize="none"
                     autoCorrect="off"
                     spellCheck="false"
@@ -478,7 +478,7 @@ export const GitGlowCabinet: React.FC<GitGlowCabinetProps> = ({
                 </div>
                 <button
                   type="submit"
-                  className="h-10 px-4 rounded-full bg-primary hover:bg-primary/90 text-primary-foreground font-bold text-[11px] uppercase tracking-wider shrink-0 inline-flex items-center gap-1 shadow-[0_0_20px_rgba(209,243,77,0.22)] transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  className="h-11 sm:h-10 px-4 rounded-full bg-primary hover:bg-primary/90 text-primary-foreground font-bold text-[11px] uppercase tracking-wider shrink-0 inline-flex items-center gap-1 shadow-[0_0_20px_rgba(209,243,77,0.22)] transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
                   <span>Check</span>
                   <ArrowRight className="size-3" />

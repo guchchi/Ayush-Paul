@@ -209,7 +209,7 @@ export const GitGlowHero: React.FC<GitGlowHeroProps> = ({
                       if (errorMsg) setErrorMsg('');
                     }}
                     placeholder="github.com/your-username"
-                    className="w-full h-13 pl-11 pr-5 bg-white/[0.05] border border-white/12 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] focus:border-primary/70 focus:ring-1 focus:ring-ring text-foreground placeholder:text-muted-foreground rounded-full text-sm sm:text-base transition-colors duration-200 outline-none backdrop-blur-md"
+                    className="w-full h-13 pl-11 pr-5 bg-white/[0.05] border border-white/12 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] focus:border-primary/70 focus:ring-1 focus:ring-ring text-foreground placeholder:text-muted-foreground rounded-full text-base sm:text-sm transition-colors duration-200 outline-none backdrop-blur-md"
                     autoCapitalize="none"
                     autoCorrect="off"
                     spellCheck="false"
