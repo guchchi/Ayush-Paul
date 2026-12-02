@@ -1,4 +1,5 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
+import { useDialogAccessibility } from '../../../lib/gitglow/use-dialog-a11y';
 import { useSearchParams, Link } from 'react-router-dom';
 import {
   Terminal,
@@ -75,6 +76,10 @@ export const GitGlowEnginePage: React.FC = () => {
   const [cliDrawerTab, setCliDrawerTab] = useState<'terminal' | 'actions'>('terminal');
   const [showLearnModal, setShowLearnModal] = useState<boolean>(false);
   const [showSlaInfoModal, setShowSlaInfoModal] = useState<boolean>(false);
+  const cliDrawerRef = useRef<HTMLDivElement>(null);
+  const slaModalRef = useRef<HTMLDivElement>(null);
+  useDialogAccessibility(showCliDrawer, cliDrawerRef, () => setShowCliDrawer(false));
+  useDialogAccessibility(showSlaInfoModal, slaModalRef, () => setShowSlaInfoModal(false));
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const [isRunningSim, setIsRunningSim] = useState<boolean>(false);
   const [quickdrawRunTrigger, setQuickdrawRunTrigger] = useState<number>(0);
@@ -680,9 +685,12 @@ export const GitGlowEnginePage: React.FC = () => {
                     <img src={b.image} alt={b.name} className="size-4 object-contain" />
                     <span>{b.name}</span>
                     {jobStatus === 'running' ? (
-                      <span className="size-1.5 rounded-full bg-sky-400 animate-pulse" />
+                      <span className="inline-flex items-center gap-1 text-[10px] text-sky-300 font-semibold">
+                        <span className="size-1.5 rounded-full bg-sky-400 animate-pulse" />
+                        <span>Running</span>
+                      </span>
                     ) : isOwned ? (
-                      <span className="text-[10px] text-amber-300 font-bold">✓</span>
+                      <span className="text-[10px] text-amber-300 font-bold" aria-label="Earned">✓</span>
                     ) : null}
                   </button>
                 );
@@ -899,6 +907,11 @@ export const GitGlowEnginePage: React.FC = () => {
           onClick={() => setShowCliDrawer(false)}
         >
           <div
+            ref={cliDrawerRef}
+            role="dialog"
+            aria-modal="true"
+            aria-label={`Developer execution for ${activeBadge.name}`}
+            tabIndex={-1}
             onClick={(e) => e.stopPropagation()}
             className="w-full max-w-2xl rounded-3xl bg-[#0B0E11]/95 border border-white/12 shadow-2xl p-6 space-y-5"
           >
@@ -1023,7 +1036,14 @@ export const GitGlowEnginePage: React.FC = () => {
       {/* Dark Glass 24h–72h SLA Dialog */}
       {showSlaInfoModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-[#0B0E11]/80 backdrop-blur-md overflow-y-auto">
-          <div className="relative w-full max-w-lg my-auto rounded-3xl gitglow-glass-panel border border-white/15 p-5 sm:p-7 shadow-2xl text-left space-y-5 max-h-[calc(100dvh-2rem)] overflow-y-auto overscroll-contain">
+          <div
+            ref={slaModalRef}
+            role="dialog"
+            aria-modal="true"
+            aria-label="GitHub achievement indexing details"
+            tabIndex={-1}
+            className="relative w-full max-w-lg my-auto rounded-3xl gitglow-glass-panel border border-white/15 p-5 sm:p-7 shadow-2xl text-left space-y-5 max-h-[calc(100dvh-2rem)] overflow-y-auto overscroll-contain"
+          >
             <button
               type="button"
               onClick={() => setShowSlaInfoModal(false)}

@@ -134,3 +134,21 @@
     0 22px 48px -12px rgba(209, 243, 77, 0.24),
     inset 0 1px 0 rgba(209, 243, 77, 0.45);
 }
+
+/* Consistent accessible lime focus ring across all interactive GitGlow elements */
+.gitglow-theme :is(a, button, input, textarea, select, [tabindex]):focus-visible {
+  outline: 2px solid oklch(0.895 0.165 122);
+  outline-offset: 2px;
+}
+
+/* Respect user reduced-motion preference */
+@media (prefers-reduced-motion: reduce) {
+  .gitglow-theme *,
+  .gitglow-theme *::before,
+  .gitglow-theme *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

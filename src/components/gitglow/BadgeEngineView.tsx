@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
+import { useDialogAccessibility } from '../../lib/gitglow/use-dialog-a11y';
 import {
   Bell,
   BellRing,
@@ -55,6 +56,10 @@ export const BadgeEngineView: React.FC<BadgeEngineViewProps> = ({
 
   const [showPermissionsModal, setShowPermissionsModal] = useState(false);
   const [copiedShare, setCopiedShare] = useState(false);
+  const permissionsModalRef = useRef<HTMLDivElement>(null);
+  useDialogAccessibility(showPermissionsModal, permissionsModalRef, () =>
+    setShowPermissionsModal(false)
+  );
 
   const spec = BADGE_ENGINE_SPECS[badge.id] || {
     id: badge.id,
@@ -536,6 +541,11 @@ export const BadgeEngineView: React.FC<BadgeEngineViewProps> = ({
           onClick={() => setShowPermissionsModal(false)}
         >
           <div
+            ref={permissionsModalRef}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Exact GitHub Permissions"
+            tabIndex={-1}
             onClick={(e) => e.stopPropagation()}
             className="w-full max-w-md rounded-2xl bg-[#0B0E11] border border-white/15 p-5 space-y-4 shadow-2xl"
           >

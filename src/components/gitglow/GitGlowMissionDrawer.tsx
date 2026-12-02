@@ -1,6 +1,7 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
-import { motion, AnimatePresence } from 'motion/react';
+import { motion } from 'motion/react';
+import { useDialogAccessibility } from '../../lib/gitglow/use-dialog-a11y';
 import { 
   X, 
   Clock, 
@@ -102,6 +103,9 @@ export const GitGlowMissionDrawer: React.FC<GitGlowMissionDrawerProps> = ({
     }
   }, [isOpen, onClose]);
 
+  const drawerRef = useRef<HTMLDivElement>(null);
+  useDialogAccessibility(isOpen && Boolean(badgeId), drawerRef, onClose);
+
   if (!isOpen || !badgeId) return null;
 
   const badge = GITHUB_BADGES.find((b) => b.id === badgeId) || {
@@ -138,6 +142,11 @@ export const GitGlowMissionDrawer: React.FC<GitGlowMissionDrawerProps> = ({
       {/* Drawer Container (Desktop: Right 460px Slide-in, Mobile: Bottom-Sheet 85%) */}
       <div className="fixed inset-y-0 right-0 max-w-full flex pl-0 md:pl-10 pointer-events-none">
         <motion.div
+          ref={drawerRef}
+          role="dialog"
+          aria-modal="true"
+          aria-label={`${badge.name} mission drawer`}
+          tabIndex={-1}
           initial={{ x: '100%' }}
           animate={{ x: 0 }}
           exit={{ x: '100%' }}
@@ -171,6 +180,7 @@ export const GitGlowMissionDrawer: React.FC<GitGlowMissionDrawerProps> = ({
             </div>
             <button
               onClick={onClose}
+              aria-label="Close drawer"
               className="p-2 rounded-lg bg-secondary hover:bg-accent text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
             >
               <X className="size-5" />
