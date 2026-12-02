@@ -1,5 +1,6 @@
 import React, { Suspense, lazy, useState, useEffect, useMemo, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useSEO } from '../../../hooks/useSEO';
 import { useGitGlowStore } from '../../../lib/gitglow/gitglow-store';
 import { connectGitHubForGitGlow } from '../../../lib/gitglow/gitglow-auth';
 import {
@@ -40,6 +41,13 @@ import { Sparkles, ArrowUp } from 'lucide-react';
 
 export const GitGlowHomePage: React.FC = () => {
   const navigate = useNavigate();
+  useSEO({
+    title: 'GitGlow — Free GitHub Badges Scanner & How to Claim Achievements (2026)',
+    description:
+      'Scan any GitHub profile in 3 seconds, see which of the 5 achievable GitHub badges are missing, and claim them free via CLI or 1-click sandbox workflows.',
+    keywords:
+      'gitglow, github badges, how to get github badges, claim github badges free, github achievements, pull shark, quickdraw, yolo, pair extraordinaire, galaxy brain',
+  });
   const {
     targetUsername,
     setTargetUsername,

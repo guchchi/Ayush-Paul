@@ -2,7 +2,6 @@ User-agent: *
 Allow: /
 Disallow: /admin
 Disallow: /blueprints/gitglow/engine
-Disallow: /blueprints/gitglow/learn
 
 Host: https://ayushpaul.in
 Sitemap: https://ayushpaul.in/sitemap.xml

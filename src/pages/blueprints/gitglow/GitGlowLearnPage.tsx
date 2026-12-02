@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { useSEO } from '../../../hooks/useSEO';
 import {
   ArrowLeft,
   ArrowRight,
@@ -179,6 +180,13 @@ function getCategoryIcon(category: string) {
 }
 
 export const GitGlowLearnPage: React.FC = () => {
+  useSEO({
+    title: 'GitGlow Docs — How to Get GitHub Badges & CLI Commands (2026)',
+    description:
+      'Complete developer documentation for GitGlow: exact trigger rules, copyable CLI commands, OAuth scopes, and troubleshooting for all 5 achievable GitHub badges.',
+    keywords:
+      'gitglow docs, github badges cli, how to get github badges, pull shark command, quickdraw github, yolo github, pair extraordinaire, galaxy brain',
+  });
   const { isBadgeOwned, connectedUser } = useGitGlowStore();
   const [activeSection, setActiveSection] = useState<string>('quick-start');
   const [copiedId, setCopiedId] = useState<string | null>(null);

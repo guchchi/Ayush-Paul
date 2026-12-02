@@ -195,29 +195,95 @@ export async function getRoutesConfig() {
   routes.push({ 
     url: '/blueprints/gitglow', 
     seoData: { 
-      title: "GitGlow — Grow Your GitHub Profile Credibility & Unlock Badges", 
-      description: "Scan your GitHub profile, uncover missing achievements, and claim official badges legally with 1-click sandbox automation.",
-      schema: new SchemaFactory().addWebPage({ name: "GitGlow", description: "Grow your GitHub profile credibility.", url: "/blueprints/gitglow" }).build()
+      title: "GitGlow — Free GitHub Badges Scanner & How to Claim Achievements (2026)", 
+      description: "Scan any GitHub profile in 3 seconds, see which of the 5 achievable GitHub badges are missing, and claim them free via CLI or 1-click sandbox workflows.",
+      keywords: "gitglow, github badges, how to get github badges, claim github badges free, github achievements guide, pull shark, quickdraw, yolo, pair extraordinaire, galaxy brain",
+      schema: new SchemaFactory()
+        .addWebPage({
+          name: "GitGlow — Free GitHub Badges Scanner & Guide",
+          description: "Scan your GitHub profile, check missing achievements, and unlock all 5 achievable GitHub badges.",
+          url: "/blueprints/gitglow",
+        })
+        .addFAQ([
+          {
+            question: "How do I get GitHub badges for free?",
+            answer: "Scan your GitHub username on GitGlow to see missing badges, then either run the official git/gh CLI commands locally or use the 1-Click Engine inside an isolated personal sandbox repository.",
+          },
+          {
+            question: "Which GitHub badges are still achievable in 2026?",
+            answer: "Five profile achievements can be earned through real git workflows: Pull Shark, Quickdraw, YOLO, Pair Extraordinaire, and Galaxy Brain.",
+          },
+          {
+            question: "Is GitGlow allowed by GitHub?",
+            answer: "GitGlow uses GitHub's official REST API with your OAuth authorization inside your own personal sandbox repository, with built-in cooldowns to respect GitHub Acceptable Use Policies.",
+          },
+        ])
+        .build()
+    }
+  });
+
+  routes.push({
+    url: '/blueprints/gitglow/learn',
+    seoData: {
+      title: "GitGlow Docs — How to Get GitHub Badges & CLI Commands (2026)",
+      description: "Complete developer documentation for GitGlow: exact rules, copyable CLI commands, OAuth scopes, and troubleshooting for all 5 achievable GitHub badges.",
+      keywords: "gitglow docs, github badges cli, how to unlock github achievements, pull shark command, galaxy brain github, pair extraordinaire trailer",
+      schema: new SchemaFactory()
+        .addWebPage({
+          name: "GitGlow Documentation — GitHub Badges Guide",
+          description: "Exact trigger rules, CLI commands, OAuth permissions, and troubleshooting for GitHub badges.",
+          url: "/blueprints/gitglow/learn",
+        })
+        .addFAQ([
+          {
+            question: "How long does GitHub take to show a newly earned badge?",
+            answer: "GitHub indexes achievements asynchronously in batches; badges usually appear on your profile within a few hours to 72 hours.",
+          },
+          {
+            question: "What OAuth permissions does GitGlow request?",
+            answer: "GitGlow requests only public_repo (to create and update your personal sandbox repository) and read:user (to verify your GitHub handle).",
+          },
+        ])
+        .build()
     }
   });
 
   routes.push({
     url: '/blueprints/gitglow/how-it-works',
     seoData: {
-      title: "How GitGlow Works — Zero-BS Security & Transparency",
-      description: "Everything you need to know about what GitGlow does, OAuth permissions, and why your GitHub account remains 100% secure.",
+      title: "How GitGlow Works — Security, Scopes & Sandbox Architecture",
+      description: "Everything you need to know about what GitGlow does, exact OAuth permissions, and why your other repositories are never touched.",
       schema: new SchemaFactory().addWebPage({ name: "How GitGlow Works", description: "GitGlow security and architecture guide.", url: "/blueprints/gitglow/how-it-works" }).build()
     }
   });
 
-  const gitglowBadgeIds = ['pull-shark', 'quickdraw', 'yolo', 'pair-extraordinaire', 'galaxy-brain'];
-  for (const bId of gitglowBadgeIds) {
+  const gitglowBadgeMeta: Record<string, { name: string; rule: string }> = {
+    'pull-shark': { name: 'Pull Shark', rule: '2 merged pull requests in a public repository.' },
+    'quickdraw': { name: 'Quickdraw', rule: 'An issue or pull request resolved promptly after opening in a public repository.' },
+    'yolo': { name: 'YOLO', rule: 'A pull request merged without a formal code review.' },
+    'pair-extraordinaire': { name: 'Pair Extraordinaire', rule: 'A merged pull request containing a Co-authored-by commit trailer.' },
+    'galaxy-brain': { name: 'Galaxy Brain', rule: '2 accepted answers on GitHub Discussions in public repositories.' },
+  };
+  for (const [bId, meta] of Object.entries(gitglowBadgeMeta)) {
     routes.push({
       url: `/blueprints/gitglow/badges/${bId}`,
       seoData: {
-        title: `How to Get the ${bId.replace('-', ' ').toUpperCase()} Badge on GitHub (2026 Guide)`,
-        description: `Exact qualification requirements, common gotchas, and 1-click verified automation for the ${bId} GitHub achievement.`,
-        schema: new SchemaFactory().addWebPage({ name: `${bId} Guide`, description: `How to unlock the ${bId} badge on GitHub.`, url: `/blueprints/gitglow/badges/${bId}` }).build()
+        title: `How to Get the ${meta.name} Badge on GitHub Free (2026 Guide) | GitGlow`,
+        description: `Step-by-step CLI commands and 1-click sandbox guide to unlock the ${meta.name} GitHub badge: ${meta.rule}`,
+        keywords: `how to get ${meta.name.toLowerCase()} badge github, ${bId} github achievement, claim ${meta.name.toLowerCase()} free, gitglow`,
+        schema: new SchemaFactory()
+          .addWebPage({ name: `How to Get ${meta.name} on GitHub`, description: `Guide to unlock the ${meta.name} GitHub achievement.`, url: `/blueprints/gitglow/badges/${bId}` })
+          .addFAQ([
+            {
+              question: `How do I get the ${meta.name} badge on GitHub?`,
+              answer: meta.rule,
+            },
+            {
+              question: `Can I claim ${meta.name} for free?`,
+              answer: `Yes. You can run the git/gh CLI commands locally for free or use GitGlow's 1-click sandbox workflow.`,
+            },
+          ])
+          .build()
       }
     });
   }
