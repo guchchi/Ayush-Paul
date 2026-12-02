@@ -177,7 +177,7 @@ function HeroTile() {
                       </div>
                       <div className="gb-pr-meta flex items-center gap-2 mt-0.5">
                         <span className="text-[#65666A]">closed in 142s</span>
-                        <span className="text-[#94A3B8]">• SLA: &lt; 300s pass</span>
+                        <span className="text-[#94A3B8]">• closed quickly</span>
                       </div>
                     </div>
                     <Badge tone="neutral" className="text-[10px]">
@@ -225,7 +225,7 @@ function StatTile() {
         <div>
           <span className="gb-stat-lead">
             <span className="w-2 h-2 rounded-full bg-[#D7FF36] inline-block" />
-            GitHub Indexing SLA
+            GitHub Indexing Window
           </span>
           <div className="gb-stat-number">
             <Count value={seen || reduced ? 72 : 24} duration={1200} />
@@ -235,11 +235,11 @@ function StatTile() {
 
         <div className="space-y-3">
           <p className="gb-stat-label">
-            Official background indexing window. Zero fake badges or local README hacks — genuine webhooks registered to GitHub's profile badge servers.
+            Official background indexing window. Zero fake badges or local README hacks — real git events verified by GitHub.
           </p>
           <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#1C1F26] border border-[#2E333D] text-[11px] font-mono text-[#D7FF36] font-semibold">
             <span className="w-1.5 h-1.5 rounded-full bg-[#D7FF36] animate-pulse" />
-            100% Genuine Webhook Delivery
+            100% Real GitHub Events
           </div>
         </div>
       </div>
@@ -418,7 +418,7 @@ function DiagramTile() {
   return (
     <Tile
       area="code"
-      title={<b>Real webhook telemetry.</b>}
+      title={<b>Real GitHub events.</b>}
       picture={
         <div ref={picture} className="gb-picture gb-picture--aligned">
           <Stage<Beat>

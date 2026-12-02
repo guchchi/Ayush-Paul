@@ -291,7 +291,7 @@ export const BadgeCurriculumView: React.FC<BadgeCurriculumViewProps> = ({
                 <div className="flex items-center gap-2 text-xs text-muted-foreground">
                   <Clock size={13} className="text-primary shrink-0" />
                   <span>
-                    <strong className="text-foreground">Webhook SLA:</strong>{' '}
+                    <strong className="text-foreground">Timing:</strong>{' '}
                     {pedagogy.executionBlueprint.webhookTriggerTime}
                   </span>
                 </div>

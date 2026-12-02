@@ -196,7 +196,7 @@ export const GitGlowEnginePage: React.FC = () => {
     await new Promise((r) => setTimeout(r, 1100));
     toggleBadgeStep(activeBadge.id, 2);
     appendLog(activeBadge.id, `[STATION 3] Pull request auto-merged into default branch.`);
-    appendLog(activeBadge.id, `✓ SUCCESS: Webhook telemetry triggered. Profile badge is qualifying!`);
+    appendLog(activeBadge.id, `✓ SUCCESS: GitHub event recorded. Badge is processing.`);
 
     setIsRunningSim(false);
   };
