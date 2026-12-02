@@ -29,6 +29,7 @@ export const GitGlowHomePage: React.FC = () => {
     setTargetUsername,
     runScan,
     isScanning,
+    scanError,
     scanAnalysis,
     connectedUser,
     setConnectedUser,
@@ -235,6 +236,7 @@ export const GitGlowHomePage: React.FC = () => {
       {/* 3. 5-Trophy Glass Cabinet */}
       <GitGlowCabinet
         isScanning={isScanning}
+        scanError={scanError}
         connectedUsername={connectedUser?.githubUsername || null}
         onAuditUsername={handleScan}
         scannedUser={

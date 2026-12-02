@@ -53,6 +53,7 @@ export const GitGlowEnginePage: React.FC = () => {
     runScan,
     refreshLiveAchievements,
     isScanning,
+    scanError,
     scanAnalysis,
     badgeStepStatus,
     toggleBadgeStep,
@@ -649,6 +650,18 @@ export const GitGlowEnginePage: React.FC = () => {
 
         {/* ─── MAIN WORKSPACE (Expands smoothly when sidebar collapses) ─── */}
         <main className="flex-1 min-w-0 w-full order-1 lg:order-2 space-y-4">
+          {scanError && (
+            <div className="p-3.5 rounded-2xl bg-rose-500/[0.08] border border-rose-500/30 text-xs text-rose-200 flex items-center justify-between gap-3">
+              <span>❌ {scanError}</span>
+              <button
+                type="button"
+                onClick={() => runScan(connectedUser?.githubUsername || targetUsername)}
+                className="h-7 px-3 rounded-full bg-white/[0.08] hover:bg-white/[0.14] border border-white/15 text-[11px] font-semibold text-foreground shrink-0 cursor-pointer"
+              >
+                Retry
+              </button>
+            </div>
+          )}
           {/* Top Switcher Chips: Other 4 active badges */}
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex flex-wrap items-center gap-1.5">

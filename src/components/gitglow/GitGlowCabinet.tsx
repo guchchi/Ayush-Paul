@@ -38,6 +38,7 @@ export interface BadgeSlotState {
 
 interface GitGlowCabinetProps {
   isScanning?: boolean;
+  scanError?: string | null;
   connectedUsername?: string | null;
   onAuditUsername?: (username: string) => void;
   scannedUser: {
@@ -137,6 +138,7 @@ function formatShortTier(tier?: string): string | null {
 
 export const GitGlowCabinet: React.FC<GitGlowCabinetProps> = ({
   isScanning = false,
+  scanError = null,
   connectedUsername = null,
   onAuditUsername,
   scannedUser,
@@ -606,6 +608,42 @@ export const GitGlowCabinet: React.FC<GitGlowCabinetProps> = ({
             </motion.div>
           )}
         </AnimatePresence>
+
+        {/* Scan Error Banner (404 Not Found / 403 Rate Limited) */}
+        {!isScanning && scanError && (
+          <Card className="py-4 px-5 gap-3 border-rose-500/30 bg-rose-500/[0.08]">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="text-xs sm:text-sm font-semibold text-rose-200">
+                ❌ {scanError}
+              </div>
+              {onAuditUsername && (
+                <button
+                  type="button"
+                  onClick={() => onAuditUsername(username)}
+                  className="h-8 px-3.5 rounded-full bg-white/[0.08] hover:bg-white/[0.14] border border-white/15 text-xs font-semibold text-foreground shrink-0 cursor-pointer"
+                >
+                  Try again
+                </button>
+              )}
+            </div>
+          </Card>
+        )}
+
+        {/* Private / Empty Profile Notice */}
+        {!isScanning &&
+          !scanError &&
+          !isPreScan &&
+          scannedUser &&
+          (scannedUser.publicRepos ?? 0) === 0 &&
+          (scannedUser.totalMergedPrs ?? 0) === 0 &&
+          earnedCount === 0 && (
+            <Card className="py-3.5 px-5 gap-2 border-white/12 bg-white/[0.03]">
+              <div className="text-xs text-muted-foreground">
+                <strong className="text-foreground">Private or empty public profile:</strong>{' '}
+                No public repositories or merged PRs found for @{username}. All 5 starter badges are available to earn in a practice repo.
+              </div>
+            </Card>
+          )}
 
         {/* Recommended Quick Win Banner (Post-Audit State Only — avoids repeating Hero scan CTA) */}
         {isScanning ? (
