@@ -42,7 +42,11 @@ export const TermsPage = () => {
     },
     {
       title: "GitGlow & Third-Party APIs",
-      desc: "GitGlow is an independent educational blueprint and is not affiliated with, endorsed by, or sponsored by GitHub, Inc. When using GitHub OAuth or API workflows, you remain responsible for complying with GitHub’s Terms of Service and Acceptable Use Policies. GitHub controls achievement indexing and eligibility and may change or withhold badges at its discretion."
+      desc: "GitGlow is an independent educational blueprint and micro-SaaS tool, and is not affiliated with, endorsed by, or sponsored by GitHub, Inc. When using GitHub OAuth or API workflows, you explicitly authorize GitGlow to act only inside your isolated personal sandbox repository and you remain solely responsible for complying with GitHub’s Terms of Service and Acceptable Use Policies."
+    },
+    {
+      title: "No Badge Guarantee & Account Risk",
+      desc: "GitHub, Inc. independently controls achievement eligibility, indexing, rate limits, and enforcement. GitGlow provides no warranty or guarantee that any badge will be awarded or retained, and is not liable for any GitHub API rate limits, temporary restrictions, or account actions resulting from your use of automated workflows or circumvention of built-in cooldowns."
     }
   ];
 

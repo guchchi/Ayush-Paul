@@ -74,7 +74,7 @@ export const PrivacyPage = () => {
             <div className="space-y-4 p-8 bg-white border border-[#c2c6d6]/35 rounded-[32px] shadow-sm">
               <h2 className="text-2xl font-extrabold tracking-tight text-[#0b1c30]">GitGlow &amp; GitHub OAuth</h2>
               <p className="text-[#424754] leading-relaxed font-semibold">
-                When you connect your GitHub account inside GitGlow, we request only the public repository permission needed to create and update your personal sandbox repository on your behalf. We do not request private repository access, organization admin access, or account passwords. Your public profile scan reads only publicly available GitHub API data, and you can disconnect or revoke GitGlow’s OAuth access at any time from your GitHub account settings.
+                When you connect your GitHub account inside GitGlow, we request only the public repository permission (public_repo, read:user) needed to create and update your personal sandbox repository on your behalf. Your OAuth token stays in your browser session and is never sold, shared, or used to read private repositories. Public profile scans read only publicly available GitHub data, and waitlist emails are stored in Firestore solely to notify you of feature launches. You can revoke GitGlow’s OAuth access at any time from your GitHub account settings.
               </p>
             </div>
 
