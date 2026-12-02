@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo, useCallback } from 'react';
+import React, { Suspense, lazy, useState, useEffect, useMemo, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useGitGlowStore } from '../../../lib/gitglow/gitglow-store';
 import { connectGitHubForGitGlow } from '../../../lib/gitglow/gitglow-auth';
@@ -15,10 +15,26 @@ import {
 import { GitGlowNavbar } from '../../../components/gitglow/GitGlowNavbar';
 import { GitGlowHero } from '../../../components/gitglow/GitGlowHero';
 import { GitGlowCabinet } from '../../../components/gitglow/GitGlowCabinet';
-import { GitGlowMissionDrawer } from '../../../components/gitglow/GitGlowMissionDrawer';
-import { GitGlowTrustSection } from '../../../components/gitglow/GitGlowTrustSection';
-import { GitGlowRoadmapFAQ } from '../../../components/gitglow/GitGlowRoadmapFAQ';
-import { GitGlowFooter } from '../../../components/gitglow/GitGlowFooter';
+const GitGlowMissionDrawer = lazy(() =>
+  import('../../../components/gitglow/GitGlowMissionDrawer').then((m) => ({
+    default: m.GitGlowMissionDrawer,
+  }))
+);
+const GitGlowTrustSection = lazy(() =>
+  import('../../../components/gitglow/GitGlowTrustSection').then((m) => ({
+    default: m.GitGlowTrustSection,
+  }))
+);
+const GitGlowRoadmapFAQ = lazy(() =>
+  import('../../../components/gitglow/GitGlowRoadmapFAQ').then((m) => ({
+    default: m.GitGlowRoadmapFAQ,
+  }))
+);
+const GitGlowFooter = lazy(() =>
+  import('../../../components/gitglow/GitGlowFooter').then((m) => ({
+    default: m.GitGlowFooter,
+  }))
+);
 import '../../../components/gitglow/gitglow-theme.css';
 import { Sparkles, ArrowUp } from 'lucide-react';
 
@@ -260,24 +276,19 @@ export const GitGlowHomePage: React.FC = () => {
         onClaimRecommended={handleSelectBadge}
       />
 
-      {/* 4. Trust & Safety Section (What Bot Does vs Never Does + 15s Loop) */}
-      <GitGlowTrustSection />
-
-      {/* 5. Expansion Roadmap & Objection-Busting FAQ */}
-      <GitGlowRoadmapFAQ />
-
-      {/* 6. Clean Dark Footer (With Bottom Scan Input) */}
-      <GitGlowFooter
-        onScan={handleScan}
-        isScanning={isScanning}
-      />
-
-      {/* 7. Slide-Over Mission Drawer (Desktop 460px / Mobile 85% Bottom Sheet) */}
-      <GitGlowMissionDrawer
-        badgeId={selectedDrawerBadgeId}
-        isOpen={isDrawerOpen}
-        onClose={() => setIsDrawerOpen(false)}
-        isLoggedIn={Boolean(connectedUser)}
+      {/* 4. Below-the-fold sections (lazy-loaded) */}
+      <Suspense fallback={null}>
+        <GitGlowTrustSection />
+        <GitGlowRoadmapFAQ />
+        <GitGlowFooter
+          onScan={handleScan}
+          isScanning={isScanning}
+        />
+        <GitGlowMissionDrawer
+          badgeId={selectedDrawerBadgeId}
+          isOpen={isDrawerOpen}
+          onClose={() => setIsDrawerOpen(false)}
+          isLoggedIn={Boolean(connectedUser)}
         onLogin={() => handleConnectGitHub(selectedDrawerBadgeId)}
         onRunBot={handleRunBot}
         isRunningBot={isRunningBot}
@@ -285,6 +296,7 @@ export const GitGlowHomePage: React.FC = () => {
         isEarned={selectedDrawerBadgeId ? earnedBadgeIds.includes(selectedDrawerBadgeId) : false}
         isProcessing={selectedDrawerBadgeId ? processingBadgeIds.includes(selectedDrawerBadgeId) : false}
       />
+      </Suspense>
 
       {/* Floating Sticky Mobile Pill (Only before user has audited, so it never covers badge actions) */}
       {showStickyPill && !scanAnalysis && (
