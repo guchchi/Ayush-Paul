@@ -526,14 +526,25 @@ export const useGitGlowStore = create<GitGlowStoreState>()(
       completeBadgeJob: (badgeId: string, resultUrl?: string) => {
         const job = get().badgeJobs[badgeId];
         if (!job) return;
+        const nextUrl = resultUrl ?? job.resultUrl;
+        const queued = {
+          ...get().indexingQueuedBadges,
+          [badgeId]: {
+            badgeId,
+            queuedAt: get().indexingQueuedBadges[badgeId]?.queuedAt || new Date().toISOString(),
+            prUrl: nextUrl,
+            detail: 'GitHub is indexing this action. Usually appears on your profile within hours to days.',
+          },
+        };
         set({
+          indexingQueuedBadges: queued,
           badgeJobs: {
             ...get().badgeJobs,
             [badgeId]: {
               ...job,
               status: 'processing',
               steps: job.steps.map(() => 'done'),
-              resultUrl: resultUrl ?? job.resultUrl,
+              resultUrl: nextUrl,
             },
           },
         });

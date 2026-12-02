@@ -505,8 +505,9 @@ async function startServer() {
         return res.status(ghRes.status).json({ achievements: [] });
       }
       const html = await ghRes.text();
-      const matches = Array.from(html.matchAll(/data-achievement-slug="([^"]+)"/g)).map((m) => m[1]);
-      const unique = Array.from(new Set(matches));
+      const slugMatches = Array.from(html.matchAll(/data-achievement-slug="([^"]+)"/g)).map((m) => m[1]);
+      const queryMatches = Array.from(html.matchAll(/[?&]achievement=([a-z0-9-]+)/gi)).map((m) => m[1].toLowerCase());
+      const unique = Array.from(new Set([...slugMatches, ...queryMatches]));
       achievementsCache.set(clean, { achievements: unique, timestamp: Date.now() });
       res.json({ username: clean, achievements: unique });
     } catch (err: any) {

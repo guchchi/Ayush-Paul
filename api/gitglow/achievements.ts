@@ -41,8 +41,9 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     }
 
     const html = await ghRes.text();
-    const matches = Array.from(html.matchAll(/data-achievement-slug="([^"]+)"/g)).map((m) => m[1]);
-    const unique = Array.from(new Set(matches));
+    const slugMatches = Array.from(html.matchAll(/data-achievement-slug="([^"]+)"/g)).map((m) => m[1]);
+    const queryMatches = Array.from(html.matchAll(/[?&]achievement=([a-z0-9-]+)/gi)).map((m) => m[1].toLowerCase());
+    const unique = Array.from(new Set([...slugMatches, ...queryMatches]));
 
     achievementsCache.set(clean, { achievements: unique, timestamp: Date.now() });
     res.setHeader('Cache-Control', 's-maxage=120, stale-while-revalidate=300');
