@@ -47,6 +47,7 @@ export const GitGlowHomePage: React.FC = () => {
     isScanning,
     scanError,
     scanAnalysis,
+    lastScannedAt,
     connectedUser,
     setConnectedUser,
     isBadgeOwned,
@@ -69,6 +70,22 @@ export const GitGlowHomePage: React.FC = () => {
       setIsDrawerOpen(true);
     }
   }, []);
+
+  // Auto-hydrate logged-in user's profile (instant cache + stale-while-revalidate)
+  useEffect(() => {
+    const login = connectedUser?.githubUsername;
+    if (!login || isScanning || scanError) return;
+    const STALE_MS = 5 * 60 * 1000;
+    const isSameUser = scanAnalysis?.user?.login?.toLowerCase() === login.toLowerCase();
+    const isStale = !lastScannedAt || Date.now() - lastScannedAt > STALE_MS;
+
+    if (!scanAnalysis) {
+      setTargetUsername(login);
+      runScan(login);
+    } else if (isSameUser && isStale) {
+      runScan(login);
+    }
+  }, [connectedUser?.githubUsername, scanAnalysis, lastScannedAt, isScanning, scanError, setTargetUsername, runScan]);
 
   // Show compact sticky pill when scrolled past hero
   useEffect(() => {
@@ -120,6 +137,10 @@ export const GitGlowHomePage: React.FC = () => {
     try {
       const user = await connectGitHubForGitGlow();
       setConnectedUser(user);
+      if (user?.githubUsername) {
+        setTargetUsername(user.githubUsername);
+        runScan(user.githubUsername);
+      }
       if (typeof redirectBadgeId === 'string' && redirectBadgeId.length > 0) {
         setIsDrawerOpen(false);
         navigate(`/blueprints/gitglow/engine?badge=${redirectBadgeId}`);
@@ -256,7 +277,7 @@ export const GitGlowHomePage: React.FC = () => {
       <GitGlowHero
         onScan={handleScan}
         isScanning={isScanning}
-        initialUsername={targetUsername || ''}
+        initialUsername={targetUsername || connectedUser?.githubUsername || ''}
         scannedUser={
           scanAnalysis
             ? {

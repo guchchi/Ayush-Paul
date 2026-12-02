@@ -72,6 +72,7 @@ export interface GitGlowStoreState {
   isScanning: boolean;
   scanError: string | null;
   scanAnalysis: UserScanAnalysis | null;
+  lastScannedAt: number | null;
   runScan: (username: string) => Promise<UserScanAnalysis | null>;
   refreshLiveAchievements: (username?: string) => Promise<string[]>;
 
@@ -197,6 +198,7 @@ export const useGitGlowStore = create<GitGlowStoreState>()(
       isScanning: false,
       scanError: null,
       scanAnalysis: null,
+      lastScannedAt: null,
 
       runScan: async (username: string) => {
         const clean = username.trim().replace(/^@/, '') || get().targetUsername || 'developer';
@@ -221,6 +223,7 @@ export const useGitGlowStore = create<GitGlowStoreState>()(
           set({
             isScanning: false,
             scanAnalysis: analysis,
+            lastScannedAt: Date.now(),
             scanError: null,
             manualOwnershipOverrides: {},
             ...(isSwitchingUser ? { completedMissionIds: [] } : {}),
@@ -606,6 +609,9 @@ export const useGitGlowStore = create<GitGlowStoreState>()(
         return persistedState;
       },
       partialize: (state) => ({
+        targetUsername: state.targetUsername,
+        scanAnalysis: state.scanAnalysis,
+        lastScannedAt: state.lastScannedAt,
         testRepoName: state.testRepoName,
         completedMissionIds: state.completedMissionIds,
         manualOwnershipOverrides: state.manualOwnershipOverrides,
