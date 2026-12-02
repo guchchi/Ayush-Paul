@@ -1,13 +1,22 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowLeft,
   ArrowRight,
+  BookOpen,
   Check,
+  ChevronRight,
   Copy,
   ExternalLink,
+  GitPullRequest,
+  HelpCircle,
+  LifeBuoy,
+  MessageSquare,
+  Search,
   Shield,
   Terminal,
+  Users,
+  X,
   Zap,
 } from 'lucide-react';
 import { GITHUB_BADGES } from '../../../data/gitglow/github-badges';
@@ -19,19 +28,24 @@ import '../../../components/gitglow/gitglow-theme.css';
 interface DocSection {
   id: string;
   label: string;
+  subtitle: string;
+  icon: React.ComponentType<{ className?: string; size?: number }>;
 }
 
 const DOC_SECTIONS: DocSection[] = [
-  { id: 'quick-start', label: 'Quick Start' },
-  { id: 'badges', label: 'All 5 Badges' },
-  { id: 'permissions', label: 'Permissions & Safety' },
-  { id: 'troubleshooting', label: 'Troubleshooting' },
-  { id: 'faq', label: 'FAQ' },
+  { id: 'quick-start', label: 'Quick Start', subtitle: 'Overview & rules', icon: BookOpen },
+  { id: 'explore-badges', label: 'Explore Badges', subtitle: 'All 5 achievable', icon: Zap },
+  { id: 'badges', label: 'CLI Guides', subtitle: 'Commands & triggers', icon: Terminal },
+  { id: 'permissions', label: 'Permissions', subtitle: 'Exact OAuth scopes', icon: Shield },
+  { id: 'troubleshooting', label: 'Troubleshooting', subtitle: 'Fix stuck badges', icon: LifeBuoy },
+  { id: 'faq', label: 'FAQ', subtitle: 'Honest answers', icon: HelpCircle },
 ];
 
 interface BadgeDocEntry {
   id: string;
   name: string;
+  category: string;
+  shortDesc: string;
   checks: string;
   command: string;
   commonIssue: string;
@@ -41,6 +55,8 @@ const BADGE_DOCS: BadgeDocEntry[] = [
   {
     id: 'pull-shark',
     name: 'Pull Shark',
+    category: 'Pull Requests',
+    shortDesc: 'Earn by merging pull requests.',
     checks: '2 merged pull requests in a public repository.',
     command: `gh repo create gitglow-practice-sandbox --public --clone
 cd gitglow-practice-sandbox
@@ -54,6 +70,8 @@ gh pr create --fill && gh pr merge --merge`,
   {
     id: 'quickdraw',
     name: 'Quickdraw',
+    category: 'Quick Actions',
+    shortDesc: 'Close issues or PRs promptly.',
     checks: 'An issue or pull request resolved promptly after being opened in a public repository.',
     command: `gh issue list --repo <owner>/<repo> --state open
 gh issue view <issue-number> --repo <owner>/<repo>
@@ -63,6 +81,8 @@ gh issue close <issue-number> --repo <owner>/<repo> --comment "Resolved"`,
   {
     id: 'yolo',
     name: 'YOLO',
+    category: 'Pull Requests',
+    shortDesc: 'Merge a PR without review.',
     checks: 'A pull request merged into the default branch without a formal code review.',
     command: `git checkout -b fix/typo-cleanup
 echo "Fixed typo" >> README.md
@@ -74,6 +94,8 @@ gh pr create --fill && gh pr merge --merge`,
   {
     id: 'pair-extraordinaire',
     name: 'Pair Extraordinaire',
+    category: 'Collaborations',
+    shortDesc: 'Co-author a merged pull request.',
     checks: 'A merged pull request containing a commit with a valid Co-authored-by trailer.',
     command: `git checkout -b feat/paired-change
 git commit --allow-empty -m "feat: paired commit" -m "Co-authored-by: Partner <partner@users.noreply.github.com>"
@@ -84,6 +106,8 @@ gh pr create --fill && gh pr merge --merge`,
   {
     id: 'galaxy-brain',
     name: 'Galaxy Brain',
+    category: 'Discussions',
+    shortDesc: 'Get accepted Q&A answers.',
     checks: '2 accepted answers on GitHub Discussions in public repositories.',
     command: `# Enable Discussions on your public repository in Settings -> Features
 # Post a clear technical answer on a Q&A discussion thread
@@ -141,10 +165,25 @@ const FAQ_ITEMS = [
   },
 ];
 
+function getCategoryIcon(category: string) {
+  switch (category) {
+    case 'Pull Requests':
+      return <GitPullRequest size={12} />;
+    case 'Quick Actions':
+      return <Zap size={12} />;
+    case 'Collaborations':
+      return <Users size={12} />;
+    default:
+      return <MessageSquare size={12} />;
+  }
+}
+
 export const GitGlowLearnPage: React.FC = () => {
-  const { isBadgeOwned } = useGitGlowStore();
+  const { isBadgeOwned, connectedUser } = useGitGlowStore();
   const [activeSection, setActiveSection] = useState<string>('quick-start');
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [searchQuery, setSearchQuery] = useState<string>('');
+  const searchInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     const hash = window.location.hash.replace('#', '');
@@ -155,6 +194,17 @@ export const GitGlowLearnPage: React.FC = () => {
         setActiveSection(hash);
       }
     }
+  }, []);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        searchInputRef.current?.focus();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
   }, []);
 
   useEffect(() => {
@@ -200,12 +250,44 @@ export const GitGlowLearnPage: React.FC = () => {
     }
   };
 
+  const normalizedQuery = searchQuery.trim().toLowerCase();
+
+  const filteredBadges = useMemo(() => {
+    if (!normalizedQuery) return BADGE_DOCS;
+    return BADGE_DOCS.filter(
+      (b) =>
+        b.name.toLowerCase().includes(normalizedQuery) ||
+        b.category.toLowerCase().includes(normalizedQuery) ||
+        b.checks.toLowerCase().includes(normalizedQuery) ||
+        b.commonIssue.toLowerCase().includes(normalizedQuery) ||
+        b.command.toLowerCase().includes(normalizedQuery)
+    );
+  }, [normalizedQuery]);
+
+  const filteredTroubleshooting = useMemo(() => {
+    if (!normalizedQuery) return TROUBLESHOOTING_ITEMS;
+    return TROUBLESHOOTING_ITEMS.filter(
+      (t) =>
+        t.title.toLowerCase().includes(normalizedQuery) ||
+        t.fix.toLowerCase().includes(normalizedQuery)
+    );
+  }, [normalizedQuery]);
+
+  const filteredFaqs = useMemo(() => {
+    if (!normalizedQuery) return FAQ_ITEMS;
+    return FAQ_ITEMS.filter(
+      (f) =>
+        f.q.toLowerCase().includes(normalizedQuery) ||
+        f.a.toLowerCase().includes(normalizedQuery)
+    );
+  }, [normalizedQuery]);
+
   return (
     <div className="gitglow-theme min-h-screen bg-background text-foreground selection:bg-primary selection:text-primary-foreground overflow-x-hidden">
-      {/* Top Capsule Header */}
-      <header className="sticky top-0 z-40 pt-3 sm:pt-4 px-3 sm:px-6 lg:px-8 pointer-events-none">
-        <div className="pointer-events-auto max-w-6xl mx-auto h-12 px-2.5 sm:px-4 rounded-full gitglow-glass-panel border flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2 min-w-0">
+      {/* Top Dark Glass Header */}
+      <header className="sticky top-0 z-40 border-b border-white/10 bg-background/85 backdrop-blur-xl">
+        <div className="max-w-[1380px] mx-auto px-3 sm:px-6 h-14 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5 min-w-0">
             <Link
               to="/blueprints/gitglow"
               className="size-8 rounded-full flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-white/[0.08] transition-colors shrink-0"
@@ -215,28 +297,74 @@ export const GitGlowLearnPage: React.FC = () => {
               <ArrowLeft size={15} />
             </Link>
             <Link to="/blueprints/gitglow" className="inline-flex items-center shrink-0">
-              <GitGlowLogo size={20} showWordmark theme="dark" />
+              <GitGlowLogo size={22} showWordmark theme="dark" />
             </Link>
-            <span className="hidden sm:inline text-white/20 text-sm font-light select-none">/</span>
-            <span className="hidden sm:inline text-xs font-semibold text-foreground/85 truncate">
-              Docs
-            </span>
           </div>
 
-          <Link
-            to="/blueprints/gitglow/engine"
-            className="h-8 px-3.5 rounded-full bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-bold inline-flex items-center gap-1.5 transition-colors shrink-0"
-          >
-            <Zap size={12} />
-            <span>Open Engine</span>
-          </Link>
+          <nav aria-label="Docs Top Navigation" className="hidden md:flex items-center gap-1 text-xs font-medium">
+            <button
+              type="button"
+              onClick={() => handleJump('quick-start')}
+              className="px-3 py-1.5 rounded-full text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
+            >
+              Overview
+            </button>
+            <button
+              type="button"
+              onClick={() => handleJump('explore-badges')}
+              className="px-3 py-1.5 rounded-full text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
+            >
+              All Badges
+            </button>
+            <button
+              type="button"
+              onClick={() => handleJump('badges')}
+              className="px-3 py-1.5 rounded-full bg-primary/15 text-primary border border-primary/25 font-semibold cursor-pointer"
+            >
+              Docs
+            </button>
+            <button
+              type="button"
+              onClick={() => handleJump('faq')}
+              className="px-3 py-1.5 rounded-full text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
+            >
+              FAQ
+            </button>
+          </nav>
+
+          <div className="flex items-center gap-2 shrink-0">
+            {connectedUser ? (
+              <Link
+                to="/blueprints/gitglow/engine"
+                className="h-9 px-3.5 rounded-full bg-white/[0.06] hover:bg-white/[0.12] border border-white/12 text-xs font-code font-medium text-foreground inline-flex items-center gap-2 transition-colors"
+              >
+                {connectedUser.avatarUrl && (
+                  <img
+                    src={connectedUser.avatarUrl}
+                    alt={connectedUser.githubUsername}
+                    className="size-4 rounded-full"
+                  />
+                )}
+                <span className="truncate max-w-[100px]">@{connectedUser.githubUsername}</span>
+                <ArrowRight size={12} className="text-primary" />
+              </Link>
+            ) : (
+              <Link
+                to="/blueprints/gitglow/engine"
+                className="h-9 px-4 rounded-full bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-bold inline-flex items-center gap-1.5 transition-colors"
+              >
+                <Zap size={13} />
+                <span>Open Engine</span>
+              </Link>
+            )}
+          </div>
         </div>
       </header>
 
       {/* Mobile Sticky Horizontal Jump Pills */}
       <nav
         aria-label="Documentation Sections"
-        className="lg:hidden sticky top-[60px] z-30 bg-background/90 backdrop-blur-md border-b border-white/10 px-3 py-2 overflow-x-auto no-scrollbar"
+        className="lg:hidden sticky top-14 z-30 bg-background/95 backdrop-blur-md border-b border-white/10 px-3 py-2 overflow-x-auto no-scrollbar"
       >
         <div className="flex items-center gap-2 min-w-max">
           {DOC_SECTIONS.map((sec) => {
@@ -260,97 +388,272 @@ export const GitGlowLearnPage: React.FC = () => {
         </div>
       </nav>
 
-      {/* Main Layout: Sticky Left Sidebar (Desktop) + Scannable Content */}
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 grid grid-cols-1 lg:grid-cols-[220px_minmax(0,1fr)] gap-10">
-        {/* Desktop Sticky Left Sidebar */}
+      {/* 3-Column Dark Docs Shell */}
+      <div className="max-w-[1380px] mx-auto px-4 sm:px-6 py-6 sm:py-8 grid grid-cols-1 lg:grid-cols-[240px_minmax(0,1fr)] xl:grid-cols-[240px_minmax(0,1fr)_200px] gap-8">
+        {/* Left Sidebar (Desktop) */}
         <aside className="hidden lg:block">
-          <nav
-            aria-label="Documentation Sidebar"
-            className="sticky top-24 flex flex-col gap-1 border-l border-white/10 pl-3"
-          >
-            <div className="text-[11px] font-code uppercase tracking-wider text-muted-foreground px-3 pb-2">
-              Documentation
+          <div className="sticky top-20 flex flex-col gap-5">
+            <nav aria-label="Documentation Sidebar" className="flex flex-col gap-1.5">
+              {DOC_SECTIONS.map((sec) => {
+                const Icon = sec.icon;
+                const isActive = activeSection === sec.id;
+                return (
+                  <button
+                    key={sec.id}
+                    type="button"
+                    onClick={() => handleJump(sec.id)}
+                    className={cn(
+                      'w-full px-3 py-2.5 rounded-xl text-left flex items-center justify-between gap-2 transition-colors cursor-pointer border',
+                      isActive
+                        ? 'bg-primary text-primary-foreground border-primary shadow-[0_6px_24px_rgba(215,255,54,0.18)]'
+                        : 'bg-transparent border-transparent text-muted-foreground hover:text-foreground hover:bg-white/[0.04]'
+                    )}
+                  >
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <Icon size={15} className="shrink-0" />
+                      <div className="min-w-0">
+                        <div className="text-xs font-bold truncate">{sec.label}</div>
+                        <div
+                          className={cn(
+                            'text-[11px] truncate',
+                            isActive ? 'text-primary-foreground/80' : 'text-muted-foreground/80'
+                          )}
+                        >
+                          {sec.subtitle}
+                        </div>
+                      </div>
+                    </div>
+                    {isActive && <ChevronRight size={14} className="shrink-0" />}
+                  </button>
+                );
+              })}
+            </nav>
+
+            <div className="p-4 rounded-2xl bg-white/[0.03] border border-white/10 flex flex-col gap-3">
+              <div className="text-xs font-bold font-heading text-foreground">
+                Ready to Claim?
+              </div>
+              <p className="text-xs text-muted-foreground leading-relaxed">
+                Run any of the 5 achievable badge workflows in an isolated sandbox repository.
+              </p>
+              <Link
+                to="/blueprints/gitglow/engine"
+                className="h-9 px-3 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-bold inline-flex items-center justify-center gap-1.5 transition-colors"
+              >
+                <span>Open Engine</span>
+                <ArrowRight size={13} />
+              </Link>
             </div>
-            {DOC_SECTIONS.map((sec) => {
-              const isActive = activeSection === sec.id;
-              return (
-                <button
-                  key={sec.id}
-                  type="button"
-                  onClick={() => handleJump(sec.id)}
-                  className={cn(
-                    'w-full text-left px-3 py-2 rounded-lg text-sm font-medium transition-colors cursor-pointer',
-                    isActive
-                      ? 'bg-primary/12 text-primary font-semibold'
-                      : 'text-muted-foreground hover:text-foreground hover:bg-white/[0.04]'
-                  )}
-                >
-                  {sec.label}
-                </button>
-              );
-            })}
-          </nav>
+          </div>
         </aside>
 
-        {/* Scrollable Content */}
-        <main className="min-w-0 max-w-3xl flex flex-col gap-14">
-          {/* Page Header */}
-          <div className="flex flex-col gap-2 border-b border-white/10 pb-6">
-            <h1 className="text-3xl sm:text-4xl font-extrabold font-heading tracking-tight text-foreground">
-              GitGlow Documentation
-            </h1>
-            <p className="text-sm sm:text-base text-muted-foreground">
-              Technical reference for the 5 achievable GitHub Achievements, CLI commands, OAuth scopes, and troubleshooting.{' '}
-              <Link to="/blueprints/gitglow#trust" className="text-primary hover:underline font-medium">
-                Overview →
-              </Link>
-            </p>
-          </div>
-
-          {/* 1. Quick Start */}
-          <section id="quick-start" className="scroll-mt-28 lg:scroll-mt-24 flex flex-col gap-4">
-            <h2 className="text-2xl font-bold font-heading text-foreground">Quick Start</h2>
-            <ol className="flex flex-col gap-2.5 text-sm text-foreground/90">
-              <li className="p-3.5 rounded-xl bg-white/[0.03] border border-white/10 flex items-start gap-3">
-                <span className="font-code text-xs text-primary font-bold mt-0.5">01</span>
-                <span>
-                  <strong className="text-foreground">Scan your username</strong> on{' '}
-                  <Link to="/blueprints/gitglow" className="text-primary hover:underline">
-                    GitGlow
-                  </Link>{' '}
-                  to see which of the 5 achievable badges are already live on your profile.
+        {/* Center Content */}
+        <main className="min-w-0 flex flex-col gap-10">
+          {/* Hero Header + Search */}
+          <section className="p-6 sm:p-8 rounded-3xl bg-white/[0.03] border border-white/10 flex flex-col gap-5 relative overflow-hidden">
+            <div className="flex flex-col gap-3 max-w-2xl">
+              <span className="self-start inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary/15 text-primary border border-primary/25 text-xs font-semibold">
+                <BookOpen size={12} />
+                <span>GitHub Badges Guide</span>
+              </span>
+              <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold font-heading tracking-tight text-foreground">
+                Learn{' '}
+                <span className="font-editorial-serif italic font-normal text-primary">
+                  GitHub Badges.
                 </span>
-              </li>
-              <li className="p-3.5 rounded-xl bg-white/[0.03] border border-white/10 flex items-start gap-3">
-                <span className="font-code text-xs text-primary font-bold mt-0.5">02</span>
-                <span>
-                  <strong className="text-foreground">Run locally via CLI</strong> using the commands below, or connect GitHub OAuth in the{' '}
-                  <Link to="/blueprints/gitglow/engine" className="text-primary hover:underline">
-                    1-Click Engine
-                  </Link>{' '}
-                  to execute inside your personal sandbox repository.
-                </span>
-              </li>
-              <li className="p-3.5 rounded-xl bg-white/[0.03] border border-white/10 flex items-start gap-3">
-                <span className="font-code text-xs text-primary font-bold mt-0.5">03</span>
-                <span>
-                  <strong className="text-foreground">Wait for GitHub indexing</strong> (typically a few hours to 72 hours) while keeping the sandbox repository public.
-                </span>
-              </li>
-            </ol>
-          </section>
-
-          {/* 2. All 5 Badges */}
-          <section id="badges" className="scroll-mt-28 lg:scroll-mt-24 flex flex-col gap-8">
-            <div className="flex flex-col gap-1">
-              <h2 className="text-2xl font-bold font-heading text-foreground">All 5 Badges</h2>
-              <p className="text-sm text-muted-foreground">
-                Exact trigger rules, copyable CLI commands, and common pitfalls for every achievable badge.
+              </h1>
+              <p className="text-sm sm:text-base text-muted-foreground">
+                Exact trigger rules, copyable CLI commands, OAuth scopes, and troubleshooting for all 5 achievable badges.
               </p>
             </div>
 
-            <div className="flex flex-col gap-8">
-              {BADGE_DOCS.map((doc) => {
+            {/* Search Input (⌘K) */}
+            <div className="relative max-w-xl">
+              <Search
+                size={16}
+                className="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none"
+              />
+              <input
+                ref={searchInputRef}
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search badges, CLI commands, or troubleshooting..."
+                aria-label="Search documentation"
+                className="w-full h-11 pl-10 pr-16 rounded-xl bg-[#0B0F17] border border-white/12 text-base sm:text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary/60"
+              />
+              {searchQuery ? (
+                <button
+                  type="button"
+                  onClick={() => setSearchQuery('')}
+                  aria-label="Clear search"
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 size-7 rounded-lg bg-white/[0.06] hover:bg-white/[0.12] text-muted-foreground flex items-center justify-center cursor-pointer"
+                >
+                  <X size={13} />
+                </button>
+              ) : (
+                <kbd className="hidden sm:inline-flex absolute right-3 top-1/2 -translate-y-1/2 px-2 py-0.5 rounded-md bg-white/[0.06] border border-white/10 text-[11px] font-code text-muted-foreground">
+                  ⌘K
+                </kbd>
+              )}
+            </div>
+          </section>
+
+          {/* 1. Explore Badges Grid */}
+          <section id="explore-badges" className="scroll-mt-20 flex flex-col gap-4">
+            <div className="flex items-center justify-between gap-2">
+              <h2 className="text-xl sm:text-2xl font-bold font-heading text-foreground">
+                Explore Badges
+              </h2>
+              <button
+                type="button"
+                onClick={() => handleJump('badges')}
+                className="text-xs font-semibold text-primary hover:underline inline-flex items-center gap-1 cursor-pointer"
+              >
+                <span>View CLI guides</span>
+                <ArrowRight size={12} />
+              </button>
+            </div>
+
+            {filteredBadges.length === 0 ? (
+              <div className="p-6 rounded-2xl bg-white/[0.03] border border-white/10 text-sm text-muted-foreground">
+                No badges match &ldquo;{searchQuery}&rdquo;.
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
+                {filteredBadges.map((doc) => {
+                  const badgeMeta = GITHUB_BADGES.find((b) => b.id === doc.id);
+                  const owned = isBadgeOwned(doc.id);
+                  return (
+                    <button
+                      key={doc.id}
+                      type="button"
+                      onClick={() => handleJump(doc.id)}
+                      className="text-left p-4 rounded-2xl bg-white/[0.03] hover:bg-white/[0.06] border border-white/10 hover:border-primary/35 transition-colors flex flex-col justify-between gap-4 cursor-pointer group"
+                    >
+                      <div className="flex flex-col gap-3">
+                        <div className="flex items-center justify-between gap-2">
+                          {badgeMeta && (
+                            <div className="size-11 rounded-xl bg-white/[0.04] border border-white/10 flex items-center justify-center">
+                              <img
+                                src={badgeMeta.image}
+                                alt={doc.name}
+                                loading="lazy"
+                                className="size-8 object-contain"
+                              />
+                            </div>
+                          )}
+                          {owned && (
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-400/15 text-amber-300 border border-amber-400/30 text-[11px] font-code font-semibold">
+                              <Check size={10} strokeWidth={3} />
+                              Earned
+                            </span>
+                          )}
+                        </div>
+                        <div className="flex flex-col gap-1">
+                          <h3 className="text-base font-bold font-heading text-foreground group-hover:text-primary transition-colors">
+                            {doc.name}
+                          </h3>
+                          <p className="text-xs text-muted-foreground leading-relaxed">
+                            {doc.shortDesc}
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center justify-between gap-2 pt-2 border-t border-white/10">
+                        <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-muted-foreground">
+                          {getCategoryIcon(doc.category)}
+                          <span>{doc.category}</span>
+                        </span>
+                        <ArrowRight
+                          size={13}
+                          className="text-muted-foreground group-hover:text-primary group-hover:translate-x-0.5 transition-all"
+                        />
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </section>
+
+          {/* 2. Quick Start 3-Card Row */}
+          <section id="quick-start" className="scroll-mt-20 grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div className="p-5 rounded-2xl bg-white/[0.03] border border-white/10 flex flex-col justify-between gap-3">
+              <div className="flex flex-col gap-2">
+                <h2 className="text-base font-bold font-heading text-foreground">
+                  What GitHub Checks
+                </h2>
+                <p className="text-xs text-muted-foreground leading-relaxed">
+                  GitHub Achievements are awarded automatically by GitHub’s indexing backend when public git events match badge rules.
+                </p>
+              </div>
+              <div className="p-3 rounded-xl bg-primary/10 border border-primary/25 text-xs text-foreground/90 flex items-center gap-2">
+                <Check size={14} className="text-primary shrink-0" />
+                <span>Real public git events only.</span>
+              </div>
+            </div>
+
+            <div className="p-5 rounded-2xl bg-white/[0.03] border border-white/10 flex flex-col gap-3">
+              <h2 className="text-base font-bold font-heading text-foreground">Quick Start</h2>
+              <ol className="flex flex-col gap-2 text-xs text-foreground/85">
+                <li className="flex items-center gap-2">
+                  <span className="size-5 rounded-full bg-primary/15 text-primary font-code font-bold flex items-center justify-center shrink-0">
+                    1
+                  </span>
+                  <span>Scan your username on GitGlow.</span>
+                </li>
+                <li className="flex items-center gap-2">
+                  <span className="size-5 rounded-full bg-primary/15 text-primary font-code font-bold flex items-center justify-center shrink-0">
+                    2
+                  </span>
+                  <span>Pick a missing achievable badge.</span>
+                </li>
+                <li className="flex items-center gap-2">
+                  <span className="size-5 rounded-full bg-primary/15 text-primary font-code font-bold flex items-center justify-center shrink-0">
+                    3
+                  </span>
+                  <span>Run CLI locally or use 1-Click Engine.</span>
+                </li>
+                <li className="flex items-center gap-2">
+                  <span className="size-5 rounded-full bg-primary/15 text-primary font-code font-bold flex items-center justify-center shrink-0">
+                    4
+                  </span>
+                  <span>Verify on your GitHub Achievements tab.</span>
+                </li>
+              </ol>
+            </div>
+
+            <div className="p-5 rounded-2xl bg-primary/[0.08] border border-primary/25 flex flex-col gap-3">
+              <h2 className="text-base font-bold font-heading text-foreground">Key Rules</h2>
+              <ul className="flex flex-col gap-2 text-xs text-foreground/90">
+                <li className="flex items-start gap-2">
+                  <Check size={13} className="text-primary mt-0.5 shrink-0" />
+                  <span>Keep the sandbox repository public until indexed.</span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <Check size={13} className="text-primary mt-0.5 shrink-0" />
+                  <span>Match git user.email to your GitHub email.</span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <Check size={13} className="text-primary mt-0.5 shrink-0" />
+                  <span>Allow hours to 72h for GitHub batch indexing.</span>
+                </li>
+              </ul>
+            </div>
+          </section>
+
+          {/* 3. All 5 Badges CLI Guides */}
+          <section id="badges" className="scroll-mt-20 flex flex-col gap-6">
+            <div className="flex flex-col gap-1">
+              <h2 className="text-2xl font-bold font-heading text-foreground">CLI Guides</h2>
+              <p className="text-sm text-muted-foreground">
+                Copyable commands and exact requirements for each of the 5 achievable badges.
+              </p>
+            </div>
+
+            <div className="flex flex-col gap-6">
+              {filteredBadges.map((doc) => {
                 const badgeMeta = GITHUB_BADGES.find((b) => b.id === doc.id);
                 const owned = isBadgeOwned(doc.id);
                 const isCopied = copiedId === doc.id;
@@ -359,7 +662,7 @@ export const GitGlowLearnPage: React.FC = () => {
                   <article
                     key={doc.id}
                     id={doc.id}
-                    className="scroll-mt-28 lg:scroll-mt-24 p-5 sm:p-6 rounded-2xl bg-white/[0.03] border border-white/10 flex flex-col gap-4"
+                    className="scroll-mt-20 p-5 sm:p-6 rounded-2xl bg-white/[0.03] border border-white/10 flex flex-col gap-4"
                   >
                     <div className="flex flex-wrap items-center justify-between gap-3">
                       <div className="flex items-center gap-3">
@@ -389,7 +692,6 @@ export const GitGlowLearnPage: React.FC = () => {
                       {doc.checks}
                     </p>
 
-                    {/* Copyable CLI Code Block (JetBrains Mono, 14px) */}
                     <div className="rounded-xl bg-[#0B0F17] border border-white/10 overflow-hidden">
                       <div className="flex items-center justify-between px-3.5 py-2 border-b border-white/10 bg-white/[0.02]">
                         <span className="inline-flex items-center gap-1.5 text-xs font-code text-muted-foreground">
@@ -429,8 +731,8 @@ export const GitGlowLearnPage: React.FC = () => {
             </div>
           </section>
 
-          {/* 3. Permissions & Safety */}
-          <section id="permissions" className="scroll-mt-28 lg:scroll-mt-24 flex flex-col gap-4">
+          {/* 4. Permissions & Safety */}
+          <section id="permissions" className="scroll-mt-20 flex flex-col gap-4">
             <h2 className="text-2xl font-bold font-heading text-foreground">
               Permissions &amp; Safety
             </h2>
@@ -438,7 +740,7 @@ export const GitGlowLearnPage: React.FC = () => {
               GitGlow requests only the scopes required to run actions inside your isolated sandbox repository.
             </p>
 
-            <div className="flex flex-col gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               {PERMISSION_SCOPES.map((item) => (
                 <div
                   key={item.scope}
@@ -448,7 +750,7 @@ export const GitGlowLearnPage: React.FC = () => {
                     <Shield size={14} />
                     <span>{item.scope}</span>
                   </div>
-                  <p className="text-sm text-foreground/85">{item.why}</p>
+                  <p className="text-sm text-foreground/85 leading-relaxed">{item.why}</p>
                 </div>
               ))}
             </div>
@@ -469,27 +771,27 @@ export const GitGlowLearnPage: React.FC = () => {
             </div>
           </section>
 
-          {/* 4. Troubleshooting */}
-          <section id="troubleshooting" className="scroll-mt-28 lg:scroll-mt-24 flex flex-col gap-4">
+          {/* 5. Troubleshooting */}
+          <section id="troubleshooting" className="scroll-mt-20 flex flex-col gap-4">
             <h2 className="text-2xl font-bold font-heading text-foreground">Troubleshooting</h2>
-            <div className="flex flex-col gap-3">
-              {TROUBLESHOOTING_ITEMS.map((item) => (
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {filteredTroubleshooting.map((item) => (
                 <div
                   key={item.title}
-                  className="p-4 rounded-xl bg-white/[0.03] border border-white/10 flex flex-col gap-1"
+                  className="p-4 rounded-xl bg-white/[0.03] border border-white/10 flex flex-col gap-1.5"
                 >
                   <h3 className="text-sm font-bold text-foreground">{item.title}</h3>
-                  <p className="text-sm text-muted-foreground">{item.fix}</p>
+                  <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">{item.fix}</p>
                 </div>
               ))}
             </div>
           </section>
 
-          {/* 5. FAQ */}
-          <section id="faq" className="scroll-mt-28 lg:scroll-mt-24 flex flex-col gap-4 pb-12">
+          {/* 6. FAQ */}
+          <section id="faq" className="scroll-mt-20 flex flex-col gap-4 pb-12">
             <h2 className="text-2xl font-bold font-heading text-foreground">FAQ</h2>
             <div className="flex flex-col gap-3">
-              {FAQ_ITEMS.map((item) => (
+              {filteredFaqs.map((item) => (
                 <div
                   key={item.q}
                   className="p-4 sm:p-5 rounded-xl bg-white/[0.03] border border-white/10 flex flex-col gap-1.5"
@@ -503,6 +805,33 @@ export const GitGlowLearnPage: React.FC = () => {
             </div>
           </section>
         </main>
+
+        {/* Right Sidebar: On This Page (xl+) */}
+        <aside className="hidden xl:block">
+          <div className="sticky top-20 border-l border-white/10 pl-4 flex flex-col gap-2">
+            <div className="text-xs font-bold font-heading text-foreground pb-1">
+              On this page
+            </div>
+            {DOC_SECTIONS.map((sec) => {
+              const isActive = activeSection === sec.id;
+              return (
+                <button
+                  key={sec.id}
+                  type="button"
+                  onClick={() => handleJump(sec.id)}
+                  className={cn(
+                    'text-left text-xs py-1 px-2 rounded-md transition-colors cursor-pointer',
+                    isActive
+                      ? 'bg-primary/15 text-primary font-semibold'
+                      : 'text-muted-foreground hover:text-foreground'
+                  )}
+                >
+                  {sec.label}
+                </button>
+              );
+            })}
+          </div>
+        </aside>
       </div>
     </div>
   );
