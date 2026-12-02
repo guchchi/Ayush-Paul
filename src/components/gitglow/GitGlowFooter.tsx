@@ -105,7 +105,7 @@ export const GitGlowFooter: React.FC<GitGlowFooterProps> = ({ onScan, isScanning
               ].map((badge) => (
                 <li key={badge.id}>
                   <Link
-                    to={`/blueprints/gitglow/badges/${badge.id}`}
+                    to={`/blueprints/gitglow/engine?badge=${badge.id}`}
                     className="inline-flex items-center gap-2 hover:text-primary transition-colors"
                   >
                     <picture>

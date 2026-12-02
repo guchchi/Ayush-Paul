@@ -246,10 +246,10 @@ export const GitGlowMissionDrawer: React.FC<GitGlowMissionDrawerProps> = ({
             {/* Link to Dedicated SEO Guide Page */}
             <div className="pt-1">
               <Link
-                to={`/blueprints/gitglow/badges/${badge.id}`}
+                to={`/blueprints/gitglow/engine?badge=${badge.id}`}
                 className="inline-flex items-center gap-1.5 text-xs text-primary hover:underline font-medium"
               >
-                <span>Read complete 800-word guide &amp; RFC specifications</span>
+                <span>Open in Engine workspace</span>
                 <ExternalLink className="size-3.5" />
               </Link>
             </div>
