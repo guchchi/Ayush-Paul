@@ -41,6 +41,27 @@ function scanDirectory(dir) {
 console.log("\x1b[36m[ARCH GUARD] Scanning src/ directory for architecture drift...\x1b[0m");
 scanDirectory(srcDir);
 
+// 4. Enforce Vercel Hobby 12-serverless-function limit in api/
+const apiDir = path.join(__dirname, '../../api');
+function countApiFunctions(dir) {
+  if (!fs.existsSync(dir)) return 0;
+  let count = 0;
+  for (const entry of fs.readdirSync(dir)) {
+    const fullPath = path.join(dir, entry);
+    if (fs.statSync(fullPath).isDirectory()) {
+      count += countApiFunctions(fullPath);
+    } else if ((entry.endsWith('.ts') || entry.endsWith('.js')) && !entry.startsWith('_')) {
+      count++;
+    }
+  }
+  return count;
+}
+const apiCount = countApiFunctions(apiDir);
+if (apiCount > 12) {
+  console.error(`\x1b[31m[ARCH GUARD] Violation: ${apiCount} serverless functions in api/ exceeds Vercel Hobby limit of 12. Consolidate routes.\x1b[0m`);
+  violations++;
+}
+
 if (violations > 0) {
   console.error(`\x1b[31m\n[ARCH GUARD] FATAL: ${violations} architecture violations found. Build aborted.\x1b[0m`);
   process.exit(1);

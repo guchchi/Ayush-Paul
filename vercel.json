@@ -77,7 +77,7 @@
     { "source": "/api/validate-creator-code", "destination": "/api/checkout?action=validate-creator-code" },
     { "source": "/api/download-product", "destination": "/api/download-product" },
     { "source": "/api/gitglow/achievements/:username", "destination": "/api/gitglow/achievements?username=:username" },
-    { "source": "/api/gitglow/waitlist", "destination": "/api/gitglow/waitlist" },
+    { "source": "/api/gitglow/waitlist", "destination": "/api/gitglow/bot?action=waitlist" },
     { "source": "/api/gitglow/bot/status", "destination": "/api/gitglow/bot?action=status" },
     { "source": "/api/gitglow/bot/accept-invite", "destination": "/api/gitglow/bot?action=accept-invite" },
     { "source": "/api/gitglow/bot/leave-repo", "destination": "/api/gitglow/bot?action=leave-repo" },
