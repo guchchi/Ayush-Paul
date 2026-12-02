@@ -102,9 +102,9 @@ export const PublicSponsorInteractiveSimulation: React.FC<PublicSponsorInteracti
       />
 
       {/* ── 2. GROUND TRUTH RULE ── */}
-      <div className="p-4 rounded-2xl bg-pink-500/[0.07] border border-pink-500/25 text-xs space-y-1">
-        <div className="flex items-center gap-2 font-bold text-pink-300">
-          <Heart size={14} className="text-pink-400 fill-pink-400" />
+      <div className="p-4 rounded-2xl bg-white/[0.03] border border-white/10 text-xs space-y-1">
+        <div className="flex items-center gap-2 font-bold text-foreground">
+          <Heart size={14} className="text-primary" />
           <span>Ground Truth Rule: Must Be Public</span>
         </div>
         <p className="text-[11px] text-muted-foreground leading-relaxed">
@@ -117,7 +117,7 @@ export const PublicSponsorInteractiveSimulation: React.FC<PublicSponsorInteracti
       <div className="p-5 rounded-2xl bg-white/[0.03] border border-white/10 space-y-4">
         <div className="flex items-center justify-between gap-3 flex-wrap">
           <div className="flex items-center gap-2.5">
-            <CreditCard size={16} className="text-pink-400 shrink-0" />
+            <CreditCard size={16} className="text-primary shrink-0" />
             <div>
               <h4 className="text-xs font-bold text-foreground">
                 Verified Maintainers ($1 Tier Available)
@@ -143,7 +143,7 @@ export const PublicSponsorInteractiveSimulation: React.FC<PublicSponsorInteracti
           {curatedSponsorTargets.map((target) => (
             <div
               key={target.name}
-              className="p-4 rounded-xl bg-white/[0.03] border border-white/10 hover:border-pink-400/50 transition-all flex flex-col justify-between space-y-3"
+              className="p-4 rounded-xl bg-white/[0.03] border border-white/10 hover:border-primary/50 transition-all flex flex-col justify-between space-y-3"
             >
               <div className="space-y-2">
                 <div className="flex items-center gap-3">
@@ -161,7 +161,7 @@ export const PublicSponsorInteractiveSimulation: React.FC<PublicSponsorInteracti
               </div>
 
               <div className="pt-2 border-t border-white/10 flex items-center justify-between">
-                <span className="text-[10px] font-mono font-bold text-pink-300">
+                <span className="text-[10px] font-mono font-bold text-muted-foreground">
                   From {target.minTier}
                 </span>
 
@@ -169,7 +169,7 @@ export const PublicSponsorInteractiveSimulation: React.FC<PublicSponsorInteracti
                   href={target.url}
                   target="_blank"
                   rel="noreferrer"
-                  className="h-8 px-3 rounded-full bg-pink-500/15 hover:bg-pink-500 text-pink-200 hover:text-white border border-pink-500/30 text-[11px] font-bold transition-all inline-flex items-center gap-1.5 cursor-pointer"
+                  className="h-8 px-3 rounded-full bg-primary/15 hover:bg-primary text-primary hover:text-primary-foreground border border-primary/30 text-[11px] font-bold transition-all inline-flex items-center gap-1.5 cursor-pointer"
                 >
                   <Heart size={11} className="fill-current" />
                   <span>Sponsor</span>

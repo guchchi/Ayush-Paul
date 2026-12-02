@@ -488,7 +488,7 @@ export const GitGlowEnginePage: React.FC = () => {
                         >
                           <img src={badge.image} alt={badge.name} className="size-7 object-contain" />
                           {isOwned && (
-                            <span className="absolute -top-1 -right-1 size-3.5 rounded-full bg-amber-400 text-black flex items-center justify-center text-[8px] font-black shadow">
+                            <span className="absolute -top-1 -right-1 size-3.5 rounded-full bg-amber-400 text-[#0B0E11] flex items-center justify-center text-[8px] font-black shadow">
                               ✓
                             </span>
                           )}
@@ -725,7 +725,7 @@ export const GitGlowEnginePage: React.FC = () => {
                     <div className="flex flex-wrap items-center gap-2">
                       <h1 className="text-xl sm:text-2xl font-extrabold font-heading text-foreground tracking-tight">
                         {activeBadge.name}{' '}
-                        <span className="font-editorial-serif italic font-normal text-primary">
+                        <span className="font-heading text-primary">
                           Engine
                         </span>
                       </h1>
@@ -826,7 +826,7 @@ export const GitGlowEnginePage: React.FC = () => {
                             className={cn(
                               'p-4 rounded-2xl border transition-all flex items-start gap-3.5 cursor-pointer',
                               isDone
-                                ? 'bg-emerald-500/10 border-emerald-500/25'
+                                ? 'bg-primary/10 border-primary/25'
                                 : 'bg-white/[0.03] border-white/10 hover:border-primary/50'
                             )}
                           >
@@ -871,7 +871,7 @@ export const GitGlowEnginePage: React.FC = () => {
       {/* Developer CLI & GitHub Action Drawer */}
       {showCliDrawer && (
         <div
-          className="fixed inset-0 z-50 bg-black/70 backdrop-blur-md flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-[#0B0E11]/80 backdrop-blur-md flex items-center justify-center p-4"
           onClick={() => setShowCliDrawer(false)}
         >
           <div
@@ -969,7 +969,7 @@ export const GitGlowEnginePage: React.FC = () => {
               </div>
             )}
 
-            <pre className="p-4 rounded-2xl bg-black/70 border border-white/10 text-emerald-300 font-code text-xs leading-relaxed overflow-x-auto max-h-72 select-all">
+            <pre className="p-4 rounded-2xl bg-[#0B0E11]/90 border border-white/10 text-primary/90 font-code text-xs leading-relaxed overflow-x-auto max-h-72 select-all">
               {cliDrawerTab === 'terminal'
                 ? automationBlueprint?.terminalScript(effectiveUsername, testRepoName) ||
                   `# Standard Git Flow\ngit switch -c feat/${activeBadge.id}\ngit commit -m "feat: complete ${activeBadge.name}"\ngh pr merge --auto --merge`
@@ -998,7 +998,7 @@ export const GitGlowEnginePage: React.FC = () => {
 
       {/* Dark Glass 24h–72h SLA Dialog */}
       {showSlaInfoModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-black/75 backdrop-blur-md overflow-y-auto">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-[#0B0E11]/80 backdrop-blur-md overflow-y-auto">
           <div className="relative w-full max-w-lg my-auto rounded-3xl gitglow-glass-panel border border-white/15 p-5 sm:p-7 shadow-2xl text-left space-y-5 max-h-[calc(100dvh-2rem)] overflow-y-auto overscroll-contain">
             <button
               type="button"
@@ -1059,7 +1059,7 @@ export const GitGlowEnginePage: React.FC = () => {
             </div>
 
             <div className="pt-2 flex items-center justify-between gap-3 border-t border-white/10">
-              <span className="text-[11px] text-emerald-300 font-code font-bold">
+              <span className="text-[11px] text-amber-300 font-code font-bold">
                 ✓ 100% Genuine Webhook Ingestion
               </span>
               <button

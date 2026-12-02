@@ -71,9 +71,7 @@ export const BadgeDopaminePipeline: React.FC<BadgeDopaminePipelineProps> = ({
     <div
       className={cn(
         'relative overflow-hidden rounded-2xl border p-4 sm:p-5 space-y-4 transition-colors duration-300',
-        isComplete
-          ? 'bg-emerald-500/[0.06] border-emerald-500/35 shadow-[0_0_40px_-15px_rgba(16,185,129,0.35)]'
-          : 'bg-white/[0.03] border-white/10'
+        'bg-white/[0.03] border-white/10'
       )}
     >
       {/* Top Progress Header + Slim Dopamine Bar */}
@@ -88,7 +86,7 @@ export const BadgeDopaminePipeline: React.FC<BadgeDopaminePipelineProps> = ({
                 initial={{ scale: 0.85, opacity: 0 }}
                 animate={{ scale: 1, opacity: 1 }}
                 transition={EASING.SPRING_INTERACTIVE}
-                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/35"
+                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-400/15 text-amber-300 border border-amber-400/35"
               >
                 <Trophy size={10} />
                 {badgeName} Qualified
@@ -143,7 +141,7 @@ export const BadgeDopaminePipeline: React.FC<BadgeDopaminePipelineProps> = ({
         {/* Slim Progress Bar */}
         <div className="w-full h-1.5 rounded-full bg-white/[0.06] overflow-hidden">
           <motion.div
-            className="h-full rounded-full bg-gradient-to-r from-primary via-[#D7FF36] to-emerald-400"
+            className="h-full rounded-full bg-primary"
             initial={false}
             animate={{
               width: `${Math.max(progressPct, isRunning && completedCount === 0 ? 12 : 0)}%`,
@@ -172,9 +170,9 @@ export const BadgeDopaminePipeline: React.FC<BadgeDopaminePipelineProps> = ({
               className={cn(
                 'relative p-4 rounded-xl border transition-all flex flex-col justify-between gap-3',
                 isDone
-                  ? 'bg-emerald-500/[0.07] border-emerald-500/30'
+                  ? 'bg-primary/[0.07] border-primary/30'
                   : isActive
-                  ? 'bg-amber-500/[0.08] border-amber-400/45 ring-1 ring-amber-400/30'
+                  ? 'bg-sky-500/[0.08] border-sky-500/35 ring-1 ring-sky-400/30'
                   : isNext
                   ? 'bg-white/[0.03] border-white/15'
                   : 'bg-white/[0.02] border-white/10 opacity-70'
@@ -191,9 +189,9 @@ export const BadgeDopaminePipeline: React.FC<BadgeDopaminePipelineProps> = ({
                       className={cn(
                         'w-6 h-6 rounded-full flex items-center justify-center text-[11px] font-mono font-bold border shrink-0',
                         isDone
-                          ? 'bg-emerald-500/20 border-emerald-400/50 text-emerald-300'
+                          ? 'bg-primary/20 border-primary/50 text-primary'
                           : isActive
-                          ? 'bg-amber-500/20 border-amber-400/50 text-amber-300'
+                          ? 'bg-sky-500/20 border-sky-400/50 text-sky-300'
                           : isNext
                           ? 'bg-primary/15 border-primary/35 text-primary'
                           : 'bg-white/[0.05] border-white/15 text-muted-foreground'
@@ -220,7 +218,7 @@ export const BadgeDopaminePipeline: React.FC<BadgeDopaminePipelineProps> = ({
                         href={step.rewardHref}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 hover:bg-emerald-500/25 transition-colors shrink-0"
+                        className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-primary/15 text-primary border border-primary/30 hover:bg-primary/25 transition-colors shrink-0"
                       >
                         <span>{step.rewardLabel || 'Done'}</span>
                         <ExternalLink size={9} />
@@ -230,7 +228,7 @@ export const BadgeDopaminePipeline: React.FC<BadgeDopaminePipelineProps> = ({
                         initial={{ scale: 0.85, opacity: 0 }}
                         animate={{ scale: 1, opacity: 1 }}
                         transition={EASING.SPRING_INTERACTIVE}
-                        className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 shrink-0"
+                        className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-primary/15 text-primary border border-primary/30 shrink-0"
                       >
                         <Check size={9} strokeWidth={3} />
                         <span>{step.rewardLabel || 'Done'}</span>
@@ -262,7 +260,7 @@ export const BadgeDopaminePipeline: React.FC<BadgeDopaminePipelineProps> = ({
                   className={cn(
                     'w-full h-8 rounded-lg text-[11px] font-bold flex items-center justify-center gap-1.5 transition-all border',
                     isDone
-                      ? 'bg-emerald-500/10 border-emerald-500/25 text-emerald-300 cursor-default'
+                      ? 'bg-primary/10 border-primary/25 text-primary cursor-default'
                       : !step.manualAction.disabled
                       ? 'bg-white/[0.06] hover:bg-white/[0.12] border-white/15 text-foreground cursor-pointer'
                       : 'bg-white/[0.03] border-white/10 text-muted-foreground/60 cursor-not-allowed'
@@ -324,7 +322,7 @@ export const BadgeExecutionConsole: React.FC<BadgeExecutionConsoleProps> = ({
   }, [logs.length]);
 
   return (
-    <div className="rounded-2xl bg-black/50 text-foreground border border-white/10 shadow-sm overflow-hidden">
+    <div className="rounded-2xl bg-[#0B0E11]/85 text-foreground border border-white/10 shadow-sm overflow-hidden">
       <div className="px-4 py-2.5 flex items-center justify-between gap-3">
         <button
           type="button"
@@ -335,11 +333,11 @@ export const BadgeExecutionConsole: React.FC<BadgeExecutionConsoleProps> = ({
             className={cn(
               'w-2 h-2 rounded-full shrink-0 transition-colors',
               isRunning
-                ? 'bg-amber-400 animate-pulse'
+                ? 'bg-sky-400 animate-pulse'
                 : isComplete
-                ? 'bg-emerald-400'
+                ? 'bg-amber-400'
                 : isConnected
-                ? 'bg-emerald-400/75'
+                ? 'bg-primary/80'
                 : 'bg-white/25'
             )}
           />
@@ -365,7 +363,7 @@ export const BadgeExecutionConsole: React.FC<BadgeExecutionConsoleProps> = ({
             <button
               type="button"
               onClick={onReset}
-              className="text-[11px] font-mono text-muted-foreground/80 hover:text-white inline-flex items-center gap-1 cursor-pointer"
+              className="text-[11px] font-mono text-muted-foreground/80 hover:text-foreground inline-flex items-center gap-1 cursor-pointer"
             >
               <RotateCcw size={10} />
               <span>Reset</span>
@@ -396,7 +394,7 @@ export const BadgeExecutionConsole: React.FC<BadgeExecutionConsoleProps> = ({
                   key={i}
                   className={cn(
                     log.type === 'cmd'
-                      ? 'text-emerald-400 font-bold'
+                      ? 'text-primary font-bold'
                       : log.type === 'success'
                       ? 'text-[#D7FF36] font-bold'
                       : log.type === 'error'

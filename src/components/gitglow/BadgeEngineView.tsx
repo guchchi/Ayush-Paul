@@ -377,7 +377,7 @@ export const BadgeEngineView: React.FC<BadgeEngineViewProps> = ({
                 <circle cx="24" cy="23.5" r="19" fill="url(#gg-3d-gold-outer)" />
                 <circle cx="24" cy="23.5" r="15.5" fill="url(#gg-3d-gold-inner)" />
                 {/* Specular top highlight */}
-                <ellipse cx="20" cy="14.5" rx="8.5" ry="4" fill="#FFFFFF" opacity="0.32" transform="rotate(-18 20 14.5)" />
+                <ellipse cx="20" cy="14.5" rx="8.5" ry="4" fill="#FFFBEB" opacity="0.32" transform="rotate(-18 20 14.5)" />
                 {/* 3D Checkmark */}
                 <path
                   d="M16.5 24.2L21.5 29.2L32 18.7"
@@ -492,7 +492,7 @@ export const BadgeEngineView: React.FC<BadgeEngineViewProps> = ({
 
       {/* ── 5. LIVE LOG PANEL (Only appears after click) ── */}
       {hasLogs && (
-        <section className="p-4 rounded-2xl bg-black/60 border border-white/10 space-y-2">
+        <section className="p-4 rounded-2xl bg-[#0B0E11]/85 border border-white/10 space-y-2">
           <div className="flex items-center justify-between text-[11px] font-mono text-muted-foreground border-b border-white/10 pb-2">
             <span>Live log</span>
             <span>{logs.length} events</span>
@@ -532,7 +532,7 @@ export const BadgeEngineView: React.FC<BadgeEngineViewProps> = ({
       {/* ── EXACT PERMISSIONS MODAL ── */}
       {showPermissionsModal && (
         <div
-          className="fixed inset-0 z-50 bg-black/70 backdrop-blur-md flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-[#0B0E11]/80 backdrop-blur-md flex items-center justify-center p-4"
           onClick={() => setShowPermissionsModal(false)}
         >
           <div
