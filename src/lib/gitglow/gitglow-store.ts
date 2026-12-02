@@ -206,7 +206,7 @@ export const useGitGlowStore = create<GitGlowStoreState>()(
         const isSwitchingUser = Boolean(prevUser && prevUser !== clean.toLowerCase());
         set({ isScanning: true, scanError: null, targetUsername: clean });
         try {
-          const rawAnalysis = await analyzeGitHubProfile(clean);
+          const rawAnalysis = await analyzeGitHubProfile(clean, get().connectedUser?.accessToken);
           const analysis = sanitizeScanAnalysis(rawAnalysis);
 
           // Clear queued badges if switching accounts or if already live on GitHub

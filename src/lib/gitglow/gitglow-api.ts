@@ -70,12 +70,19 @@ export async function checkLiveGitHubAchievements(username: string): Promise<str
 /**
  * Fetch GitHub user public profile
  */
-export async function fetchGitHubProfile(username: string): Promise<GitHubUserProfile> {
+export async function fetchGitHubProfile(
+  username: string,
+  accessToken?: string
+): Promise<GitHubUserProfile> {
   const cleanHandle = username.trim().replace(/^@/, '');
+  const headers: Record<string, string> = {
+    Accept: 'application/vnd.github.v3+json',
+  };
+  if (accessToken) {
+    headers.Authorization = `Bearer ${accessToken}`;
+  }
   const res = await fetch(`https://api.github.com/users/${encodeURIComponent(cleanHandle)}`, {
-    headers: {
-      Accept: 'application/vnd.github.v3+json',
-    },
+    headers,
   });
 
   if (!res.ok) {
@@ -93,19 +100,28 @@ export async function fetchGitHubProfile(username: string): Promise<GitHubUserPr
 /**
  * Perform full analysis of public GitHub telemetry for badge qualification
  */
-export async function analyzeGitHubProfile(username: string): Promise<UserScanAnalysis> {
+export async function analyzeGitHubProfile(
+  username: string,
+  accessToken?: string
+): Promise<UserScanAnalysis> {
   const cleanHandle = username.trim().replace(/^@/, '');
+  const ghHeaders: Record<string, string> = {
+    Accept: 'application/vnd.github.v3+json',
+  };
+  if (accessToken) {
+    ghHeaders.Authorization = `Bearer ${accessToken}`;
+  }
 
   // Run all 4 telemetry requests in parallel for sub-second audit response
   const [userSettled, prSettled, issueSettled, liveSettled] = await Promise.allSettled([
-    fetchGitHubProfile(cleanHandle),
+    fetchGitHubProfile(cleanHandle, accessToken),
     fetch(
       `https://api.github.com/search/issues?q=author:${encodeURIComponent(cleanHandle)}+type:pr+is:merged&sort=updated&per_page=5`,
-      { headers: { Accept: 'application/vnd.github.v3+json' }, signal: AbortSignal.timeout(4500) }
+      { headers: ghHeaders, signal: AbortSignal.timeout(4500) }
     ),
     fetch(
       `https://api.github.com/search/issues?q=author:${encodeURIComponent(cleanHandle)}+type:issue+is:closed&sort=updated&per_page=10`,
-      { headers: { Accept: 'application/vnd.github.v3+json' }, signal: AbortSignal.timeout(4500) }
+      { headers: ghHeaders, signal: AbortSignal.timeout(4500) }
     ),
     fetch(`/api/gitglow/achievements/${encodeURIComponent(cleanHandle)}`, {
       signal: AbortSignal.timeout(3500),
