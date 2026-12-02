@@ -84,6 +84,27 @@ export const GitGlowHomePage: React.FC = () => {
   }, []);
 
   // Handle Scan action
+  useEffect(() => {
+    if (!scanAnalysis) return;
+    let meta = document.querySelector('meta[name="robots"]') as HTMLMetaElement | null;
+    const prevContent = meta?.content;
+    if (!meta) {
+      meta = document.createElement('meta');
+      meta.name = 'robots';
+      document.head.appendChild(meta);
+    }
+    meta.content = 'noindex, nofollow';
+    return () => {
+      if (meta) {
+        if (prevContent) {
+          meta.content = prevContent;
+        } else {
+          meta.remove();
+        }
+      }
+    };
+  }, [scanAnalysis]);
+
   const handleScan = useCallback(async (username: string) => {
     setTargetUsername(username);
     await runScan(username);

@@ -60,9 +60,9 @@ export const GitGlowBadgeGuidePage: React.FC = () => {
 
   // Specific CLI commands for each badge
   const cliCommands: { title: string; cmd: string; desc: string }[] = badge.id === 'quickdraw' ? [
-    { title: 'Step 1: Create a test issue', cmd: 'gh issue create --title "quickdraw-test" --body "Temp tracking issue"', desc: 'Opens a public issue on your repository.' },
-    { title: 'Step 2: Close within 300 seconds', cmd: 'gh issue close 1 --comment "Resolved for Quickdraw"', desc: 'Closes the issue under 5 minutes to trigger the qualification.' },
-    { title: 'Step 3: Verify webhook event', cmd: 'gh api user/public_emails', desc: 'Ensures your active commit author email is indexed.' },
+    { title: 'Step 1: Create a test issue', cmd: 'gh issue create --title "quickdraw-test" --body "Temp tracking issue"', desc: 'Opens a public issue in your sandbox repository.' },
+    { title: 'Step 2: Close it quickly', cmd: 'gh issue close 1 --comment "Resolved for Quickdraw"', desc: 'Closes the issue quickly so GitHub checks the timing.' },
+    { title: 'Step 3: Verify profile email', cmd: 'gh api user/public_emails', desc: 'Ensures your active commit author email is indexed.' },
   ] : badge.id === 'pull-shark' ? [
     { title: 'Step 1: Switch to feature branch', cmd: 'git checkout -b feat/pull-shark-demo', desc: 'Create a non-default branch for your pull request.' },
     { title: 'Step 2: Create verified commit', cmd: 'git commit --allow-empty -m "feat: verified pull shark commit"', desc: 'Stages an empty commit for the pull request.' },
@@ -150,6 +150,15 @@ export const GitGlowBadgeGuidePage: React.FC = () => {
                   <span>Claim in 1-Click →</span>
                 </button>
               </form>
+              <div className="pt-1 flex items-center justify-between text-xs text-[#8B949E]">
+                <span>Already know your handle?</span>
+                <Link
+                  to={`/blueprints/gitglow/engine?badge=${badge.id}`}
+                  className="text-[#D7FF36] font-semibold hover:underline"
+                >
+                  Open {badge.name} in 1-Click Engine →
+                </Link>
+              </div>
             </div>
           </div>
 
@@ -266,18 +275,47 @@ export const GitGlowBadgeGuidePage: React.FC = () => {
               </div>
             </div>
 
-            {/* Author Attribution (E-E-A-T Dec 2025 Standard) */}
+            {/* Badge FAQ */}
+            <div className="space-y-3">
+              <h2 className="text-xl font-bold font-heading text-[#E6EDF3]">
+                Frequently Asked Questions
+              </h2>
+              <div className="space-y-2.5">
+                {[
+                  {
+                    q: `How long does ${badge.name} take to appear on GitHub?`,
+                    a: 'Running the steps takes ~2 minutes. GitHub updates your profile Achievements tab within a few hours to a few days.',
+                  },
+                  {
+                    q: 'Does this touch my main repositories?',
+                    a: 'No. Everything runs inside an isolated practice repository in your own account.',
+                  },
+                  {
+                    q: 'Can I earn this manually without connecting OAuth?',
+                    a: 'Yes — follow the exact Git and GitHub CLI commands listed above in your own terminal.',
+                  },
+                ].map((faq, idx) => (
+                  <div key={idx} className="p-4 rounded-xl bg-[#161B22] border border-[#30363D] space-y-1">
+                    <h3 className="text-sm font-bold text-[#E6EDF3] font-heading">{faq.q}</h3>
+                    <p className="text-xs text-[#8B949E] leading-relaxed">{faq.a}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Author Attribution & Last Updated */}
             <div className="p-5 rounded-2xl bg-[#161B22] border border-[#30363D] flex items-center gap-4">
               <img
                 src="https://avatars.githubusercontent.com/u/104358488?v=4"
                 alt="Ayush Paul"
+                loading="lazy"
                 className="w-12 h-12 rounded-full border border-[#D7FF36]/40"
               />
               <div>
-                <div className="text-xs text-[#8B949E]">Written & Verified by</div>
+                <div className="text-xs text-[#8B949E]">Written &amp; Verified by</div>
                 <div className="font-bold text-sm text-[#E6EDF3] font-heading">Ayush Paul</div>
                 <div className="text-[11px] text-[#8B949E] mt-0.5">
-                  Open Source Engineer & Blueprint Architect · Last verified: Current Month
+                  Open Source Engineer · Last updated: December 2026
                 </div>
               </div>
             </div>
@@ -313,9 +351,9 @@ export const GitGlowBadgeGuidePage: React.FC = () => {
 
             {/* Trust Assurance Card */}
             <div className="p-5 rounded-2xl bg-[#161B22] border border-[#30363D] space-y-3 text-xs text-[#8B949E]">
-              <div className="flex items-center gap-2 text-emerald-400 font-bold font-heading">
+              <div className="flex items-center gap-2 text-[#D7FF36] font-bold font-heading">
                 <ShieldCheck className="w-4 h-4" />
-                <span>100% Genuine Git Events</span>
+                <span>Real Git Events</span>
               </div>
               <p className="leading-relaxed">
                 GitGlow uses genuine git commits and PRs. It never fakes contribution graphs or stars.

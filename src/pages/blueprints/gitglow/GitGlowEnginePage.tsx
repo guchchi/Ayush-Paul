@@ -108,6 +108,26 @@ export const GitGlowEnginePage: React.FC = () => {
   };
 
   useEffect(() => {
+    let meta = document.querySelector('meta[name="robots"]') as HTMLMetaElement | null;
+    const prevContent = meta?.content;
+    if (!meta) {
+      meta = document.createElement('meta');
+      meta.name = 'robots';
+      document.head.appendChild(meta);
+    }
+    meta.content = 'noindex, nofollow';
+    return () => {
+      if (meta) {
+        if (prevContent) {
+          meta.content = prevContent;
+        } else {
+          meta.remove();
+        }
+      }
+    };
+  }, []);
+
+  useEffect(() => {
     if (!isAccountMenuOpen) return;
     const onOutside = (e: MouseEvent) => {
       if (accountMenuRef.current && !accountMenuRef.current.contains(e.target as Node)) {
