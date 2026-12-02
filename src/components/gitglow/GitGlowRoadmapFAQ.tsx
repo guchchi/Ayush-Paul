@@ -17,11 +17,11 @@ interface FAQItem {
 const FAQS: FAQItem[] = [
   {
     question: 'Is this allowed by GitHub?',
-    answer: 'Yes. GitGlow performs genuine, standard git operations (creating branches, staging RFC commit trailers, and merging pull requests) via official GitHub APIs. GitHub’s automated achievement backend evaluates the resulting public git events and awards the badge autonomously. GitGlow does not use exploit vectors, private endpoints, or bot spam.',
+    answer: 'GitGlow uses GitHub’s official REST API with your explicit OAuth authorization to run standard git actions (creating a personal sandbox repository, branches, commits, pull requests, issues, or discussions) on your own account. However, GitHub’s Acceptable Use Policies (Section 4: Spam & Inauthentic Activity) prohibit excessive automated bulk activity, meaningless spam at scale, or artificial manipulation. Because GitHub owns the Achievements system and enforces its own rate limits, GitGlow runs one workflow at a time inside your own isolated sandbox repository and also gives you the full manual CLI steps if you prefer zero automation.',
   },
   {
     question: 'Could my GitHub account get flagged or banned?',
-    answer: 'No. The operations performed by GitGlow are standard developer workflows that occur millions of times a day on GitHub. GitGlow operates strictly inside an isolated personal sandbox repository. It never touches your production repositories, organizations, or private code.',
+    answer: 'Standard single-account git actions inside your own personal sandbox repository are normal API usage, not exploit behavior — and GitGlow never touches your other repositories, organizations, or other users’ repos. That said, no third-party tool can guarantee zero risk if GitHub’s abuse or rate-limit detectors are triggered by rapid repeated runs. Respect the built-in cooldowns, avoid running bulk scripts across multiple accounts, or use the manual CLI recipes directly in your terminal.',
   },
   {
     question: 'How long until the badge appears on my profile?',

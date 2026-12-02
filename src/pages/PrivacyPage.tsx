@@ -71,6 +71,13 @@ export const PrivacyPage = () => {
               </p>
             </div>
 
+            <div className="space-y-4 p-8 bg-white border border-[#c2c6d6]/35 rounded-[32px] shadow-sm">
+              <h2 className="text-2xl font-extrabold tracking-tight text-[#0b1c30]">GitGlow &amp; GitHub OAuth</h2>
+              <p className="text-[#424754] leading-relaxed font-semibold">
+                When you connect your GitHub account inside GitGlow, we request only the public repository permission needed to create and update your personal sandbox repository on your behalf. We do not request private repository access, organization admin access, or account passwords. Your public profile scan reads only publicly available GitHub API data, and you can disconnect or revoke GitGlow’s OAuth access at any time from your GitHub account settings.
+              </p>
+            </div>
+
             <div className="space-y-4 p-8 bg-[#eff4ff]/40 border border-[#c2c6d6]/35 rounded-[32px] shadow-sm">
               <h2 className="text-2xl font-extrabold tracking-tight text-[#0b1c30]">Google AdSense</h2>
               <p className="text-[#424754] leading-relaxed font-semibold">
