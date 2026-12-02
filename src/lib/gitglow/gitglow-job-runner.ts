@@ -185,6 +185,14 @@ export async function runBadgeClaimJob(badgeId: string): Promise<void> {
     return;
   }
 
+  const cleanTarget = store.targetUsername.trim().toLowerCase();
+  const cleanConnected = user.githubUsername.trim().toLowerCase();
+  if (cleanTarget && cleanTarget !== cleanConnected) {
+    store.startBadgeJob(badgeId, 3);
+    store.failBadgeJob(badgeId, `Log in as @${store.targetUsername} to claim this badge.`);
+    return;
+  }
+
   const currentJob = store.badgeJobs[badgeId];
   if (currentJob?.status === 'running') {
     return;

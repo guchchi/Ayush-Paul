@@ -921,10 +921,10 @@ export const GitGlowCabinet: React.FC<GitGlowCabinetProps> = ({
                         <span className="size-1.5 rounded-full bg-[var(--info)]" />
                         <span>Indexing (hours)</span>
                       </Badge>
-                    ) : isPreScan ? (
-                      <span className="inline-flex items-center justify-center gap-1.5 w-full h-10 px-4 rounded-full bg-white/[0.06] border border-white/12 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] text-[11px] font-bold uppercase tracking-widest text-foreground group-hover:bg-primary group-hover:text-primary-foreground group-hover:border-primary group-hover:shadow-[0_0_24px_rgba(209,243,77,0.3)] transition-all duration-200">
-                        <span>Claim It</span>
-                        <ArrowRight className="size-3.5 transition-transform duration-200 group-hover:translate-x-0.5" />
+                    ) : isViewingAnotherAccount ? (
+                      <span className="inline-flex items-center justify-center gap-1.5 w-full h-10 px-4 rounded-full bg-white/[0.04] border border-white/10 text-[11px] font-bold uppercase tracking-widest text-muted-foreground transition-all duration-200">
+                        <span>Preview Only</span>
+                        <ArrowRight className="size-3.5" />
                       </span>
                     ) : (
                       <span className="inline-flex items-center justify-center gap-1.5 w-full h-10 px-4 rounded-full bg-white/[0.06] border border-white/12 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] text-[11px] font-bold uppercase tracking-widest text-foreground group-hover:bg-primary group-hover:text-primary-foreground group-hover:border-primary group-hover:shadow-[0_0_24px_rgba(209,243,77,0.3)] transition-all duration-200">

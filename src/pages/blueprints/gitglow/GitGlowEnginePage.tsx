@@ -325,6 +325,17 @@ export const GitGlowEnginePage: React.FC = () => {
                         <RefreshCw size={13} className="text-muted-foreground" />
                         <span>Switch Account</span>
                       </button>
+                      <a
+                        href="https://github.com/settings/applications"
+                        target="_blank"
+                        rel="noreferrer"
+                        onClick={() => setIsAccountMenuOpen(false)}
+                        role="menuitem"
+                        className="w-full px-3 py-2 rounded-xl text-xs font-medium text-muted-foreground hover:text-foreground hover:bg-white/[0.08] flex items-center justify-between transition-colors"
+                      >
+                        <span>Revoke access on GitHub</span>
+                        <ExternalLink size={12} />
+                      </a>
                       <button
                         type="button"
                         onClick={handleLogout}
@@ -332,7 +343,7 @@ export const GitGlowEnginePage: React.FC = () => {
                         className="w-full px-3 py-2 rounded-xl text-xs font-medium text-rose-300 hover:bg-rose-500/15 flex items-center gap-2 transition-colors cursor-pointer text-left"
                       >
                         <LogOut size={13} />
-                        <span>Log out</span>
+                        <span>Disconnect GitHub</span>
                       </button>
                     </div>
                   </div>
