@@ -1,13 +1,16 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   HelpCircle,
   ChevronDown,
   ChevronUp,
   Bell,
   Sparkles,
+  Check,
+  X,
 } from 'lucide-react';
 import { Card } from '../ui/card';
 import { Badge } from '../ui/badge';
+import { useGitGlowStore } from '../../lib/gitglow/gitglow-store';
 
 interface FAQItem {
   question: string;
@@ -75,16 +78,88 @@ const UPCOMING_BADGES = [
   },
 ];
 
+const WAITLIST_STORAGE_KEY = 'gitglow-roadmap-waitlist-v1';
+
 export const GitGlowRoadmapFAQ: React.FC = () => {
+  const connectedUser = useGitGlowStore((s) => s.connectedUser);
   const [openIndex, setOpenIndex] = useState<number | null>(0);
   const [notifiedBadges, setNotifiedBadges] = useState<Record<string, boolean>>({});
+  const [savedEmail, setSavedEmail] = useState<string>('');
+  const [activeNotifyBadge, setActiveNotifyBadge] = useState<string | null>(null);
+  const [emailInput, setEmailInput] = useState<string>('');
+  const [submittingBadge, setSubmittingBadge] = useState<string | null>(null);
+  const [notifyError, setNotifyError] = useState<string | null>(null);
+
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem(WAITLIST_STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed?.badges && typeof parsed.badges === 'object') {
+          setNotifiedBadges(parsed.badges);
+        }
+        if (typeof parsed?.email === 'string') {
+          setSavedEmail(parsed.email);
+        }
+      }
+    } catch {
+      // ignore storage errors
+    }
+  }, []);
 
   const toggleFAQ = (index: number) => {
     setOpenIndex(openIndex === index ? null : index);
   };
 
-  const handleNotify = (name: string) => {
-    setNotifiedBadges(prev => ({ ...prev, [name]: true }));
+  const handleOpenNotify = (name: string) => {
+    if (notifiedBadges[name]) return;
+    setNotifyError(null);
+    setActiveNotifyBadge(name);
+    setEmailInput(savedEmail || '');
+  };
+
+  const handleSubmitNotify = async (e: React.FormEvent, badgeName: string) => {
+    e.preventDefault();
+    const cleanEmail = emailInput.trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+      setNotifyError('Enter a valid email address.');
+      return;
+    }
+
+    setSubmittingBadge(badgeName);
+    setNotifyError(null);
+    try {
+      const res = await fetch('/api/gitglow/waitlist', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          badgeName,
+          email: cleanEmail,
+          githubUsername: connectedUser?.githubUsername || undefined,
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(data.error || 'Could not save notification request.');
+      }
+
+      const nextBadges = { ...notifiedBadges, [badgeName]: true };
+      setNotifiedBadges(nextBadges);
+      setSavedEmail(cleanEmail);
+      setActiveNotifyBadge(null);
+      try {
+        localStorage.setItem(
+          WAITLIST_STORAGE_KEY,
+          JSON.stringify({ email: cleanEmail, badges: nextBadges })
+        );
+      } catch {
+        // ignore storage errors
+      }
+    } catch (err: any) {
+      setNotifyError(err?.message || 'Could not save notification request.');
+    } finally {
+      setSubmittingBadge(null);
+    }
   };
 
   return (
@@ -170,18 +245,70 @@ export const GitGlowRoadmapFAQ: React.FC = () => {
                   </p>
                 </div>
 
-                <button
-                  type="button"
-                  onClick={() => handleNotify(item.name)}
-                  className={`w-full h-11 rounded-full text-[11px] font-bold uppercase tracking-widest transition-all duration-200 flex items-center justify-center gap-1.5 cursor-pointer border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
-                    notifiedBadges[item.name]
-                      ? 'bg-[var(--success-surface)] text-[var(--success)] border-[var(--success-border)]'
-                      : 'bg-white/[0.06] border-white/12 text-foreground group-hover:bg-primary group-hover:text-primary-foreground group-hover:border-primary'
-                  }`}
-                >
-                  <Bell className="size-3.5" />
-                  <span>{notifiedBadges[item.name] ? 'Notification Enabled' : 'Notify Me When Ready'}</span>
-                </button>
+                {activeNotifyBadge === item.name ? (
+                  <form
+                    onSubmit={(e) => handleSubmitNotify(e, item.name)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Escape') {
+                        setActiveNotifyBadge(null);
+                        setNotifyError(null);
+                      }
+                    }}
+                    className="space-y-2"
+                  >
+                    <div className="flex items-center gap-2">
+                      <input
+                        type="email"
+                        required
+                        autoFocus
+                        value={emailInput}
+                        onChange={(e) => setEmailInput(e.target.value)}
+                        placeholder="you@example.com"
+                        aria-label={`Email for ${item.name} notification`}
+                        className="flex-1 min-w-0 h-11 px-3.5 rounded-full bg-white/[0.06] border border-white/15 text-base sm:text-sm text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setActiveNotifyBadge(null);
+                          setNotifyError(null);
+                        }}
+                        aria-label="Cancel notification signup"
+                        className="size-11 rounded-full bg-white/[0.06] hover:bg-white/[0.12] border border-white/12 text-muted-foreground flex items-center justify-center shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                      >
+                        <X className="size-4" />
+                      </button>
+                    </div>
+                    {notifyError && (
+                      <p className="text-xs text-rose-400 px-1">{notifyError}</p>
+                    )}
+                    <button
+                      type="submit"
+                      disabled={submittingBadge === item.name}
+                      className="w-full h-11 rounded-full bg-primary hover:bg-primary/90 text-primary-foreground text-[11px] font-bold uppercase tracking-widest transition-all flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    >
+                      <Bell className="size-3.5" />
+                      <span>{submittingBadge === item.name ? 'Saving…' : 'Confirm Notification'}</span>
+                    </button>
+                  </form>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => handleOpenNotify(item.name)}
+                    className={`w-full h-11 rounded-full text-[11px] font-bold uppercase tracking-widest transition-all duration-200 flex items-center justify-center gap-1.5 cursor-pointer border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+                      notifiedBadges[item.name]
+                        ? 'bg-[var(--success-surface)] text-[var(--success)] border-[var(--success-border)]'
+                        : 'bg-white/[0.06] border-white/12 text-foreground group-hover:bg-primary group-hover:text-primary-foreground group-hover:border-primary'
+                    }`}
+                  >
+                    {notifiedBadges[item.name] ? (
+                      <Check className="size-3.5" />
+                    ) : (
+                      <Bell className="size-3.5" />
+                    )}
+                    <span>{notifiedBadges[item.name] ? 'Notification Enabled' : 'Notify Me When Ready'}</span>
+                  </button>
+                )}
               </Card>
             ))}
           </div>

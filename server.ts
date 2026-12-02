@@ -7,6 +7,7 @@ import Stripe from "stripe";
 import dotenv from "dotenv";
 import admin from "firebase-admin";
 import { getFirestore } from "firebase-admin/firestore";
+import { Resend } from "resend";
 
 dotenv.config();
 dotenv.config({ path: ".env.local" });
@@ -480,6 +481,57 @@ async function startServer() {
     } catch (error: any) {
       console.error("Publishing Error:", error);
       res.status(500).json({ error: error.message });
+    }
+  });
+
+  // GitGlow Waitlist Notification Endpoint
+  app.post("/api/gitglow/waitlist", async (req, res) => {
+    try {
+      const { badgeName, email, githubUsername } = req.body || {};
+      const cleanBadge = typeof badgeName === "string" ? badgeName.trim() : "";
+      const cleanEmail = typeof email === "string" ? email.trim().toLowerCase() : "";
+      const cleanGithub = typeof githubUsername === "string" ? githubUsername.trim().replace(/^@/, "") : "";
+
+      if (!cleanBadge) {
+        return res.status(400).json({ error: "Badge name is required." });
+      }
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+        return res.status(400).json({ error: "Please enter a valid email address." });
+      }
+
+      const docId = `${cleanBadge.toLowerCase().replace(/[^a-z0-9]+/g, "-")}__${cleanEmail.replace(/[^a-z0-9@._-]/g, "_")}`;
+      await db.collection("gitglow_waitlist").doc(docId).set(
+        {
+          badgeName: cleanBadge,
+          email: cleanEmail,
+          githubUsername: cleanGithub || null,
+          source: "gitglow-roadmap",
+          updatedAt: new Date().toISOString(),
+          createdAt: new Date().toISOString(),
+        },
+        { merge: true }
+      );
+
+      let emailSent = false;
+      if (process.env.RESEND_API_KEY) {
+        try {
+          const resend = new Resend(process.env.RESEND_API_KEY);
+          await resend.emails.send({
+            from: process.env.RESEND_FROM_EMAIL || "GitGlow <hello@ayushpaul.in>",
+            to: cleanEmail,
+            subject: `You're on the GitGlow waitlist for ${cleanBadge}`,
+            html: `<p>You're on the list for <strong>${cleanBadge}</strong>. We'll notify you as soon as it's ready.</p>`,
+          });
+          emailSent = true;
+        } catch (mailErr) {
+          console.warn("[GitGlow Waitlist] Resend skipped:", mailErr);
+        }
+      }
+
+      return res.status(200).json({ ok: true, emailSent });
+    } catch (err: any) {
+      console.error("[GitGlow Waitlist] Error:", err);
+      return res.status(500).json({ error: err?.message || "Could not save notification request." });
     }
   });
 
