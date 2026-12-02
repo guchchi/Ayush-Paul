@@ -8,6 +8,12 @@ import dotenv from "dotenv";
 import admin from "firebase-admin";
 import { getFirestore } from "firebase-admin/firestore";
 import { Resend } from "resend";
+import {
+  checkAndRecordBotUsage,
+  checkBotCircuitBreaker,
+  checkWaitlistIpLimit,
+  maybeTripOnGitHubStatus,
+} from "./src/lib/gitglow/bot-guard";
 
 dotenv.config();
 dotenv.config({ path: ".env.local" });
@@ -487,6 +493,16 @@ async function startServer() {
   // GitGlow Waitlist Notification Endpoint
   app.post("/api/gitglow/waitlist", async (req, res) => {
     try {
+      const forwarded = req.headers["x-forwarded-for"];
+      const clientIp =
+        (Array.isArray(forwarded) ? forwarded[0] : forwarded)?.split(",")[0]?.trim() ||
+        req.socket?.remoteAddress ||
+        "unknown";
+      const ipGuard = checkWaitlistIpLimit(clientIp);
+      if (!ipGuard.allowed) {
+        return res.status(ipGuard.status || 429).json({ error: ipGuard.error });
+      }
+
       const { badgeName, email, githubUsername } = req.body || {};
       const cleanBadge = typeof badgeName === "string" ? badgeName.trim() : "";
       const cleanEmail = typeof email === "string" ? email.trim().toLowerCase() : "";
@@ -681,6 +697,11 @@ async function startServer() {
         return res.status(400).json({ error: "Missing required parameters" });
       }
 
+      const guard = checkAndRecordBotUsage("pair", userLogin || owner);
+      if (!guard.allowed) {
+        return res.status(guard.status || 429).json({ error: guard.error });
+      }
+
       const headers = {
         Accept: "application/vnd.github.v3+json",
         Authorization: `Bearer ${botToken}`,
@@ -839,6 +860,11 @@ async function startServer() {
         return res.status(503).json({ error: "GITGLOW_BOT_TOKEN not configured." });
       }
 
+      const guard = checkAndRecordBotUsage("galaxy", targetUsername);
+      if (!guard.allowed) {
+        return res.status(guard.status || 429).json({ error: guard.error });
+      }
+
       const selected = GALAXY_QUESTION_POOL[topicIndex % GALAXY_QUESTION_POOL.length];
       const titleWithTag = `${selected.title} [Session #${Date.now().toString().slice(-4)}]`;
 
@@ -897,6 +923,10 @@ async function startServer() {
 
   app.post("/api/gitglow/bot/mark-galaxy-answer", async (req, res) => {
     try {
+      const cb = checkBotCircuitBreaker();
+      if (!cb.allowed) {
+        return res.status(cb.status || 503).json({ error: cb.error });
+      }
       const { commentId } = req.body;
       const botToken = process.env.GITGLOW_BOT_TOKEN;
       if (!botToken || !commentId) {

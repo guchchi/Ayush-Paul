@@ -1,4 +1,9 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
+import {
+  checkAndRecordBotUsage,
+  checkBotCircuitBreaker,
+  maybeTripOnGitHubStatus,
+} from '../../src/lib/gitglow/bot-guard';
 
 const GALAXY_BRAIN_REPO_ID = 'R_kgDOVvDYUg';
 const GALAXY_BRAIN_CATEGORY_ID = 'DIC_kwDOVvDYUs4DLLMD';
@@ -145,6 +150,11 @@ async function handleCreateCoauthoredPr(req: VercelRequest, res: VercelResponse)
     return res.status(400).json({ error: 'Missing required parameters' });
   }
 
+  const guard = checkAndRecordBotUsage('pair', userLogin || owner);
+  if (!guard.allowed) {
+    return res.status(guard.status || 429).json({ error: guard.error });
+  }
+
   const headers = {
     Accept: 'application/vnd.github.v3+json',
     Authorization: `Bearer ${botToken}`,
@@ -156,6 +166,7 @@ async function handleCreateCoauthoredPr(req: VercelRequest, res: VercelResponse)
     { headers }
   );
   if (!refRes.ok) {
+    maybeTripOnGitHubStatus(refRes.status);
     return res.status(refRes.status).json({ error: `Could not resolve branch refs/heads/${defaultBranch}` });
   }
   const refData = await refRes.json();
@@ -278,6 +289,11 @@ async function handleCreateGalaxyDiscussion(req: VercelRequest, res: VercelRespo
     return res.status(503).json({ error: 'GITGLOW_BOT_TOKEN not configured.' });
   }
 
+  const guard = checkAndRecordBotUsage('galaxy', targetUsername);
+  if (!guard.allowed) {
+    return res.status(guard.status || 429).json({ error: guard.error });
+  }
+
   const selected = GALAXY_QUESTION_POOL[topicIndex % GALAXY_QUESTION_POOL.length];
   const titleWithTag = `${selected.title} [Session #${Date.now().toString().slice(-4)}]`;
 
@@ -316,6 +332,7 @@ async function handleCreateGalaxyDiscussion(req: VercelRequest, res: VercelRespo
 
   const data = await gqlRes.json();
   if (data.errors && data.errors.length > 0) {
+    maybeTripOnGitHubStatus(gqlRes.status, data.errors[0].message);
     return res.status(400).json({ error: data.errors[0].message });
   }
 
@@ -336,6 +353,10 @@ async function handleMarkGalaxyAnswer(req: VercelRequest, res: VercelResponse) {
   const botToken = process.env.GITGLOW_BOT_TOKEN;
   if (!botToken || !commentId) {
     return res.status(400).json({ error: 'Missing required commentId or botToken' });
+  }
+  const cb = checkBotCircuitBreaker();
+  if (!cb.allowed) {
+    return res.status(cb.status || 503).json({ error: cb.error });
   }
 
   const gqlRes = await fetch('https://api.github.com/graphql', {
@@ -367,6 +388,7 @@ async function handleMarkGalaxyAnswer(req: VercelRequest, res: VercelResponse) {
 
   const data = await gqlRes.json();
   if (data.errors && data.errors.length > 0) {
+    maybeTripOnGitHubStatus(gqlRes.status, data.errors[0].message);
     return res.status(400).json({ error: data.errors[0].message });
   }
 

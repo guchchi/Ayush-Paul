@@ -2,6 +2,7 @@ import type { VercelRequest, VercelResponse } from '@vercel/node';
 import admin from 'firebase-admin';
 import { getFirestore } from 'firebase-admin/firestore';
 import { Resend } from 'resend';
+import { checkWaitlistIpLimit } from '../../src/lib/gitglow/bot-guard';
 
 function getServerDb() {
   if (admin.apps.length === 0) {
@@ -17,6 +18,16 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   if (req.method !== 'POST') {
     return res.status(405).json({ error: 'Method not allowed' });
+  }
+
+  const forwarded = req.headers['x-forwarded-for'];
+  const clientIp =
+    (Array.isArray(forwarded) ? forwarded[0] : forwarded)?.split(',')[0]?.trim() ||
+    req.socket?.remoteAddress ||
+    'unknown';
+  const ipGuard = checkWaitlistIpLimit(clientIp);
+  if (!ipGuard.allowed) {
+    return res.status(ipGuard.status || 429).json({ error: ipGuard.error });
   }
 
   try {
