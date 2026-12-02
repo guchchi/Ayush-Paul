@@ -255,9 +255,9 @@ export const GitGlowEnginePage: React.FC = () => {
 
       {/* Floating Glass Capsule Engine Header (Exact .gitglow-glass-panel glassmorphism) */}
       <header className="sticky top-0 z-40 pt-3 sm:pt-4 px-4 sm:px-6 lg:px-8 pointer-events-none">
-        <div className="pointer-events-auto max-w-[1280px] mx-auto h-12 sm:h-13 px-2.5 sm:px-4 rounded-full gitglow-glass-panel border flex items-center justify-between gap-3">
+        <div className="pointer-events-auto max-w-[1280px] mx-auto h-12 sm:h-13 px-2 sm:px-4 rounded-full gitglow-glass-panel border flex items-center justify-between gap-2 sm:gap-3">
           {/* Left Zone: Clean Single-Baseline Breadcrumb */}
-          <div className="flex items-center gap-2 min-w-0">
+          <div className="flex items-center gap-1.5 sm:gap-2 min-w-0 shrink">
             <Link
               to="/blueprints/gitglow"
               className="size-8 rounded-full flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-white/[0.08] transition-colors shrink-0 group"
@@ -267,7 +267,7 @@ export const GitGlowEnginePage: React.FC = () => {
             </Link>
 
             <Link to="/blueprints/gitglow" title="GitGlow Home" className="inline-flex items-center shrink-0">
-              <GitGlowLogo size={22} showWordmark theme="dark" />
+              <GitGlowLogo size={20} showWordmark theme="dark" />
             </Link>
 
             <span className="hidden sm:inline text-white/20 text-sm font-light select-none">/</span>
@@ -277,20 +277,21 @@ export const GitGlowEnginePage: React.FC = () => {
           </div>
 
           {/* Right Zone: Uniform h-8 Pill Controls */}
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             <button
               type="button"
               onClick={() => runScan(connectedUser?.githubUsername || targetUsername)}
               disabled={isScanning}
-              className="h-8 px-3 rounded-full bg-white/[0.05] hover:bg-white/[0.1] border border-white/10 hover:border-white/20 text-foreground/90 text-xs font-medium flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-60"
+              aria-label={isScanning ? 'Scanning GitHub profile' : 'Rescan GitHub profile'}
+              className="size-8 sm:w-auto sm:h-8 sm:px-3 rounded-full bg-white/[0.05] hover:bg-white/[0.1] border border-white/10 hover:border-white/20 text-foreground/90 text-xs font-medium flex items-center justify-center gap-1.5 transition-colors cursor-pointer disabled:opacity-60 shrink-0"
               title={
                 scanAnalysis?.scannedAt
                   ? `Last scanned: ${new Date(scanAnalysis.scannedAt).toLocaleTimeString()}`
                   : 'Rescan GitHub Profile for Achievements'
               }
             >
-              <RefreshCw size={12} className={cn('text-muted-foreground', isScanning && 'animate-spin text-primary')} />
-              <span>{isScanning ? 'Scanning…' : 'Rescan'}</span>
+              <RefreshCw size={12} className={cn('text-muted-foreground shrink-0', isScanning && 'animate-spin text-primary')} />
+              <span className="hidden sm:inline">{isScanning ? 'Scanning…' : 'Rescan'}</span>
             </button>
 
             {connectedUser ? (
@@ -300,7 +301,7 @@ export const GitGlowEnginePage: React.FC = () => {
                   onClick={() => setIsAccountMenuOpen((prev) => !prev)}
                   aria-expanded={isAccountMenuOpen}
                   aria-haspopup="menu"
-                  className="h-8 px-2.5 sm:px-3 rounded-full bg-white/[0.06] hover:bg-white/[0.11] border border-white/12 hover:border-white/25 flex items-center gap-2 transition-colors cursor-pointer"
+                  className="h-8 px-2 sm:px-3 rounded-full bg-white/[0.06] hover:bg-white/[0.11] border border-white/12 hover:border-white/25 flex items-center gap-1.5 sm:gap-2 transition-colors cursor-pointer max-w-[125px] sm:max-w-none"
                 >
                   {connectedUser.avatarUrl ? (
                     <img
@@ -311,10 +312,10 @@ export const GitGlowEnginePage: React.FC = () => {
                   ) : (
                     <span className="size-2 rounded-full bg-primary shrink-0" />
                   )}
-                  <span className="text-xs font-code font-medium text-foreground truncate max-w-[90px] sm:max-w-[130px]">
+                  <span className="text-xs font-code font-medium text-foreground truncate max-w-[68px] sm:max-w-[130px]">
                     @{connectedUser.githubUsername}
                   </span>
-                  <ChevronDown className={cn('size-3 text-muted-foreground transition-transform', isAccountMenuOpen && 'rotate-180')} />
+                  <ChevronDown className={cn('size-3 text-muted-foreground shrink-0 transition-transform', isAccountMenuOpen && 'rotate-180')} />
                 </button>
 
                 {isAccountMenuOpen && (
