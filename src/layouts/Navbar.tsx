@@ -437,21 +437,21 @@ export const Navbar = () => {
           /* Floating Dynamic Island Capsule Navbar */
           <div
             ref={gitGlowNavRef}
-            className="pointer-events-auto transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] select-none w-auto max-w-[min(96vw,860px)] bg-[#131923]/90 backdrop-blur-xl border border-white/10 rounded-full shadow-[0_16px_40px_rgba(0,0,0,0.45)] px-3 py-1.5 sm:px-5 sm:py-2"
+            className="pointer-events-auto transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] select-none w-full sm:w-auto max-w-[min(calc(100vw-1rem),860px)] bg-[#131923]/90 backdrop-blur-xl border border-white/10 rounded-full shadow-[0_16px_40px_rgba(0,0,0,0.45)] px-2.5 py-1.5 sm:px-5 sm:py-2 overflow-visible"
           >
             {/* Top Bar Row */}
-            <div className="flex items-center justify-between gap-1.5 sm:gap-6 md:gap-8 w-full">
+            <div className="flex items-center justify-between gap-1.5 sm:gap-6 md:gap-8 w-full min-w-0">
               {/* 1. Brand Logo: [GitGlow] */}
               <Link
                 to="/blueprints/gitglow"
                 className="flex items-center gap-1.5 sm:gap-2 group cursor-pointer select-none shrink-0"
                 title="GitGlow Platform"
               >
-                <GitGlowLogo size={22} showWordmark theme="dark" animated className="gap-1.5 sm:gap-2" />
+                <GitGlowLogo size={20} showWordmark theme="dark" animated className="gap-1.5 sm:gap-2" />
               </Link>
 
               {/* 2, 3, 4. Center Navigation Links: Badges | How it works | Docs */}
-              <nav aria-label="GitGlow Navigation" className="flex items-center gap-0.5 min-[380px]:gap-1 sm:gap-5 md:gap-7 shrink-0">
+              <nav aria-label="GitGlow Navigation" className="flex items-center gap-0.5 min-[400px]:gap-1 sm:gap-5 md:gap-7 min-w-0">
                 <a
                   href="#cabinet"
                   onClick={(e) => {
@@ -471,7 +471,7 @@ export const Navbar = () => {
                     const el = document.getElementById('trust') || document.getElementById('how-it-works');
                     el?.scrollIntoView({ behavior: 'smooth' });
                   }}
-                  className="px-1.5 sm:px-3 py-1 sm:py-1.5 rounded-full text-[11px] sm:text-sm font-medium text-[#c9d1d9] hover:text-white transition-colors cursor-pointer select-none shrink-0 whitespace-nowrap"
+                  className="hidden min-[460px]:inline-flex px-1.5 sm:px-3 py-1 sm:py-1.5 rounded-full text-[11px] sm:text-sm font-medium text-[#c9d1d9] hover:text-white transition-colors cursor-pointer select-none shrink-0 whitespace-nowrap"
                 >
                   How it works
                 </a>
@@ -485,7 +485,7 @@ export const Navbar = () => {
               </nav>
 
               {/* 5. Right Action Area: [ Account Popover / Connect GitHub ] */}
-              <div className="relative flex items-center gap-1 sm:gap-3 shrink-0">
+              <div className="relative flex items-center gap-1 sm:gap-3 shrink-0 min-w-0">
                 {gitGlowUser ? (
                   <>
                     <button
@@ -496,15 +496,15 @@ export const Navbar = () => {
                       }}
                       aria-expanded={isGitGlowAccountOpen}
                       aria-haspopup="menu"
-                      className="flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3.5 py-1 sm:py-1.5 rounded-full bg-[#131923] hover:bg-[#1a2230] border border-white/15 hover:border-[#cbee4a]/40 text-xs text-[#eef2f7] shrink-0 transition-colors cursor-pointer"
+                      className="flex items-center gap-1.5 sm:gap-2 px-2 sm:px-3.5 py-1 sm:py-1.5 rounded-full bg-[#131923] hover:bg-[#1a2230] border border-white/15 hover:border-[#cbee4a]/40 text-xs text-[#eef2f7] shrink-0 max-w-[130px] sm:max-w-none transition-colors cursor-pointer"
                     >
                       {gitGlowUser.avatarUrl ? (
-                        <img src={gitGlowUser.avatarUrl} alt={gitGlowUser.githubUsername} className="w-3.5 h-3.5 sm:w-4 sm:h-4 rounded-full" />
+                        <img src={gitGlowUser.avatarUrl} alt={gitGlowUser.githubUsername} className="w-3.5 h-3.5 sm:w-4 sm:h-4 rounded-full shrink-0" />
                       ) : (
-                        <User className="w-3.5 h-3.5 text-[#cbee4a]" />
+                        <User className="w-3.5 h-3.5 text-[#cbee4a] shrink-0" />
                       )}
-                      <span className="font-semibold text-[#cbee4a] truncate max-w-[80px] sm:max-w-none">@{gitGlowUser.githubUsername}</span>
-                      <ChevronDown className={cn("w-3 h-3 text-[#95a0b3] transition-transform duration-200", isGitGlowAccountOpen && "rotate-180")} />
+                      <span className="font-semibold text-[#cbee4a] truncate max-w-[64px] min-[400px]:max-w-[82px] sm:max-w-[140px]">@{gitGlowUser.githubUsername}</span>
+                      <ChevronDown className={cn("w-3 h-3 text-[#95a0b3] shrink-0 transition-transform duration-200", isGitGlowAccountOpen && "rotate-180")} />
                     </button>
 
                     <AnimatePresence>
