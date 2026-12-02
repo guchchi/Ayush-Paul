@@ -266,7 +266,7 @@ export const GitGlowLearnPage: React.FC = () => {
         <aside className="hidden lg:block">
           <nav
             aria-label="Documentation Sidebar"
-            className="sticky top-24 space-y-1 border-l border-white/10 pl-3"
+            className="sticky top-24 flex flex-col gap-1 border-l border-white/10 pl-3"
           >
             <div className="text-[11px] font-code uppercase tracking-wider text-muted-foreground px-3 pb-2">
               Documentation
@@ -293,9 +293,9 @@ export const GitGlowLearnPage: React.FC = () => {
         </aside>
 
         {/* Scrollable Content */}
-        <main className="min-w-0 max-w-3xl space-y-14">
+        <main className="min-w-0 max-w-3xl flex flex-col gap-14">
           {/* Page Header */}
-          <div className="space-y-2 border-b border-white/10 pb-6">
+          <div className="flex flex-col gap-2 border-b border-white/10 pb-6">
             <h1 className="text-3xl sm:text-4xl font-extrabold font-heading tracking-tight text-foreground">
               GitGlow Documentation
             </h1>
@@ -308,9 +308,9 @@ export const GitGlowLearnPage: React.FC = () => {
           </div>
 
           {/* 1. Quick Start */}
-          <section id="quick-start" className="scroll-mt-28 lg:scroll-mt-24 space-y-4">
+          <section id="quick-start" className="scroll-mt-28 lg:scroll-mt-24 flex flex-col gap-4">
             <h2 className="text-2xl font-bold font-heading text-foreground">Quick Start</h2>
-            <ol className="space-y-2.5 text-sm text-foreground/90">
+            <ol className="flex flex-col gap-2.5 text-sm text-foreground/90">
               <li className="p-3.5 rounded-xl bg-white/[0.03] border border-white/10 flex items-start gap-3">
                 <span className="font-code text-xs text-primary font-bold mt-0.5">01</span>
                 <span>
@@ -341,15 +341,15 @@ export const GitGlowLearnPage: React.FC = () => {
           </section>
 
           {/* 2. All 5 Badges */}
-          <section id="badges" className="scroll-mt-28 lg:scroll-mt-24 space-y-8">
-            <div className="space-y-1">
+          <section id="badges" className="scroll-mt-28 lg:scroll-mt-24 flex flex-col gap-8">
+            <div className="flex flex-col gap-1">
               <h2 className="text-2xl font-bold font-heading text-foreground">All 5 Badges</h2>
               <p className="text-sm text-muted-foreground">
                 Exact trigger rules, copyable CLI commands, and common pitfalls for every achievable badge.
               </p>
             </div>
 
-            <div className="space-y-8">
+            <div className="flex flex-col gap-8">
               {BADGE_DOCS.map((doc) => {
                 const badgeMeta = GITHUB_BADGES.find((b) => b.id === doc.id);
                 const owned = isBadgeOwned(doc.id);
@@ -359,7 +359,7 @@ export const GitGlowLearnPage: React.FC = () => {
                   <article
                     key={doc.id}
                     id={doc.id}
-                    className="scroll-mt-28 lg:scroll-mt-24 p-5 sm:p-6 rounded-2xl bg-white/[0.03] border border-white/10 space-y-4"
+                    className="scroll-mt-28 lg:scroll-mt-24 p-5 sm:p-6 rounded-2xl bg-white/[0.03] border border-white/10 flex flex-col gap-4"
                   >
                     <div className="flex flex-wrap items-center justify-between gap-3">
                       <div className="flex items-center gap-3">
@@ -430,7 +430,7 @@ export const GitGlowLearnPage: React.FC = () => {
           </section>
 
           {/* 3. Permissions & Safety */}
-          <section id="permissions" className="scroll-mt-28 lg:scroll-mt-24 space-y-4">
+          <section id="permissions" className="scroll-mt-28 lg:scroll-mt-24 flex flex-col gap-4">
             <h2 className="text-2xl font-bold font-heading text-foreground">
               Permissions &amp; Safety
             </h2>
@@ -438,11 +438,11 @@ export const GitGlowLearnPage: React.FC = () => {
               GitGlow requests only the scopes required to run actions inside your isolated sandbox repository.
             </p>
 
-            <div className="space-y-3">
+            <div className="flex flex-col gap-3">
               {PERMISSION_SCOPES.map((item) => (
                 <div
                   key={item.scope}
-                  className="p-4 rounded-xl bg-white/[0.03] border border-white/10 space-y-1.5"
+                  className="p-4 rounded-xl bg-white/[0.03] border border-white/10 flex flex-col gap-1.5"
                 >
                   <div className="inline-flex items-center gap-2 text-sm font-code font-semibold text-primary">
                     <Shield size={14} />
@@ -470,13 +470,13 @@ export const GitGlowLearnPage: React.FC = () => {
           </section>
 
           {/* 4. Troubleshooting */}
-          <section id="troubleshooting" className="scroll-mt-28 lg:scroll-mt-24 space-y-4">
+          <section id="troubleshooting" className="scroll-mt-28 lg:scroll-mt-24 flex flex-col gap-4">
             <h2 className="text-2xl font-bold font-heading text-foreground">Troubleshooting</h2>
-            <div className="space-y-3">
+            <div className="flex flex-col gap-3">
               {TROUBLESHOOTING_ITEMS.map((item) => (
                 <div
                   key={item.title}
-                  className="p-4 rounded-xl bg-white/[0.03] border border-white/10 space-y-1"
+                  className="p-4 rounded-xl bg-white/[0.03] border border-white/10 flex flex-col gap-1"
                 >
                   <h3 className="text-sm font-bold text-foreground">{item.title}</h3>
                   <p className="text-sm text-muted-foreground">{item.fix}</p>
@@ -486,13 +486,13 @@ export const GitGlowLearnPage: React.FC = () => {
           </section>
 
           {/* 5. FAQ */}
-          <section id="faq" className="scroll-mt-28 lg:scroll-mt-24 space-y-4 pb-12">
+          <section id="faq" className="scroll-mt-28 lg:scroll-mt-24 flex flex-col gap-4 pb-12">
             <h2 className="text-2xl font-bold font-heading text-foreground">FAQ</h2>
-            <div className="space-y-3">
+            <div className="flex flex-col gap-3">
               {FAQ_ITEMS.map((item) => (
                 <div
                   key={item.q}
-                  className="p-4 sm:p-5 rounded-xl bg-white/[0.03] border border-white/10 space-y-1.5"
+                  className="p-4 sm:p-5 rounded-xl bg-white/[0.03] border border-white/10 flex flex-col gap-1.5"
                 >
                   <h3 className="text-sm sm:text-base font-bold font-heading text-foreground">
                     {item.q}
