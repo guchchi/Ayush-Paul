@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { UserScanAnalysis, analyzeGitHubProfile, checkLiveGitHubAchievements } from './gitglow-api';
-import { GitGlowConnectedUser, getSavedGitGlowSession, disconnectGitGlowSession } from './gitglow-auth';
+import { GitGlowConnectedUser, getSavedGitGlowSession, saveGitGlowSession, disconnectGitGlowSession } from './gitglow-auth';
 
 export type BadgeLifecycleState = 'unclaimed' | 'indexing_queued' | 'live_verified';
 
@@ -180,6 +180,7 @@ export const useGitGlowStore = create<GitGlowStoreState>()(
     (set, get) => ({
       connectedUser: getSavedGitGlowSession(),
       setConnectedUser: (user: GitGlowConnectedUser | null) => {
+        saveGitGlowSession(user);
         set({
           connectedUser: user,
           targetUsername: user?.githubUsername || get().targetUsername,
@@ -618,6 +619,15 @@ export const useGitGlowStore = create<GitGlowStoreState>()(
           };
         }
         return persistedState;
+      },
+      onRehydrateStorage: () => (state) => {
+        if (!state) return;
+        const saved = getSavedGitGlowSession();
+        if (!state.connectedUser && saved) {
+          state.setConnectedUser(saved);
+        } else if (state.connectedUser && !saved) {
+          saveGitGlowSession(state.connectedUser);
+        }
       },
       partialize: (state) => ({
         targetUsername: state.targetUsername,

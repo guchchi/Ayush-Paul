@@ -218,7 +218,7 @@ export const GitGlowHomePage: React.FC = () => {
 
   // Run 1-Click Sandbox Bot
   const handleRunBot = useCallback(async (badgeId: string) => {
-    if (!connectedUser) {
+    if (!connectedUser || !connectedUser.accessToken) {
       await handleConnectGitHub();
       return;
     }

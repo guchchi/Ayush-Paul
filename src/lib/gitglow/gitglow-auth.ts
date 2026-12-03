@@ -57,11 +57,7 @@ export async function connectGitHubForGitGlow(): Promise<GitGlowConnectedUser> {
     };
 
     // Save session in local storage for session persistence
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(connectedUser));
-    } catch (e) {
-      console.warn('LocalStorage save failed:', e);
-    }
+    saveGitGlowSession(connectedUser);
 
     return connectedUser;
   } catch (error: any) {
@@ -72,6 +68,24 @@ export async function connectGitHubForGitGlow(): Promise<GitGlowConnectedUser> {
       throw new Error('Connection request was cancelled.');
     }
     throw new Error(error.message || 'Failed to connect with GitHub.');
+  }
+}
+
+/**
+ * Persist connected GitHub session to localStorage
+ */
+export function saveGitGlowSession(user: GitGlowConnectedUser | null): void {
+  if (typeof window === 'undefined' || typeof localStorage === 'undefined') {
+    return;
+  }
+  try {
+    if (user) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(user));
+    } else {
+      localStorage.removeItem(STORAGE_KEY);
+    }
+  } catch (e) {
+    console.warn('LocalStorage save failed:', e);
   }
 }
 

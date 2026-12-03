@@ -32,7 +32,7 @@ import { SupportModal } from "../components/ui/SupportButton";
 import { AuthModal } from "../components/ui/AuthModal";
 import { auth, onAuthStateChanged } from "../firebase";
 import { useGitGlowStore } from '../lib/gitglow/gitglow-store';
-import { connectGitHubForGitGlow, disconnectGitGlowSession } from '../lib/gitglow/gitglow-auth';
+import { connectGitHubForGitGlow, disconnectGitGlowSession, getSavedGitGlowSession } from '../lib/gitglow/gitglow-auth';
 
 const GITGLOW_FEATURES = [
   {
@@ -190,12 +190,56 @@ export const Navbar = () => {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  // Auth State Listener
+  // Auth State Listener + GitGlow Session Sync
   useEffect(() => {
+    const syncSavedSession = () => {
+      const store = useGitGlowStore.getState();
+      if (!store.connectedUser) {
+        const saved = getSavedGitGlowSession();
+        if (saved) {
+          store.setConnectedUser(saved);
+        }
+      }
+    };
+
+    syncSavedSession();
+
     const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
       setUser(currentUser);
+      const store = useGitGlowStore.getState();
+      if (!store.connectedUser) {
+        const saved = getSavedGitGlowSession();
+        if (saved) {
+          store.setConnectedUser(saved);
+        } else if (currentUser?.providerData?.some((p) => p.providerId === 'github.com')) {
+          const githubUsername =
+            (currentUser as any).reloadUserInfo?.screenName ||
+            currentUser.displayName ||
+            currentUser.email?.split('@')[0] ||
+            'github-user';
+          store.setConnectedUser({
+            uid: currentUser.uid,
+            githubUsername,
+            displayName: currentUser.displayName,
+            avatarUrl: currentUser.photoURL,
+            accessToken: '',
+            connectedAt: new Date().toISOString(),
+          });
+        }
+      }
     });
-    return () => unsubscribe();
+
+    const handleStorage = (e: StorageEvent) => {
+      if (e.key === 'gitglow_connected_github_session') {
+        useGitGlowStore.getState().setConnectedUser(getSavedGitGlowSession());
+      }
+    };
+    window.addEventListener('storage', handleStorage);
+
+    return () => {
+      unsubscribe();
+      window.removeEventListener('storage', handleStorage);
+    };
   }, []);
 
   // Close menu on route change
