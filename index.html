@@ -5,6 +5,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>The Paul Syndicate | Engineering Authority & Scaling Empires</title>
     <script>
+      if (
+        location.hostname === 'gitglow.in' ||
+        location.hostname === 'www.gitglow.in' ||
+        location.pathname.indexOf('/blueprints/gitglow') === 0
+      ) {
+        document.documentElement.style.backgroundColor = '#0a0e14';
+        document.documentElement.style.colorScheme = 'dark';
+      }
       if (location.hostname === 'gitglow.in' || location.hostname === 'www.gitglow.in') {
         document.title = 'GitGlow — Free GitHub Badges Scanner & How to Claim Achievements (2026)';
         var link = document.querySelector("link[rel~='icon']") || document.createElement('link');

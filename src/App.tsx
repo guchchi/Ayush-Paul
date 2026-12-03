@@ -166,7 +166,13 @@ export default function App() {
   return (
     <ErrorBoundary>
       <ScrollToTop />
-      <div className="font-sans selection:bg-brand-primary/30 selection:text-brand-primary bg-bg-primary min-h-screen w-full text-text-primary">
+      <div
+        className={
+          isGitGlowRoute
+            ? "font-sans min-h-screen w-full bg-[#0a0e14] text-[#eef2f7]"
+            : "font-sans selection:bg-brand-primary/30 selection:text-brand-primary bg-bg-primary min-h-screen w-full text-text-primary"
+        }
+      >
         {!isGitGlowRoute && <CursorFollower />}
         
         {!isConfigured && showConfigWarning && (
