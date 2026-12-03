@@ -11,6 +11,12 @@ interface GitGlowFooterProps {
 
 export const GitGlowFooter: React.FC<GitGlowFooterProps> = ({ onScan, isScanning }) => {
   const [footerUsername, setFooterUsername] = useState('');
+  const isGitGlowHost =
+    typeof window !== 'undefined' &&
+    (window.location.hostname === 'gitglow.in' ||
+      window.location.hostname === 'www.gitglow.in');
+  const base = isGitGlowHost ? '' : '/blueprints/gitglow';
+  const homePath = isGitGlowHost ? '/' : '/blueprints/gitglow';
 
   const handleBottomScan = (e: React.FormEvent) => {
     e.preventDefault();
@@ -82,11 +88,11 @@ export const GitGlowFooter: React.FC<GitGlowFooterProps> = ({ onScan, isScanning
           
           {/* Brand Info */}
           <div className="col-span-2 flex flex-col gap-3">
-            <Link to="/blueprints/gitglow" className="inline-block" title="GitGlow Platform">
+            <Link to={homePath} className="inline-block" title="GitGlow Platform">
               <GitGlowLogo size={32} showWordmark theme="dark" animated />
             </Link>
             <p className="text-xs text-muted-foreground font-normal leading-relaxed max-w-sm">
-              The guided platform helping developers and students claim official GitHub achievements legally, step-by-step, with automated sandbox engineering.
+              The guided platform helping developers and students claim official GitHub achievements step-by-step, with isolated sandbox workflows.
             </p>
           </div>
 
@@ -105,7 +111,7 @@ export const GitGlowFooter: React.FC<GitGlowFooterProps> = ({ onScan, isScanning
               ].map((badge) => (
                 <li key={badge.id}>
                   <Link
-                    to={`/blueprints/gitglow/engine?badge=${badge.id}`}
+                    to={`${base}/engine?badge=${badge.id}`}
                     className="inline-flex items-center gap-2 hover:text-primary transition-colors"
                   >
                     <picture>
@@ -133,10 +139,11 @@ export const GitGlowFooter: React.FC<GitGlowFooterProps> = ({ onScan, isScanning
               Platform
             </h4>
             <ul className="flex flex-col gap-2 text-xs text-muted-foreground">
-              <li><Link to="/blueprints/gitglow/how-it-works" className="hover:text-primary transition-colors">How It Works</Link></li>
-              <li><Link to="/blueprints/gitglow/engine" className="hover:text-primary transition-colors">Interactive Engine</Link></li>
-              <li><a href="#trust" className="hover:text-primary transition-colors">Trust &amp; Safety Matrix</a></li>
-              <li><a href="#faq" className="hover:text-primary transition-colors">Common FAQs</a></li>
+              <li><Link to={homePath} className="hover:text-primary transition-colors">Home</Link></li>
+              <li><Link to={`${base}/engine`} className="hover:text-primary transition-colors">1-Click Engine</Link></li>
+              <li><Link to={`${base}/learn`} className="hover:text-primary transition-colors">Docs &amp; CLI</Link></li>
+              <li><Link to={`${base}/learn#permissions`} className="hover:text-primary transition-colors">Permissions &amp; Safety</Link></li>
+              <li><Link to={`${base}/learn#faq`} className="hover:text-primary transition-colors">Common FAQs</Link></li>
             </ul>
           </div>
 
@@ -146,7 +153,22 @@ export const GitGlowFooter: React.FC<GitGlowFooterProps> = ({ onScan, isScanning
               Creator &amp; Legal
             </h4>
             <ul className="flex flex-col gap-2 text-xs text-muted-foreground">
-              <li><Link to="/blueprints" className="hover:text-primary transition-colors">All Blueprints</Link></li>
+              <li>
+                {isGitGlowHost ? (
+                  <a
+                    href="https://ayushpaul.vercel.app/blueprints"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="hover:text-primary transition-colors"
+                  >
+                    Built by Ayush Paul
+                  </a>
+                ) : (
+                  <Link to="/blueprints" className="hover:text-primary transition-colors">
+                    All Blueprints
+                  </Link>
+                )}
+              </li>
               <li><a href="https://github.com/guchchi" target="_blank" rel="noopener noreferrer" className="hover:text-primary transition-colors">Ayush Paul on GitHub</a></li>
               <li><Link to="/privacy" className="hover:text-primary transition-colors">Privacy Policy</Link></li>
               <li><Link to="/terms" className="hover:text-primary transition-colors">Terms of Service</Link></li>
