@@ -148,7 +148,11 @@ export const Navbar = () => {
 
   const isHomePage = location.pathname === '/';
   const isBCyber = location.pathname.startsWith('/blueprints/b-cyber');
-  const isGitGlow = location.pathname.startsWith('/blueprints/gitglow');
+  const isGitGlowHost =
+    typeof window !== 'undefined' &&
+    (window.location.hostname === 'gitglow.in' ||
+      window.location.hostname === 'www.gitglow.in');
+  const isGitGlow = isGitGlowHost || location.pathname.startsWith('/blueprints/gitglow');
   const isNavLightText = !isHomePage;
   const isDrawerLight = false;
 

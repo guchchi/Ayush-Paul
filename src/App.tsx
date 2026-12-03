@@ -144,6 +144,23 @@ export default function App() {
           )}
           
           <Suspense fallback={<PageLoading />}>
+            {typeof window !== 'undefined' &&
+            (window.location.hostname === 'gitglow.in' ||
+              window.location.hostname === 'www.gitglow.in') ? (
+              <Routes>
+                <Route path="/" element={wrapInLayout(<GitGlowHomePage />)} />
+                <Route path="/learn" element={<GitGlowLearnPage />} />
+                <Route path="/engine" element={<GitGlowEnginePage />} />
+                <Route path="/badges/:badgeId" element={wrapInLayout(<GitGlowBadgeGuidePage />)} />
+                <Route path="/how-it-works" element={wrapInLayout(<GitGlowHowItWorksPage />)} />
+                <Route path="/privacy" element={wrapInLayout(<PrivacyPage />)} />
+                <Route path="/terms" element={wrapInLayout(<TermsPage />)} />
+                <Route path="/blueprints/gitglow" element={<Navigate to="/" replace />} />
+                <Route path="/blueprints/gitglow/learn" element={<Navigate to="/learn" replace />} />
+                <Route path="/blueprints/gitglow/engine" element={<Navigate to="/engine" replace />} />
+                <Route path="*" element={<Navigate to="/" replace />} />
+              </Routes>
+            ) : (
             <Routes>
               <Route path="/" element={wrapInLayout(<HomePage />)} />
               <Route path="/now" element={<Navigate to="/building" replace />} />
@@ -214,6 +231,7 @@ export default function App() {
 <Route path="/dev/inspector" element={<DeveloperGraphInspector />} />
 <Route path="*" element={<NotFoundPage />} />
             </Routes>
+            )}
           </Suspense>
 
           {!isGitGlowRoute && (

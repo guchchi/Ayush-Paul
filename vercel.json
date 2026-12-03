@@ -25,6 +25,12 @@
     { "source": "/milestones", "destination": "/building", "permanent": true },
     { "source": "/momentum", "destination": "/building", "permanent": true },
     {
+      "source": "/blueprints/gitglow",
+      "has": [{ "type": "host", "value": "ayushpaul.vercel.app" }],
+      "destination": "https://gitglow.in/",
+      "permanent": true
+    },
+    {
       "source": "/:path*",
       "has": [{ "type": "host", "value": "thepaulx.in" }],
       "destination": "https://ayushpaul.in/:path*",
