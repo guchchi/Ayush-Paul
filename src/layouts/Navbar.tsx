@@ -441,7 +441,7 @@ export const Navbar = () => {
           /* Floating Dynamic Island Capsule Navbar */
           <div
             ref={gitGlowNavRef}
-            className="pointer-events-auto transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] select-none w-full sm:w-auto max-w-[min(calc(100vw-1rem),860px)] bg-[#131923]/90 backdrop-blur-xl border border-white/10 rounded-full shadow-[0_16px_40px_rgba(0,0,0,0.45)] px-2.5 py-1.5 sm:px-5 sm:py-2 overflow-visible"
+            className="pointer-events-auto transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] select-none mx-auto w-full sm:w-auto max-w-[min(calc(100vw-1rem),860px)] bg-[#131923]/90 backdrop-blur-xl border border-white/10 rounded-full shadow-[0_16px_40px_rgba(0,0,0,0.45)] px-2.5 py-1.5 sm:px-5 sm:py-2 overflow-visible"
           >
             {/* Top Bar Row */}
             <div className="flex items-center justify-between gap-1.5 sm:gap-6 md:gap-8 w-full min-w-0">
