@@ -57,12 +57,39 @@ const GitGlowTermsPage = lazy(() => import("./pages/blueprints/gitglow/GitGlowTe
 
 
 
-// --- Loading Fallback ---
+// --- Loading Fallbacks ---
 const PageLoading = () => (
   <div className="fixed inset-0 z-[500] bg-bg-primary flex items-center justify-center">
     <div className="flex flex-col items-center gap-4">
       <div className="w-12 h-12 border-2 border-brand-primary/20 border-t-brand-primary rounded-full animate-spin" />
       <span className="text-[10px] font-bold uppercase tracking-[0.4em] text-[#424754]/30">Loading Environment</span>
+    </div>
+  </div>
+);
+
+const GitGlowPageSkeleton = () => (
+  <div className="min-h-screen bg-[#0a0e14] text-[#eef2f7] px-4 sm:px-6 pt-6 pb-16">
+    <div className="max-w-[860px] mx-auto h-12 rounded-full bg-white/[0.04] border border-white/10 animate-pulse mb-12" />
+    <div className="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-10 items-center pt-6">
+      <div className="flex flex-col gap-5">
+        <div className="h-6 w-52 rounded-full bg-white/[0.06] animate-pulse" />
+        <div className="h-12 w-full max-w-md rounded-2xl bg-white/[0.06] animate-pulse" />
+        <div className="h-10 w-3/4 rounded-2xl bg-white/[0.05] animate-pulse" />
+        <div className="h-16 w-full max-w-lg rounded-xl bg-white/[0.04] animate-pulse" />
+        <div className="flex gap-3 pt-2">
+          <div className="h-12 flex-1 max-w-xs rounded-full bg-white/[0.05] animate-pulse" />
+          <div className="h-12 w-44 rounded-full bg-[#D7FF36]/20 animate-pulse" />
+        </div>
+      </div>
+      <div className="h-72 rounded-3xl bg-white/[0.03] border border-white/10 animate-pulse p-6 flex flex-col justify-between">
+        <div className="h-5 w-40 rounded-full bg-white/[0.06]" />
+        <div className="grid grid-cols-5 gap-3">
+          {[0, 1, 2, 3, 4].map((i) => (
+            <div key={i} className="h-16 rounded-2xl bg-white/[0.05]" />
+          ))}
+        </div>
+        <div className="h-4 w-48 rounded-full bg-white/[0.04]" />
+      </div>
     </div>
   </div>
 );
@@ -149,7 +176,7 @@ export default function App() {
             />
           )}
           
-          <Suspense fallback={<PageLoading />}>
+          <Suspense fallback={isGitGlowRoute ? <GitGlowPageSkeleton /> : <PageLoading />}>
             {typeof window !== 'undefined' &&
             (window.location.hostname === 'gitglow.in' ||
               window.location.hostname === 'www.gitglow.in') ? (
