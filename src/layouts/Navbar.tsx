@@ -28,6 +28,7 @@ import {
 } from 'lucide-react';
 import { cn } from "@/src/lib/utils";
 import { GitGlowLogo } from "../components/gitglow/GitGlowLogo";
+import { SwitchAccountModal } from "../components/gitglow/SwitchAccountModal";
 import { SupportModal } from "../components/ui/SupportButton";
 import { AuthModal } from "../components/ui/AuthModal";
 import { auth, onAuthStateChanged } from "../firebase";
@@ -106,8 +107,14 @@ export const Navbar = () => {
     }
   };
 
-  const handleGitGlowSwitchAccount = async () => {
+  const handleGitGlowSwitchAccount = () => {
     setIsGitGlowAccountOpen(false);
+    setIsGitGlowSwitchModalOpen(true);
+  };
+
+  const handleConfirmSwitchAccount = async () => {
+    await disconnectGitGlowSession();
+    gitGlowStore.logoutGitHub();
     await handleGitGlowConnect();
   };
 
@@ -119,6 +126,7 @@ export const Navbar = () => {
 
   const [isGitGlowFeaturesOpen, setIsGitGlowFeaturesOpen] = useState(false);
   const [isGitGlowAccountOpen, setIsGitGlowAccountOpen] = useState(false);
+  const [isGitGlowSwitchModalOpen, setIsGitGlowSwitchModalOpen] = useState(false);
   const gitGlowNavRef = React.useRef<HTMLDivElement>(null);
   const location = useLocation();
   const navigate = useNavigate();
@@ -969,6 +977,12 @@ export const Navbar = () => {
 
       <SupportModal isOpen={isSupportModalOpen} onClose={() => setIsSupportModalOpen(false)} />
       <AuthModal isOpen={isAuthModalOpen} onClose={() => setIsAuthModalOpen(false)} />
+      <SwitchAccountModal
+        isOpen={isGitGlowSwitchModalOpen}
+        onClose={() => setIsGitGlowSwitchModalOpen(false)}
+        currentUsername={gitGlowUser?.githubUsername}
+        onContinueConnect={handleConfirmSwitchAccount}
+      />
     </>
   );
 };

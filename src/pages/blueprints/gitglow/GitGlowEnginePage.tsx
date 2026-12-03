@@ -29,6 +29,7 @@ import { cn } from '../../../lib/utils';
 import { GITHUB_BADGES } from '../../../data/gitglow/github-badges';
 import { useGitGlowStore } from '../../../lib/gitglow/gitglow-store';
 import { connectGitHubForGitGlow, disconnectGitGlowSession } from '../../../lib/gitglow/gitglow-auth';
+import { SwitchAccountModal } from '../../../components/gitglow/SwitchAccountModal';
 import { BADGE_AUTOMATION_BLUEPRINTS } from '../../../lib/gitglow/gitglow-community-pr';
 import { BADGE_CURRICULUM } from '../../../data/gitglow/badge-curriculum';
 import { QuickdrawInteractiveSimulation } from './QuickdrawInteractiveSimulation';
@@ -85,6 +86,7 @@ export const GitGlowEnginePage: React.FC = () => {
   const [quickdrawRunTrigger, setQuickdrawRunTrigger] = useState<number>(0);
   const [quickdrawRunning, setQuickdrawRunning] = useState<boolean>(false);
   const [isAccountMenuOpen, setIsAccountMenuOpen] = useState<boolean>(false);
+  const [isSwitchModalOpen, setIsSwitchModalOpen] = useState<boolean>(false);
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState<boolean>(() => {
     try {
       return localStorage.getItem('gitglow-engine-sidebar-collapsed') === 'true';
@@ -145,10 +147,16 @@ export const GitGlowEnginePage: React.FC = () => {
     };
   }, [isAccountMenuOpen]);
 
-  const handleSwitchAccount = async () => {
+  const handleSwitchAccount = () => {
     setIsAccountMenuOpen(false);
+    setIsSwitchModalOpen(true);
+  };
+
+  const handleConfirmSwitchAccount = async () => {
     setIsConnectingGitHub(true);
     try {
+      await disconnectGitGlowSession();
+      logoutGitHub();
       const user = await connectGitHubForGitGlow();
       setConnectedUser(user);
     } catch (err: any) {
@@ -1138,6 +1146,12 @@ export const GitGlowEnginePage: React.FC = () => {
           </div>
         </div>
       )}
+      <SwitchAccountModal
+        isOpen={isSwitchModalOpen}
+        onClose={() => setIsSwitchModalOpen(false)}
+        currentUsername={connectedUser?.githubUsername}
+        onContinueConnect={handleConfirmSwitchAccount}
+      />
     </div>
   );
 };
