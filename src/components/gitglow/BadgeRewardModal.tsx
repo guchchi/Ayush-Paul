@@ -90,7 +90,9 @@ export const BadgeRewardModal: React.FC<BadgeRewardModalProps> = ({
         setLiveCheckFeedback('✓ Confirmed live on your GitHub profile!');
         try {
           confetti({ particleCount: 50, spread: 60, origin: { y: 0.6 } });
-        } catch {}
+        } catch (err) {
+          void err;
+        }
       } else {
         setLiveCheckFeedback('Still indexing in GitHub batch queue (24–72h SLA).');
       }

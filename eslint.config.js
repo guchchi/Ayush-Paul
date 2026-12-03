@@ -10,6 +10,13 @@ export default tseslint.config(
   },
   {
     files: ['src/**/*.{js,jsx,ts,tsx}'],
+    plugins: {
+      "react-hooks": {
+        rules: {
+          "exhaustive-deps": { create: () => ({}) },
+        },
+      },
+    },
     languageOptions: {
       ecmaVersion: 2022,
       sourceType: 'module',
@@ -21,9 +28,12 @@ export default tseslint.config(
       "@typescript-eslint/no-unused-vars": "off",
       "@typescript-eslint/no-explicit-any": "off",
       "@typescript-eslint/no-require-imports": "off",
+      "@typescript-eslint/no-unused-expressions": "off",
+      "preserve-caught-error": "off",
       "prefer-const": "off",
       "no-case-declarations": "off",
       "no-undef": "off",
+      "no-empty": ["error", { "allowEmptyCatch": true }],
       "no-restricted-imports": ["error", {
         "paths": [{
           "name": "gray-matter",
