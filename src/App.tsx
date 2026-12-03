@@ -84,7 +84,11 @@ const RedirectWithSlug = () => {
 
 export default function App() {
   const location = useLocation();
-  const isGitGlowRoute = location.pathname.startsWith('/blueprints/gitglow');
+  const isGitGlowHost =
+    typeof window !== 'undefined' &&
+    (window.location.hostname === 'gitglow.in' ||
+      window.location.hostname === 'www.gitglow.in');
+  const isGitGlowRoute = isGitGlowHost || location.pathname.startsWith('/blueprints/gitglow');
   const [showConfigWarning, setShowConfigWarning] = useState(true);
   const [isIdle, setIsIdle] = useState(false);
   const { isConfigured, projectId, databaseId } = getFirebaseStatus();
