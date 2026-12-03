@@ -143,7 +143,7 @@ export const GitGlowHero: React.FC<GitGlowHeroProps> = ({
   };
 
   return (
-    <section className="relative lg:min-h-[100svh] flex flex-col justify-center pt-[96px] pb-12 sm:pt-32 sm:pb-16 lg:pt-[112px] lg:pb-14 overflow-hidden bg-background text-foreground">
+    <section className="relative lg:min-h-[100svh] flex flex-col justify-center pt-28 pb-12 sm:pt-32 sm:pb-16 lg:pt-32 lg:pb-14 overflow-hidden bg-background text-foreground">
       {/* Matching Multi-Layer Ambient Refraction Orbs (identical to Cabinet & How It Works) */}
       <div
         aria-hidden="true"
