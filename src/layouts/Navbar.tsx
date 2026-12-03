@@ -280,10 +280,10 @@ export const Navbar = () => {
       `}</style>
 
       <nav className={cn(
-        isHomePage 
-          ? "absolute top-10 md:top-14 left-4 md:left-6 right-4 md:right-6 z-[1000] bg-transparent border-none py-6"
-          : (isGitGlow
-              ? "fixed top-3 sm:top-5 left-0 right-0 z-[1000] flex justify-center px-2.5 sm:px-4 pointer-events-none transition-all duration-300"
+        isGitGlow
+          ? "fixed top-3 sm:top-5 left-0 right-0 z-[1000] flex justify-center px-2.5 sm:px-4 pointer-events-none transition-all duration-300"
+          : (isHomePage
+              ? "absolute top-10 md:top-14 left-4 md:left-6 right-4 md:right-6 z-[1000] bg-transparent border-none py-6"
               : "fixed top-0 left-0 w-full z-[1000] transition-all duration-300 ease-in-out"),
         !isHomePage && !isGitGlow && (isVisible ? "translate-y-0" : "-translate-y-full"),
         isGitGlow && (isVisible ? "translate-y-0 opacity-100" : "-translate-y-16 opacity-0 pointer-events-none"),
@@ -447,7 +447,7 @@ export const Navbar = () => {
             <div className="flex items-center justify-between gap-1.5 sm:gap-6 md:gap-8 w-full min-w-0">
               {/* 1. Brand Logo: [GitGlow] */}
               <Link
-                to="/blueprints/gitglow"
+                to={isGitGlowHost ? '/' : '/blueprints/gitglow'}
                 className="flex items-center gap-1.5 sm:gap-2 group cursor-pointer select-none shrink-0"
                 title="GitGlow Platform"
               >
@@ -481,7 +481,7 @@ export const Navbar = () => {
                 </a>
 
                 <Link
-                  to="/blueprints/gitglow/learn"
+                  to={isGitGlowHost ? '/learn' : '/blueprints/gitglow/learn'}
                   className="px-1.5 sm:px-3 py-1 sm:py-1.5 rounded-full text-[11px] sm:text-sm font-medium text-[#c9d1d9] hover:text-white transition-colors cursor-pointer select-none shrink-0"
                 >
                   Docs
@@ -532,7 +532,7 @@ export const Navbar = () => {
 
                           <div className="py-1 space-y-0.5">
                             <Link
-                              to="/blueprints/gitglow/engine"
+                              to={isGitGlowHost ? '/engine' : '/blueprints/gitglow/engine'}
                               onClick={() => setIsGitGlowAccountOpen(false)}
                               role="menuitem"
                               className="w-full px-3 py-2 rounded-xl text-xs font-medium text-[#eef2f7] hover:bg-white/[0.08] flex items-center justify-between transition-colors"

@@ -60,6 +60,12 @@ export const MainLayout = ({ children }: MainLayoutProps) => {
     return () => document.removeEventListener('click', handleGlobalClick, true);
   }, [navigate, location.pathname]);
 
+  const isGitGlowHost =
+    typeof window !== 'undefined' &&
+    (window.location.hostname === 'gitglow.in' ||
+      window.location.hostname === 'www.gitglow.in');
+  const isGitGlowPage = isGitGlowHost || location.pathname.startsWith('/blueprints/gitglow');
+
   return (
     <SmoothScrollProvider>
       <CommandPalette />
@@ -83,7 +89,7 @@ export const MainLayout = ({ children }: MainLayoutProps) => {
         </AnimatePresence>
       </main>
       
-      {!location.pathname.startsWith('/blueprints/gitglow') && <Footer />}
+      {!isGitGlowPage && <Footer />}
     </SmoothScrollProvider>
   );
 };
