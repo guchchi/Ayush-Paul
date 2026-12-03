@@ -52,6 +52,8 @@ const GitGlowEnginePage = lazy(() => import("./pages/blueprints/gitglow/GitGlowE
 const GitGlowLearnPage = lazy(() => import("./pages/blueprints/gitglow/GitGlowLearnPage").then(m => ({ default: m.GitGlowLearnPage })));
 const GitGlowBadgeGuidePage = lazy(() => import("./pages/blueprints/gitglow/GitGlowBadgeGuidePage").then(m => ({ default: m.GitGlowBadgeGuidePage })));
 const GitGlowHowItWorksPage = lazy(() => import("./pages/blueprints/gitglow/GitGlowHowItWorksPage").then(m => ({ default: m.GitGlowHowItWorksPage })));
+const GitGlowPrivacyPage = lazy(() => import("./pages/blueprints/gitglow/GitGlowPrivacyPage").then(m => ({ default: m.GitGlowPrivacyPage })));
+const GitGlowTermsPage = lazy(() => import("./pages/blueprints/gitglow/GitGlowTermsPage").then(m => ({ default: m.GitGlowTermsPage })));
 
 
 
@@ -157,8 +159,8 @@ export default function App() {
                 <Route path="/engine" element={<GitGlowEnginePage />} />
                 <Route path="/badges/:badgeId" element={wrapInLayout(<GitGlowBadgeGuidePage />)} />
                 <Route path="/how-it-works" element={wrapInLayout(<GitGlowHowItWorksPage />)} />
-                <Route path="/privacy" element={wrapInLayout(<PrivacyPage />)} />
-                <Route path="/terms" element={wrapInLayout(<TermsPage />)} />
+                <Route path="/privacy" element={wrapInLayout(<GitGlowPrivacyPage />)} />
+                <Route path="/terms" element={wrapInLayout(<GitGlowTermsPage />)} />
                 <Route path="/blueprints/gitglow" element={<Navigate to="/" replace />} />
                 <Route path="/blueprints/gitglow/learn" element={<GitGlowLearnPage />} />
                 <Route path="/blueprints/gitglow/engine" element={<GitGlowEnginePage />} />
@@ -204,6 +206,8 @@ export default function App() {
               <Route path="/blueprints/gitglow" element={wrapInLayout(<GitGlowHomePage />)} />
               <Route path="/blueprints/gitglow/badges/:badgeId" element={wrapInLayout(<GitGlowBadgeGuidePage />)} />
               <Route path="/blueprints/gitglow/how-it-works" element={wrapInLayout(<GitGlowHowItWorksPage />)} />
+              <Route path="/blueprints/gitglow/privacy" element={wrapInLayout(<GitGlowPrivacyPage />)} />
+              <Route path="/blueprints/gitglow/terms" element={wrapInLayout(<GitGlowTermsPage />)} />
               <Route path="/blueprints/gitglow/engine" element={<GitGlowEnginePage />} />
               <Route path="/blueprints/gitglow/learn" element={<GitGlowLearnPage />} />
               <Route path="/blueprints/:slug" element={wrapInLayout(<BlueprintDetailPage />)} />

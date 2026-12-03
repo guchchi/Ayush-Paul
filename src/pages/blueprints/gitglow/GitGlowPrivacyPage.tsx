@@ -1,0 +1,117 @@
+import React from 'react';
+import { Link } from 'react-router-dom';
+import { ArrowLeft, ExternalLink, Lock, Shield, Trash2 } from 'lucide-react';
+import { useSEO } from '../../../hooks/useSEO';
+import { GitGlowFooter } from '../../../components/gitglow/GitGlowFooter';
+import '../../../components/gitglow/gitglow-theme.css';
+
+export const GitGlowPrivacyPage: React.FC = () => {
+  const isGitGlowHost =
+    typeof window !== 'undefined' &&
+    (window.location.hostname === 'gitglow.in' ||
+      window.location.hostname === 'www.gitglow.in');
+  const homePath = isGitGlowHost ? '/' : '/blueprints/gitglow';
+
+  useSEO({
+    title: 'Privacy Policy — GitGlow',
+    description:
+      'How GitGlow handles your GitHub OAuth session, public profile scans, sandbox repository actions, and waitlist emails.',
+  });
+
+  return (
+    <div className="gitglow-theme min-h-screen bg-background text-foreground selection:bg-primary selection:text-primary-foreground overflow-x-hidden">
+      <main className="max-w-4xl mx-auto px-4 sm:px-6 pt-28 pb-16 flex flex-col gap-10">
+        {/* Header */}
+        <div className="flex flex-col gap-4 border-b border-white/10 pb-8">
+          <Link
+            to={homePath}
+            className="self-start inline-flex items-center gap-1.5 text-xs font-semibold text-muted-foreground hover:text-primary transition-colors"
+          >
+            <ArrowLeft size={14} />
+            <span>Back to GitGlow</span>
+          </Link>
+          <span className="self-start inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary/15 text-primary border border-primary/25 text-xs font-code font-semibold">
+            <Shield size={12} />
+            <span>Last updated: December 2026</span>
+          </span>
+          <h1 className="text-3xl sm:text-5xl font-extrabold font-heading tracking-tight text-foreground">
+            Privacy Policy —{' '}
+            <span className="font-editorial-serif italic font-normal text-primary">GitGlow</span>
+          </h1>
+          <p className="text-sm sm:text-base text-muted-foreground max-w-2xl">
+            Plain-English summary of what data GitGlow accesses, what we never touch, and how you can revoke access anytime.
+          </p>
+        </div>
+
+        {/* Sections */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <section className="p-6 rounded-2xl bg-white/[0.03] border border-white/10 flex flex-col gap-3">
+            <h2 className="text-lg font-bold font-heading text-foreground">1. What We Collect</h2>
+            <ul className="flex flex-col gap-2 text-sm text-muted-foreground leading-relaxed">
+              <li>• <strong className="text-foreground">Public GitHub profile:</strong> Username, avatar, and public PR/issue/achievement counts when you run a scan.</li>
+              <li>• <strong className="text-foreground">GitHub OAuth token:</strong> Only when you click Connect GitHub, used strictly to run your requested sandbox actions.</li>
+              <li>• <strong className="text-foreground">Email address:</strong> Only if you voluntarily submit your email for &ldquo;Notify Me When Ready&rdquo; waitlist updates.</li>
+            </ul>
+          </section>
+
+          <section className="p-6 rounded-2xl bg-white/[0.03] border border-white/10 flex flex-col gap-3">
+            <h2 className="text-lg font-bold font-heading text-foreground">2. What We Never Do</h2>
+            <ul className="flex flex-col gap-2 text-sm text-muted-foreground leading-relaxed">
+              <li>• We <strong className="text-foreground">never</strong> ask for your GitHub password (standard GitHub OAuth only).</li>
+              <li>• We <strong className="text-foreground">never</strong> sell, rent, or trade your data or tokens to third parties.</li>
+              <li>• We <strong className="text-foreground">never</strong> touch your existing repositories, organizations, or private code.</li>
+            </ul>
+          </section>
+
+          <section className="p-6 rounded-2xl bg-white/[0.03] border border-white/10 flex flex-col gap-3">
+            <h2 className="text-lg font-bold font-heading text-foreground">3. What the Bot Does</h2>
+            <ul className="flex flex-col gap-2 text-sm text-muted-foreground leading-relaxed">
+              <li>• Creates or reuses one isolated public sandbox repo (<code className="font-code text-primary">gitglow-sandbox</code>) on your account.</li>
+              <li>• Opens/merges pull requests or closes issues inside that sandbox repo only.</li>
+              <li>• Uses the separate <code className="font-code text-primary">@gitglow-agent</code> account only for Pair Extraordinaire and Galaxy Brain collaboration.</li>
+            </ul>
+          </section>
+
+          <section className="p-6 rounded-2xl bg-white/[0.03] border border-white/10 flex flex-col gap-3">
+            <h2 className="text-lg font-bold font-heading text-foreground">4. Where Data Is Stored</h2>
+            <ul className="flex flex-col gap-2 text-sm text-muted-foreground leading-relaxed">
+              <li>• <strong className="text-foreground">Browser session:</strong> Your OAuth token, scan cache, and claim progress stay in your browser&apos;s <code className="font-code text-xs">localStorage</code>.</li>
+              <li>• <strong className="text-foreground">Firebase Auth &amp; Firestore:</strong> Used for GitHub OAuth sign-in and storing waitlist email requests.</li>
+            </ul>
+          </section>
+        </div>
+
+        {/* User Rights & Third-Party */}
+        <section className="p-6 rounded-2xl bg-white/[0.03] border border-white/10 flex flex-col gap-4">
+          <div className="flex items-center gap-2 text-base font-bold font-heading text-foreground">
+            <Lock size={16} className="text-primary" />
+            <h2>5. Your Rights &amp; Third-Party Services</h2>
+          </div>
+          <p className="text-sm text-muted-foreground leading-relaxed">
+            GitGlow relies on the <strong className="text-foreground">GitHub API</strong> and <strong className="text-foreground">Firebase</strong>. You can revoke GitGlow&apos;s access at any time from your GitHub account settings or by clicking Disconnect in the top-right menu.
+          </p>
+          <div className="flex flex-wrap items-center gap-3 pt-1">
+            <a
+              href="https://github.com/settings/applications"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="min-h-[44px] px-4 rounded-full bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-bold inline-flex items-center gap-1.5 transition-colors"
+            >
+              <span>Revoke on GitHub</span>
+              <ExternalLink size={12} />
+            </a>
+            <a
+              href="mailto:hello.ayushishere@gmail.com?subject=GitGlow%20Data%20Deletion%20Request"
+              className="min-h-[44px] px-4 rounded-full bg-white/[0.06] hover:bg-white/[0.12] border border-white/12 text-xs font-semibold text-foreground inline-flex items-center gap-1.5 transition-colors"
+            >
+              <Trash2 size={12} />
+              <span>Request Data Deletion (hello.ayushishere@gmail.com)</span>
+            </a>
+          </div>
+        </section>
+      </main>
+
+      <GitGlowFooter onScan={() => {}} isScanning={false} />
+    </div>
+  );
+};

@@ -170,8 +170,8 @@ export const GitGlowFooter: React.FC<GitGlowFooterProps> = ({ onScan, isScanning
                 )}
               </li>
               <li><a href="https://github.com/guchchi" target="_blank" rel="noopener noreferrer" className="hover:text-primary transition-colors">Ayush Paul on GitHub</a></li>
-              <li><Link to="/privacy" className="hover:text-primary transition-colors">Privacy Policy</Link></li>
-              <li><Link to="/terms" className="hover:text-primary transition-colors">Terms of Service</Link></li>
+              <li><Link to={`${base}/privacy`} className="hover:text-primary transition-colors">Privacy Policy</Link></li>
+              <li><Link to={`${base}/terms`} className="hover:text-primary transition-colors">Terms of Service</Link></li>
             </ul>
           </div>
 
