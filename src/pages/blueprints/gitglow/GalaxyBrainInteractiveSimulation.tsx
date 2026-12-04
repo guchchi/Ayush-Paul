@@ -226,8 +226,7 @@ export const GalaxyBrainInteractiveSimulation: React.FC<GalaxyBrainInteractiveSi
 
     setLogs((prev) => [
       ...prev,
-      { text: `$ POST https://api.github.com/graphql (mutation: markDiscussionCommentAsAnswer)`, type: 'cmd' },
-      { text: `[3/3] Bot @${activeBotHandle} marking comment ${commentResult.commentId} as official Answer...`, type: 'info' },
+      { text: `Submitting your answer...`, type: 'info' },
     ]);
 
     try {
@@ -237,8 +236,7 @@ export const GalaxyBrainInteractiveSimulation: React.FC<GalaxyBrainInteractiveSi
 
       setLogs((prev) => [
         ...prev,
-        { text: `✓ OFFICIAL ACCEPTED ANSWER VERIFIED ON GITHUB!`, type: 'success' },
-        { text: `Progress: ${newCount}/2 Accepted Answers earned.`, type: 'info' },
+        { text: `✅ Answer submitted! (${newCount}/2)`, type: 'success' },
       ]);
 
       if (newCount >= 2) {
@@ -247,7 +245,7 @@ export const GalaxyBrainInteractiveSimulation: React.FC<GalaxyBrainInteractiveSi
         markBadgeIndexingQueued('galaxy-brain', {
           prNumber: activeDiscussion?.discussionNumber,
           prUrl: activeDiscussion?.discussionUrl,
-          detail: '2/2 Accepted answers verified in GitHub Discussions via GraphQL.',
+          detail: '✅ Answer submitted! GitHub usually takes 24–48 hours to show the badge on your profile.',
           badgeName: 'Galaxy Brain',
         });
         toggleBadgeStep('galaxy-brain', 2);
@@ -687,13 +685,13 @@ export const GalaxyBrainInteractiveSimulation: React.FC<GalaxyBrainInteractiveSi
             </div>
             <div className="space-y-1">
               <div className="flex items-center gap-2 flex-wrap">
-                <h4 className="text-sm font-extrabold text-foreground">All Done! 2/2 Solutions Accepted</h4>
+                <h4 className="text-sm font-extrabold text-foreground">✅ Answer submitted!</h4>
                 <span className="px-2 py-0.5 rounded-full bg-violet-500/20 text-violet-200 border border-violet-500/30 text-[10px] font-mono font-bold uppercase">
-                  Galaxy Brain Qualified
+                  Galaxy Brain Queued
                 </span>
               </div>
               <p className="text-xs text-foreground/85 leading-relaxed max-w-xl">
-                Aapke dono technical answers GitHub Discussions me officially <strong>Accepted Answers</strong> mark ho chuke hain! GitHub ka background worker verify karke <strong>24 se 72 hours ke andar</strong> Galaxy Brain badge aapke profile par araam se display kar dega.
+                Answer submitted! GitHub usually takes <strong>24–48 hours</strong> to show the badge on your profile.
               </p>
             </div>
           </div>

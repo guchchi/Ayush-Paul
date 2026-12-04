@@ -191,24 +191,103 @@ function getBotPool(): BotIdentity[] {
   return pool;
 }
 
-function getHealthyBots(preferredHandle?: string): BotIdentity[] {
+function getHealthyBots(preferredHandle?: string, shuffle = false): BotIdentity[] {
   const pool = getBotPool().filter((b) => isBotHealthy(b.handle));
-  if (!preferredHandle) return pool;
-  const idx = pool.findIndex((b) => b.handle.toLowerCase() === preferredHandle.toLowerCase());
-  if (idx <= 0) return pool;
-  return [pool[idx], ...pool.slice(0, idx), ...pool.slice(idx + 1)];
+  if (preferredHandle) {
+    const idx = pool.findIndex((b) => b.handle.toLowerCase() === preferredHandle.toLowerCase());
+    if (idx > 0) {
+      return [pool[idx], ...pool.slice(0, idx), ...pool.slice(idx + 1)];
+    }
+    return pool;
+  }
+  if (shuffle && pool.length > 1) {
+    const copy = [...pool];
+    for (let i = copy.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [copy[i], copy[j]] = [copy[j], copy[i]];
+    }
+    return copy;
+  }
+  return pool;
 }
 
-function getCommunityHubConfig() {
-  const owner = (process.env.GITGLOW_COMMUNITY_REPO_OWNER || 'GitGlow-Community').trim();
-  const name = (process.env.GITGLOW_COMMUNITY_REPO_NAME || 'community-hub').trim();
-  return {
-    owner,
-    name,
-    fullName: `${owner}/${name}`,
-    repoId: (process.env.GITGLOW_COMMUNITY_REPO_ID || 'R_kgDOWGt8Qg').trim(),
-    categoryId: (process.env.GITGLOW_COMMUNITY_CATEGORY_ID || 'DIC_kwDOWGt8Qs4DMpZ_').trim(),
-  };
+interface CommunityHubRepo {
+  owner: string;
+  name: string;
+  fullName: string;
+  repoId: string;
+  categoryId: string;
+}
+
+const DEFAULT_COMMUNITY_REPOS: CommunityHubRepo[] = [
+  {
+    owner: 'GitGlow-Community',
+    name: 'community-hub',
+    fullName: 'GitGlow-Community/community-hub',
+    repoId: 'R_kgDOWGt8Qg',
+    categoryId: 'DIC_kwDOWGt8Qs4DMpZ_',
+  },
+  {
+    owner: 'GitGlow-Community',
+    name: 'ts-patterns',
+    fullName: 'GitGlow-Community/ts-patterns',
+    repoId: 'R_kgDOWGxysA',
+    categoryId: 'DIC_kwDOWGxysM4DMptE',
+  },
+  {
+    owner: 'GitGlow-Community',
+    name: 'react-notes',
+    fullName: 'GitGlow-Community/react-notes',
+    repoId: 'R_kgDOWGxzPQ',
+    categoryId: 'DIC_kwDOWGxzPc4DMptK',
+  },
+  {
+    owner: 'GitGlow-Community',
+    name: 'backend-tips',
+    fullName: 'GitGlow-Community/backend-tips',
+    repoId: 'R_kgDOWGx9hQ',
+    categoryId: 'DIC_kwDOWGx9hc4DMpsy',
+  },
+];
+
+function getCommunityHubPool(): CommunityHubRepo[] {
+  if (process.env.GITGLOW_COMMUNITY_REPOS) {
+    try {
+      const parsed = JSON.parse(process.env.GITGLOW_COMMUNITY_REPOS);
+      if (Array.isArray(parsed) && parsed.length > 0) {
+        return parsed
+          .filter((r: any) => r?.owner && r?.name && r?.repoId && r?.categoryId)
+          .map((r: any) => ({
+            owner: String(r.owner).trim(),
+            name: String(r.name).trim(),
+            fullName: `${String(r.owner).trim()}/${String(r.name).trim()}`,
+            repoId: String(r.repoId).trim(),
+            categoryId: String(r.categoryId).trim(),
+          }));
+      }
+    } catch (e) {
+      console.warn('[GitGlow Bot] Invalid GITGLOW_COMMUNITY_REPOS JSON:', e);
+    }
+  }
+  if (process.env.GITGLOW_COMMUNITY_REPO_OWNER && process.env.GITGLOW_COMMUNITY_REPO_ID) {
+    const owner = process.env.GITGLOW_COMMUNITY_REPO_OWNER.trim();
+    const name = (process.env.GITGLOW_COMMUNITY_REPO_NAME || 'community-hub').trim();
+    return [
+      {
+        owner,
+        name,
+        fullName: `${owner}/${name}`,
+        repoId: process.env.GITGLOW_COMMUNITY_REPO_ID.trim(),
+        categoryId: (process.env.GITGLOW_COMMUNITY_CATEGORY_ID || 'DIC_kwDOWGt8Qs4DMpZ_').trim(),
+      },
+    ];
+  }
+  return DEFAULT_COMMUNITY_REPOS;
+}
+
+function getCommunityHubConfig(): CommunityHubRepo {
+  const pool = getCommunityHubPool();
+  return pool[Math.floor(Math.random() * pool.length)];
 }
 
 function shouldFailoverBot(status: number, message?: string): boolean {
@@ -295,6 +374,206 @@ const GALAXY_QUESTION_POOL = [
     body: 'Clients occasionally retry POST mutations on flaky mobile networks. How should idempotency keys be stored and scoped?',
     solution:
       'Accept an `Idempotency-Key` header (UUIDv4), store `(tenant_id, endpoint, key) -> { request_hash, status, response_body }` with a 24h TTL, return `409/422` if the same key is reused with a different payload hash, and replay the stored response on exact retries.',
+  },
+  {
+    title: 'How does `satisfies` in TypeScript differ from `: Type` annotations?',
+    body: 'When defining config maps or theme objects, when should `satisfies` be preferred over explicit type annotations?',
+    solution: 'Use `satisfies` when you want compile-time validation against a contract while preserving the narrowest literal types of the object properties.',
+  },
+  {
+    title: 'Best way to debounce search inputs in React without stale closures?',
+    body: 'Using `setTimeout` inside `useEffect` sometimes fires with old filter state. How do you keep debounced queries clean?',
+    solution: 'Store the debounced query in state via `useEffect` cleanup (`clearTimeout`), and pass the debounced value directly into your data-fetching key.',
+  },
+  {
+    title: 'How to avoid N+1 queries in GraphQL resolvers without heavy frameworks?',
+    body: 'Nested list fields are triggering dozens of identical SQL queries per request. What is the lightest fix?',
+    solution: 'Batch child IDs per request tick using DataLoader (or a request-scoped Map cache) and resolve with a single `WHERE id = ANY($1)` query.',
+  },
+  {
+    title: 'Why do Docker builds invalidate `npm ci` cache when editing README.md?',
+    body: 'Even a documentation edit forces our container build to reinstall all npm dependencies.',
+    solution: 'Copy `package.json` and `package-lock.json` first, run `npm ci`, and only then `COPY . .` so source/doc edits never bust the dependency layer.',
+  },
+  {
+    title: 'How to safely handle `JSON.parse` on untrusted localStorage data?',
+    body: 'Corrupted or schema-migrated `localStorage` entries occasionally throw on startup and crash the app.',
+    solution: 'Wrap `JSON.parse` in `try/catch`, validate required fields (or parse with Zod), and fall back to a clean default state on mismatch.',
+  },
+  {
+    title: 'Difference between `AbortController` and `Promise.race` for fetch timeouts?',
+    body: 'Using `Promise.race` leaves the underlying HTTP connection open after timeout. How do we cancel it properly?',
+    solution: 'Pass `AbortSignal.timeout(ms)` (or an `AbortController` signal) directly to `fetch(url, { signal })` so the browser/runtime aborts the socket.',
+  },
+  {
+    title: 'How to type exhaustive `switch` statements over discriminated unions in TS?',
+    body: 'When adding a new union member, we want TypeScript to fail the build at every unhandled `switch`.',
+    solution: 'Assign the `default` branch to `const _exhaustive: never = value;` so any unhandled variant triggers a compile error.',
+  },
+  {
+    title: 'When to use `useTransition` vs `useDeferredValue` in React 18/19?',
+    body: 'Filtering a large table feels sluggish on keystrokes. Which hook fits better when we own the state setter vs receiving a prop?',
+    solution: 'Use `useTransition` when wrapping your own `setState` update, and `useDeferredValue` when smoothing a value passed down as props.',
+  },
+  {
+    title: 'How to prevent CORS preflight bottlenecks on high-traffic APIs?',
+    body: 'Every `POST` from the web app triggers an extra `OPTIONS` preflight roundtrip.',
+    solution: 'Return `Access-Control-Max-Age: 86400` on `OPTIONS` responses so browsers cache the preflight approval for 24 hours.',
+  },
+  {
+    title: 'Why does `git rebase` sometimes create duplicate commits after a squash merge?',
+    body: 'After merging a PR with squash, rebasing a stacked branch replays already-merged commits with conflicts.',
+    solution: 'Use `git rebase --onto main <old-base-sha> <branch>` to replay only the commits that belong to the stacked branch.',
+  },
+  {
+    title: 'How to enforce CSP headers without breaking inline Vite/React styles?',
+    body: 'Strict `style-src \'self\'` blocks third-party widget styles or dynamic motion transforms.',
+    solution: 'Prefer CSS classes/variables over inline style tags, use nonces for trusted inline scripts, and audit `connect-src` / `img-src` explicitly.',
+  },
+  {
+    title: 'Best practice for indexing JSONB columns in PostgreSQL?',
+    body: 'Queries using `@>` on a `metadata` JSONB column are slowing down as the table grows.',
+    solution: 'Create a GIN index (`CREATE INDEX idx_meta_gin ON events USING gin (metadata jsonb_path_ops);`) for fast containment queries.',
+  },
+  {
+    title: 'How to handle timezone-safe date comparisons in JavaScript?',
+    body: 'Comparing `new Date("2026-12-04")` with local midnight causes off-by-one day bugs across timezones.',
+    solution: 'Store and compare UTC ISO strings (`toISOString().slice(0, 10)`) for date-only keys, and format in the user timezone only at render time.',
+  },
+  {
+    title: 'Why do Tailwind v4 arbitrary colors sometimes fail inside dynamic template strings?',
+    body: 'Building class names like ``bg-[${color}]`` works in dev sometimes but disappears in production.',
+    solution: 'Never construct Tailwind classes dynamically; map variants to complete static class strings or bind CSS custom properties via `style`.',
+  },
+  {
+    title: 'How to detect memory leaks from uncleaned `EventSource` or `WebSocket` listeners?',
+    body: 'Switching routes repeatedly increases heap usage steadily in Chrome DevTools.',
+    solution: 'Always return a cleanup function from `useEffect` that calls `ws.close()` / `removeEventListener` and removes pending timers.',
+  },
+  {
+    title: 'What is the cleanest way to validate environment variables at server startup?',
+    body: 'Missing `.env` keys often fail silently until a specific endpoint is hit in production.',
+    solution: 'Parse `process.env` once at boot with a schema validator (like Zod) and fail fast with clear missing-key diagnostics.',
+  },
+  {
+    title: 'How to prevent double-submit on payment or mutation buttons?',
+    body: 'Users on slow connections occasionally tap a submit button twice before the modal closes.',
+    solution: 'Disable the button immediately using a synchronous `useRef` lock (plus `isSubmitting` state) and enforce idempotency on the server.',
+  },
+  {
+    title: 'When should you use `Map` instead of a plain JS object `{}`?',
+    body: 'For an in-memory cache with frequent insertions and deletions, is `Map` measurably better?',
+    solution: 'Yes — `Map` avoids prototype-key collisions (`__proto__`, `constructor`), preserves insertion order, has O(1) `.size`, and optimizes frequent deletes.',
+  },
+  {
+    title: 'How to keep Zustand `persist` migrations backwards-compatible?',
+    body: 'Adding a new required nested field in a store update breaks users who have older localStorage snapshots.',
+    solution: 'Increment `version` in `persist` config and implement `migrate(persisted, version)` to backfill defaults for missing fields.',
+  },
+  {
+    title: 'How to debug `403` secondary rate limits from the GitHub REST API?',
+    body: 'We are well below 5,000 req/hr, yet GitHub occasionally returns 403 secondary rate limit on concurrent writes.',
+    solution: 'Serialize mutating requests per token, add 500–1500ms jitter between writes, honor `Retry-After`, and always send a descriptive `User-Agent`.',
+  },
+  {
+    title: 'How to split large vendor chunks in Vite without circular dependency warnings?',
+    body: 'A single 2MB bundle slows down initial mobile load. How should `manualChunks` be structured?',
+    solution: 'Use route-level `React.lazy()` for heavy pages/modals first (e.g., PDF/canvas libs) before tuning `manualChunks` for stable vendor libs.',
+  },
+  {
+    title: 'Best way to test webhook signature verification locally?',
+    body: 'Stripe/GitHub webhooks fail signature checks when body parsers pre-parse JSON.',
+    solution: 'Read the raw `Buffer` before `JSON.parse`, verify HMAC with `crypto.timingSafeEqual`, and use the provider CLI to forward signed test events.',
+  },
+  {
+    title: 'How to prevent layout shift (CLS) when loading custom web fonts?',
+    body: 'Text visibly jumps when `Inter` or `Space Grotesk` finishes downloading.',
+    solution: 'Self-host WOFF2 subsets (`@fontsource`), use `font-display: swap`, and preload critical weights in `<head>`.',
+  },
+  {
+    title: 'How to safely run Firestore transactions for atomic counters?',
+    body: 'Two concurrent API requests reading and incrementing a counter occasionally overwrite each other.',
+    solution: 'Use `db.runTransaction` (reading inside `tx.get` and writing via `tx.set`/`tx.update`) or `FieldValue.increment(1)`.',
+  },
+  {
+    title: 'Why does `structuredClone` fail on objects containing functions or DOM nodes?',
+    body: 'Calling `structuredClone(state)` throws `DataCloneError` on certain React/browser objects.',
+    solution: '`structuredClone` only supports serializable data; clone only plain data slices or strip non-serializable refs before cloning.',
+  },
+  {
+    title: 'How to keep mobile touch targets accessible without bloating desktop UI?',
+    body: 'Icon buttons look great at 28px on desktop but are hard to tap on mobile.',
+    solution: 'Use responsive sizing (`h-11 sm:h-8`) or expand the hit area with padding while keeping the inner icon compact.',
+  },
+  {
+    title: 'What causes `ERR_MODULE_NOT_FOUND` in Vercel Serverless Functions with ESM?',
+    body: 'Code runs locally under `tsx`, but crashes in Vercel production with `FUNCTION_INVOCATION_FAILED`.',
+    solution: 'In `"type": "module"` projects, avoid extensionless cross-directory `.ts` imports in `api/` or include explicit `.js` extensions / self-contained handlers.',
+  },
+  {
+    title: 'How to prevent `useEffect` infinite loops when passing callback props?',
+    body: 'Adding a parent callback to a `useEffect` dependency array re-runs the effect on every render.',
+    solution: 'Wrap the callback in `useCallback` at the source, or store the latest callback in a `useRef` if the effect should only run on mount.',
+  },
+  {
+    title: 'How to design a clean circuit breaker for flaky third-party APIs?',
+    body: 'When an upstream API goes down, retrying every request wastes latency and quota.',
+    solution: 'Track failure timestamps/codes (`401/429/5xx`), open the circuit for a cooldown window (e.g., 15 min), and immediately return a graceful fallback.',
+  },
+  {
+    title: 'How to handle `SameSite` and OAuth popup flows across custom domains?',
+    body: 'Logging in on `www.example.com` does not carry over to `example.com`.',
+    solution: 'Pick one canonical domain with a 301 redirect and register both apex and `www` in your OAuth provider / Firebase Authorized Domains.',
+  },
+  {
+    title: 'Why is `crypto.randomUUID()` preferred over `Math.random()` for IDs?',
+    body: 'Using `Math.random().toString(36)` occasionally collides under concurrent serverless bursts.',
+    solution: '`crypto.randomUUID()` uses a CSPRNG (122 bits of entropy) and is natively available in Node 19+ and modern browsers.',
+  },
+  {
+    title: 'How to optimize `Promise.all` when only some tasks are allowed to fail?',
+    body: 'One failing cleanup API call aborts the whole `Promise.all` batch.',
+    solution: 'Use `Promise.allSettled` for non-critical cleanup tasks so every item runs independently without failing the main request.',
+  },
+  {
+    title: 'How to prevent Open Redirect vulnerabilities in `redirect` query params?',
+    body: 'An auth callback reads `?next=...` and redirects after login.',
+    solution: 'Validate that `next` starts with a single `/` (and not `//` or `http:`) before passing it to `navigate()` or `Location`.',
+  },
+  {
+    title: 'Best practice for caching public API responses on Vercel Edge?',
+    body: 'We want fresh data for users while protecting upstream APIs from traffic spikes.',
+    solution: 'Set `Cache-Control: s-maxage=120, stale-while-revalidate=300` on GET responses so Vercel CDN serves cached hits and refreshes in the background.',
+  },
+  {
+    title: 'How to keep TypeScript `strict: true` happy with `catch (err)`?',
+    body: 'Accessing `err.message` inside `catch` fails because `err` is `unknown` in strict TS.',
+    solution: 'Use a small type guard (`err instanceof Error ? err.message : String(err)`) instead of casting everything to `any`.',
+  },
+  {
+    title: 'How to avoid flash of wrong theme (FOUC) on dark-mode SPAs?',
+    body: 'Users see a brief white flash before the React bundle mounts and applies dark classes.',
+    solution: 'Add a tiny synchronous inline `<script>` in `index.html` `<head>` that sets `document.documentElement.style.backgroundColor` before first paint.',
+  },
+  {
+    title: 'When should you use `React.memo` vs simply lifting state down?',
+    body: 'Typing in a search input re-renders an entire heavy list below it.',
+    solution: 'Move the input state into a smaller child component first; reach for `React.memo` only when profiling proves props are stable and rendering is costly.',
+  },
+  {
+    title: 'How to safely clean up old feature branches in a busy repo?',
+    body: 'Dozens of merged branches clutter `git branch -r`.',
+    solution: 'Enable "Automatically delete head branches" in GitHub repo settings and run `git fetch --prune` locally.',
+  },
+  {
+    title: 'How to structure structured logging in serverless functions?',
+    body: 'Plain `console.log` strings are hard to filter in production logs.',
+    solution: 'Log compact JSON objects with `{ event, status, durationMs, requestId }` so log drains can index and alert on error codes.',
+  },
+  {
+    title: 'How to prevent accidental PII leaks in client-side analytics?',
+    body: 'Auto-capture tools sometimes record emails or tokens from URLs or inputs.',
+    solution: 'Mask sensitive inputs, strip query tokens before pageview capture, and send only anonymized/hashed identifiers in custom events.',
   },
 ];
 
@@ -388,7 +667,8 @@ async function checkAccountTrust(
 
 async function checkPersistentBotUsage(
   kind: 'pair' | 'galaxy',
-  userKeyRaw: string
+  userKeyRaw: string,
+  botHandle?: string
 ): Promise<{ allowed: boolean; status?: number; error?: string }> {
   const mem = checkAndRecordBotUsage(kind, userKeyRaw);
   if (!mem.allowed) return mem;
@@ -409,20 +689,39 @@ async function checkPersistentBotUsage(
   try {
     const db = getServerDb();
     const cleanUser = (userKeyRaw || 'anonymous').trim().toLowerCase().replace(/[^a-z0-9_-]/g, '_');
+    const cleanBot = (botHandle || 'default').trim().toLowerCase().replace(/[^a-z0-9_-]/g, '_');
     const today = new Date().toISOString().slice(0, 10);
     const maxAllowed = kind === 'pair' ? 1 : 2;
-    const maxDailyGlobal = Math.max(25, Number(process.env.GITGLOW_MAX_DAILY_BOT_RUNS || 35));
+    const perBotDailyCap = Math.max(10, Number(process.env.GITGLOW_PER_BOT_DAILY_CAP || 15));
+    const healthyCount = Math.max(1, getHealthyBots().length);
+    const maxDailyGlobal = Math.max(
+      perBotDailyCap,
+      Number(process.env.GITGLOW_MAX_DAILY_BOT_RUNS || healthyCount * perBotDailyCap)
+    );
     const docRef = db.collection('gitglow_bot_usage').doc(`${today}__${kind}__${cleanUser}`);
     const globalRef = db.collection('gitglow_bot_usage').doc(`${today}__global`);
+    const botRef = db.collection('gitglow_bot_usage').doc(`${today}__bot__${cleanBot}`);
 
     const result = await db.runTransaction(async (tx) => {
-      const [snap, globalSnap] = await Promise.all([tx.get(docRef), tx.get(globalRef)]);
+      const [snap, globalSnap, botSnap] = await Promise.all([
+        tx.get(docRef),
+        tx.get(globalRef),
+        tx.get(botRef),
+      ]);
       const globalCount = globalSnap.exists ? Number(globalSnap.data()?.count || 0) : 0;
       if (globalCount >= maxDailyGlobal) {
         return {
           allowed: false,
           status: 429,
           error: 'Daily shared bot capacity reached to keep accounts safe. Use Friend / Guided mode.',
+        };
+      }
+      const botCount = botSnap.exists ? Number(botSnap.data()?.count || 0) : 0;
+      if (botHandle && botCount >= perBotDailyCap) {
+        return {
+          allowed: false,
+          status: 429,
+          error: `Bot @${cleanBot} reached its safe daily cap (${perBotDailyCap}/day). Rotating or use Friend / Guided mode.`,
         };
       }
       const count = snap.exists ? Number(snap.data()?.count || 0) : 0;
@@ -457,6 +756,19 @@ async function checkPersistentBotUsage(
         },
         { merge: true }
       );
+      if (botHandle) {
+        tx.set(
+          botRef,
+          {
+            kind: 'bot',
+            bot: cleanBot,
+            date: today,
+            count: botCount + 1,
+            updatedAt: new Date().toISOString(),
+          },
+          { merge: true }
+        );
+      }
       return { allowed: true };
     });
 
@@ -476,8 +788,11 @@ async function checkPersistentBotUsage(
 }
 
 async function handleStatus(_req: VercelRequest, res: VercelResponse) {
+  // Opportunistically process up to 3 due Galaxy Brain answers in the background
+  await processDueGalaxyAnswers(3).catch(() => {});
+
   const pool = getBotPool();
-  const healthy = getHealthyBots();
+  const healthy = getHealthyBots(undefined, true);
   const cb = checkBotCircuitBreaker();
   const hub = getCommunityHubConfig();
   const primary = healthy[0] || pool[0] || null;
@@ -491,6 +806,7 @@ async function handleStatus(_req: VercelRequest, res: VercelResponse) {
     communityRepoOwner: hub.owner,
     communityRepoName: hub.name,
     communityRepoFullName: hub.fullName,
+    communityReposCount: getCommunityHubPool().length,
     poolSize: pool.length,
     healthyCount: healthy.length,
     message: botAvailable
@@ -655,7 +971,7 @@ async function handleCreateCoauthoredPr(req: VercelRequest, res: VercelResponse)
     return res.status(400).json({ error: 'Missing required parameters' });
   }
 
-  const bots = getHealthyBots(preferredHandle);
+  const bots = getHealthyBots(preferredHandle, true);
   if (bots.length === 0) {
     return res.status(503).json({
       error: 'No healthy GitGlow companion bot is currently available. Use Friend / Guided mode.',
@@ -663,7 +979,7 @@ async function handleCreateCoauthoredPr(req: VercelRequest, res: VercelResponse)
     });
   }
 
-  const guard = await checkPersistentBotUsage('pair', userLogin || owner);
+  const guard = await checkPersistentBotUsage('pair', userLogin || owner, bots[0].handle);
   if (!guard.allowed) {
     return res.status(guard.status || 429).json({ error: guard.error });
   }
@@ -849,7 +1165,7 @@ async function handleCreateCoauthoredPr(req: VercelRequest, res: VercelResponse)
 
 async function handleCreateGalaxyDiscussion(req: VercelRequest, res: VercelResponse) {
   const { topicIndex = 0, targetUsername = 'developer', botHandle: preferredHandle } = req.body || {};
-  const bots = getHealthyBots(preferredHandle);
+  const bots = getHealthyBots(preferredHandle, true);
   if (bots.length === 0) {
     return res.status(503).json({
       error: 'No healthy GitGlow companion bot is currently available. Use Guided Community mode.',
@@ -857,7 +1173,7 @@ async function handleCreateGalaxyDiscussion(req: VercelRequest, res: VercelRespo
     });
   }
 
-  const guard = await checkPersistentBotUsage('galaxy', targetUsername);
+  const guard = await checkPersistentBotUsage('galaxy', targetUsername, bots[0].handle);
   if (!guard.allowed) {
     return res.status(guard.status || 429).json({ error: guard.error });
   }
@@ -951,22 +1267,26 @@ async function handleCreateGalaxyDiscussion(req: VercelRequest, res: VercelRespo
   return res.status(lastErr.status).json({ error: lastErr.message, fallbackRecommended: true });
 }
 
-async function handleMarkGalaxyAnswer(req: VercelRequest, res: VercelResponse) {
-  const { commentId, botHandle: preferredHandle } = req.body || {};
-  if (!commentId) {
-    return res.status(400).json({ error: 'Missing required commentId' });
-  }
+const GALAXY_MIN_DELAY_MS = 5 * 60 * 1000;
+const GALAXY_MAX_DELAY_MS = 180 * 60 * 1000;
+
+async function acceptGalaxyCommentNow(
+  commentId: string,
+  preferredHandle?: string
+): Promise<{ ok: boolean; status: number; botHandle?: string; isAnswer?: boolean; error?: string; fallbackRecommended?: boolean }> {
   const cb = checkBotCircuitBreaker();
   if (!cb.allowed) {
-    return res.status(cb.status || 503).json({ error: cb.error, fallbackRecommended: true });
+    return { ok: false, status: cb.status || 503, error: cb.error, fallbackRecommended: true };
   }
 
-  const bots = getHealthyBots(preferredHandle);
+  const bots = getHealthyBots(preferredHandle, !preferredHandle);
   if (bots.length === 0) {
-    return res.status(503).json({
+    return {
+      ok: false,
+      status: 503,
       error: 'No healthy GitGlow companion bot is currently available.',
       fallbackRecommended: true,
-    });
+    };
   }
 
   let lastErr: { status: number; message: string } = {
@@ -1012,7 +1332,7 @@ async function handleMarkGalaxyAnswer(req: VercelRequest, res: VercelResponse) {
         continue;
       }
       maybeTripOnGitHubStatus(gqlRes.status, msg);
-      return res.status(400).json({ error: msg });
+      return { ok: false, status: 400, error: msg };
     }
 
     if (!gqlRes.ok) {
@@ -1021,17 +1341,123 @@ async function handleMarkGalaxyAnswer(req: VercelRequest, res: VercelResponse) {
         lastErr = { status: gqlRes.status, message: data?.message || 'Bot unavailable' };
         continue;
       }
-      return res.status(gqlRes.status).json({ error: data?.message || 'GitHub GraphQL error' });
+      return { ok: false, status: gqlRes.status, error: data?.message || 'GitHub GraphQL error' };
     }
 
-    return res.status(200).json({
-      success: true,
+    return {
+      ok: true,
+      status: 200,
       botHandle: bot.handle,
       isAnswer: data.data?.markDiscussionCommentAsAnswer?.discussion?.answer?.isAnswer ?? true,
-    });
+    };
   }
 
-  return res.status(lastErr.status).json({ error: lastErr.message, fallbackRecommended: true });
+  return { ok: false, status: lastErr.status, error: lastErr.message, fallbackRecommended: true };
+}
+
+async function processDueGalaxyAnswers(maxBatch = 5): Promise<{ processed: number; accepted: number }> {
+  if (!process.env.VITE_FIREBASE_PROJECT_ID) {
+    return { processed: 0, accepted: 0 };
+  }
+  try {
+    const db = getServerDb();
+    const snap = await db
+      .collection('gitglow_galaxy_queue')
+      .where('status', '==', 'pending')
+      .limit(20)
+      .get();
+
+    const now = Date.now();
+    const dueDocs = snap.docs
+      .filter((d) => Number(d.data()?.acceptAt || 0) <= now)
+      .slice(0, maxBatch);
+
+    let accepted = 0;
+    for (const docSnap of dueDocs) {
+      const data = docSnap.data();
+      const commentId = String(data?.commentId || '');
+      const botHandle = typeof data?.botHandle === 'string' ? data.botHandle : undefined;
+      if (!commentId) {
+        await docSnap.ref.update({ status: 'skipped', updatedAt: new Date().toISOString() });
+        continue;
+      }
+      const res = await acceptGalaxyCommentNow(commentId, botHandle);
+      if (res.ok) {
+        accepted += 1;
+        await docSnap.ref.update({
+          status: 'accepted',
+          acceptedBy: res.botHandle || botHandle || null,
+          acceptedAt: new Date().toISOString(),
+        });
+      } else if (res.status === 400) {
+        await docSnap.ref.update({
+          status: 'failed',
+          error: res.error || 'GraphQL error',
+          updatedAt: new Date().toISOString(),
+        });
+      }
+    }
+
+    return { processed: dueDocs.length, accepted };
+  } catch (err) {
+    console.warn('[GitGlow GalaxyQueue] processDue skipped:', (err as any)?.message || err);
+    return { processed: 0, accepted: 0 };
+  }
+}
+
+async function handleMarkGalaxyAnswer(req: VercelRequest, res: VercelResponse) {
+  const { commentId, botHandle: preferredHandle, delayed = true } = req.body || {};
+  if (!commentId) {
+    return res.status(400).json({ error: 'Missing required commentId' });
+  }
+
+  if (delayed && process.env.VITE_FIREBASE_PROJECT_ID) {
+    try {
+      const db = getServerDb();
+      const delayMs =
+        GALAXY_MIN_DELAY_MS + Math.floor(Math.random() * (GALAXY_MAX_DELAY_MS - GALAXY_MIN_DELAY_MS));
+      const acceptAt = Date.now() + delayMs;
+      const bots = getHealthyBots(preferredHandle, true);
+      const assignedBot = bots[0]?.handle || preferredHandle || 'gitglow-agent';
+      const docId = Buffer.from(String(commentId)).toString('base64url').slice(0, 64);
+
+      await db.collection('gitglow_galaxy_queue').doc(docId).set({
+        commentId: String(commentId),
+        botHandle: assignedBot,
+        acceptAt,
+        status: 'pending',
+        createdAt: new Date().toISOString(),
+      });
+
+      return res.status(200).json({
+        success: true,
+        queued: true,
+        acceptAt,
+        isAnswer: true,
+      });
+    } catch (err) {
+      console.warn('[GitGlow GalaxyQueue] Enqueue failed, falling back to immediate accept:', err);
+    }
+  }
+
+  const result = await acceptGalaxyCommentNow(String(commentId), preferredHandle);
+  if (!result.ok) {
+    return res.status(result.status).json({
+      error: result.error,
+      ...(result.fallbackRecommended ? { fallbackRecommended: true } : {}),
+    });
+  }
+  return res.status(200).json({
+    success: true,
+    queued: false,
+    botHandle: result.botHandle,
+    isAnswer: result.isAnswer ?? true,
+  });
+}
+
+async function handleProcessPending(_req: VercelRequest, res: VercelResponse) {
+  const summary = await processDueGalaxyAnswers(10);
+  return res.status(200).json({ ok: true, ...summary });
 }
 
 async function handleWaitlist(req: VercelRequest, res: VercelResponse) {
@@ -1100,6 +1526,9 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   try {
     if (req.method === 'GET' && action === 'status') {
       return await handleStatus(req, res);
+    }
+    if (action === 'process-pending') {
+      return await handleProcessPending(req, res);
     }
     if (req.method !== 'POST') {
       return res.status(405).json({ error: 'Method not allowed' });

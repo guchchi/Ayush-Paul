@@ -90,6 +90,7 @@
     { "source": "/api/gitglow/bot/create-coauthored-pr", "destination": "/api/gitglow/bot?action=create-coauthored-pr" },
     { "source": "/api/gitglow/bot/create-galaxy-discussion", "destination": "/api/gitglow/bot?action=create-galaxy-discussion" },
     { "source": "/api/gitglow/bot/mark-galaxy-answer", "destination": "/api/gitglow/bot?action=mark-galaxy-answer" },
+    { "source": "/api/gitglow/bot/process-pending", "destination": "/api/gitglow/bot?action=process-pending" },
     { "source": "/((?!api/).*)", "destination": "/index.html" }
   ],
   "headers": [

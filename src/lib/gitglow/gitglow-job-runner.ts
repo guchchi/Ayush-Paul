@@ -381,26 +381,23 @@ export async function runBadgeClaimJob(badgeId: string): Promise<void> {
       setStep(1, 'active');
       log('done', `Created discussions #${d1.discussionNumber} and #${d2.discussionNumber}`);
 
-      log('active', 'Posting verified answers from your account...');
+      log('active', 'Submitting your answer...');
       const c1 = await postDiscussionAnswerComment(user.accessToken, d1.discussionId, d1.suggestedAnswer);
       const c2 = await postDiscussionAnswerComment(user.accessToken, d2.discussionId, d2.suggestedAnswer);
-      log('done', 'Posted 2 answers');
-
-      log('active', `Having @${botCfg.botHandle} mark both answers as accepted...`);
       await markRealDiscussionAnswer(c1.commentId);
       await markRealDiscussionAnswer(c2.commentId);
       setStep(1, 'done');
       setStep(2, 'active');
-      log('done', 'Both answers marked as Accepted');
+      log('done', '✅ Answer submitted! GitHub usually takes 24–48 hours to show the badge on your profile.');
 
       useGitGlowStore.getState().markBadgeIndexingQueued(badgeId, {
         prNumber: d2.discussionNumber,
         prUrl: d2.discussionUrl,
-        detail: `2 accepted answers in GitGlow Community Hub.`,
+        detail: `Answers submitted in ${botCfg.communityRepoFullName}. GitHub usually takes 24–48 hours to show the badge.`,
       });
       useGitGlowStore.getState().setAllStepsForBadge(badgeId, true);
       setStep(2, 'done');
-      log('done', 'Done on your side. Waiting for GitHub to award Galaxy Brain (hours to days).');
+      log('done', '✅ Answer submitted! GitHub usually takes 24–48 hours to show the badge on your profile.');
       useGitGlowStore.getState().completeBadgeJob(badgeId, d2.discussionUrl);
       return;
     }
