@@ -146,7 +146,16 @@ async function checkPersistentBotUsage(
   const mem = checkAndRecordBotUsage(kind, userKeyRaw);
   if (!mem.allowed) return mem;
 
+  const isProd = process.env.VERCEL_ENV === 'production' || process.env.NODE_ENV === 'production';
+
   if (!process.env.VITE_FIREBASE_PROJECT_ID) {
+    if (isProd) {
+      return {
+        allowed: false,
+        status: 503,
+        error: 'Rate-limit store not configured in production. Use Friend / Guided mode.',
+      };
+    }
     return { allowed: true };
   }
 
@@ -186,8 +195,15 @@ async function checkPersistentBotUsage(
 
     return result;
   } catch (err) {
-    // Fail open if Firestore Admin credentials are unavailable in local dev
-    console.warn('[GitGlow BotGuard] Persistent check skipped:', (err as any)?.message || err);
+    console.warn('[GitGlow BotGuard] Persistent check failed:', (err as any)?.message || err);
+    if (isProd) {
+      return {
+        allowed: false,
+        status: 503,
+        error: 'Rate-limit verification temporarily unavailable. Use Friend / Guided mode.',
+      };
+    }
+    // Fail open only in local dev when Firestore Admin credentials are unavailable
     return { allowed: true };
   }
 }
