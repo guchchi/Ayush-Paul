@@ -2,14 +2,133 @@ import type { VercelRequest, VercelResponse } from '@vercel/node';
 import admin from 'firebase-admin';
 import { getFirestore } from 'firebase-admin/firestore';
 import { Resend } from 'resend';
-import {
-  checkAndRecordBotUsage,
-  checkBotCircuitBreaker,
-  checkWaitlistIpLimit,
-  isBotHealthy,
-  markBotUnhealthy,
-  maybeTripOnGitHubStatus,
-} from '../../src/lib/gitglow/bot-guard';
+
+// Self-contained rate-limit, cooldown, and circuit-breaker guardrails (no relative imports for Vercel ESM)
+const DAY_MS = 24 * 60 * 60 * 1000;
+const CIRCUIT_COOLDOWN_MS = 15 * 60 * 1000;
+const BURST_MIN_GAP_MS = 2500;
+const MAX_DAILY_BOT_RUNS = 40;
+const WAITLIST_WINDOW_MS = 10 * 60 * 1000;
+const WAITLIST_MAX_PER_WINDOW = 5;
+
+const userUsageMap = new Map<string, { timestamps: number[] }>();
+const waitlistIpMap = new Map<string, number[]>();
+const botCooldownUntilMap = new Map<string, number>();
+
+let circuitBreakerUntil = 0;
+let lastBotMutationAt = 0;
+let dailyCounter = { date: new Date().toISOString().slice(0, 10), count: 0 };
+
+function markBotUnhealthy(botHandle: string, status: number, reason?: string): void {
+  const key = (botHandle || 'default').toLowerCase();
+  const durationMs = status === 401 ? 6 * 60 * 60 * 1000 : CIRCUIT_COOLDOWN_MS;
+  botCooldownUntilMap.set(key, Date.now() + durationMs);
+  console.warn(`[GitGlow BotGuard] Bot @${key} marked unhealthy (${status}):`, reason || 'unavailable');
+}
+
+function isBotHealthy(botHandle: string): boolean {
+  const key = (botHandle || 'default').toLowerCase();
+  const until = botCooldownUntilMap.get(key) || 0;
+  if (until > Date.now()) return false;
+  if (until > 0) botCooldownUntilMap.delete(key);
+  return true;
+}
+
+function checkBotCircuitBreaker(): { allowed: boolean; status?: number; error?: string } {
+  const now = Date.now();
+  if (circuitBreakerUntil > now) {
+    const minsLeft = Math.max(1, Math.ceil((circuitBreakerUntil - now) / 60000));
+    return {
+      allowed: false,
+      status: 503,
+      error: `Shared bot is cooling down (~${minsLeft} min left) to respect GitHub rate limits. You can run the manual CLI steps in Docs anytime.`,
+    };
+  }
+  return { allowed: true };
+}
+
+function maybeTripOnGitHubStatus(status: number, message?: string): void {
+  const lower = (message || '').toLowerCase();
+  if (
+    status === 429 ||
+    (status === 403 &&
+      (lower.includes('rate limit') || lower.includes('secondary') || lower.includes('abuse')))
+  ) {
+    circuitBreakerUntil = Date.now() + CIRCUIT_COOLDOWN_MS;
+    console.warn('[GitGlow BotGuard] Circuit breaker tripped for 15 min:', message || status);
+  }
+}
+
+function checkAndRecordBotUsage(
+  kind: 'pair' | 'galaxy',
+  userKeyRaw: string
+): { allowed: boolean; status?: number; error?: string } {
+  const cb = checkBotCircuitBreaker();
+  if (!cb.allowed) return cb;
+
+  const now = Date.now();
+  if (now - lastBotMutationAt < BURST_MIN_GAP_MS) {
+    return {
+      allowed: false,
+      status: 429,
+      error: 'Another workflow just started. Please wait 3 seconds and try again.',
+    };
+  }
+
+  const today = new Date().toISOString().slice(0, 10);
+  if (dailyCounter.date !== today) {
+    dailyCounter = { date: today, count: 0 };
+  }
+  if (dailyCounter.count >= MAX_DAILY_BOT_RUNS) {
+    return {
+      allowed: false,
+      status: 429,
+      error: 'Daily shared bot capacity reached to keep the bot account safe. Use the manual CLI commands in Docs.',
+    };
+  }
+
+  const cleanUser = (userKeyRaw || 'anonymous').trim().toLowerCase().replace(/^@/, '');
+  const mapKey = `${kind}:${cleanUser}`;
+  const maxAllowed = kind === 'pair' ? 1 : 2;
+  const existing = userUsageMap.get(mapKey)?.timestamps || [];
+  const recent = existing.filter((ts) => now - ts < DAY_MS);
+
+  if (recent.length >= maxAllowed) {
+    return {
+      allowed: false,
+      status: 429,
+      error:
+        kind === 'pair'
+          ? `Pair Extraordinaire bot limit reached (1 per 24h for @${cleanUser}). Use the Friend / CLI guide for extra runs.`
+          : `Galaxy Brain bot limit reached (2 discussions per 24h for @${cleanUser}).`,
+    };
+  }
+
+  recent.push(now);
+  userUsageMap.set(mapKey, { timestamps: recent });
+  lastBotMutationAt = now;
+  dailyCounter.count += 1;
+  return { allowed: true };
+}
+
+function checkWaitlistIpLimit(ipRaw: string): { allowed: boolean; status?: number; error?: string } {
+  const now = Date.now();
+  const ip = (ipRaw || 'unknown').trim();
+  const existing = waitlistIpMap.get(ip) || [];
+  const recent = existing.filter((ts) => now - ts < WAITLIST_WINDOW_MS);
+
+  if (recent.length >= WAITLIST_MAX_PER_WINDOW) {
+    return {
+      allowed: false,
+      status: 429,
+      error: 'Too many waitlist requests. Please wait a few minutes and try again.',
+    };
+  }
+
+  recent.push(now);
+  waitlistIpMap.set(ip, recent);
+  return { allowed: true };
+}
 
 interface BotIdentity {
   handle: string;
@@ -81,14 +200,14 @@ function getHealthyBots(preferredHandle?: string): BotIdentity[] {
 }
 
 function getCommunityHubConfig() {
-  const owner = (process.env.GITGLOW_COMMUNITY_REPO_OWNER || 'gitglow-agent').trim();
-  const name = (process.env.GITGLOW_COMMUNITY_REPO_NAME || 'gitglow-community-hub').trim();
+  const owner = (process.env.GITGLOW_COMMUNITY_REPO_OWNER || 'GitGlow-Community').trim();
+  const name = (process.env.GITGLOW_COMMUNITY_REPO_NAME || 'community-hub').trim();
   return {
     owner,
     name,
     fullName: `${owner}/${name}`,
-    repoId: (process.env.GITGLOW_COMMUNITY_REPO_ID || 'R_kgDOVvDYUg').trim(),
-    categoryId: (process.env.GITGLOW_COMMUNITY_CATEGORY_ID || 'DIC_kwDOVvDYUs4DLLMD').trim(),
+    repoId: (process.env.GITGLOW_COMMUNITY_REPO_ID || 'R_kgDOWGt8Qg').trim(),
+    categoryId: (process.env.GITGLOW_COMMUNITY_CATEGORY_ID || 'DIC_kwDOWGt8Qs4DMpZ_').trim(),
   };
 }
 
