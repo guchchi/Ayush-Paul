@@ -18,10 +18,37 @@ interface UserWindowRecord {
 
 const userUsageMap = new Map<string, UserWindowRecord>();
 const waitlistIpMap = new Map<string, number[]>();
+const botCooldownUntilMap = new Map<string, number>();
 
 let circuitBreakerUntil = 0;
 let lastBotMutationAt = 0;
 let dailyCounter = { date: new Date().toISOString().slice(0, 10), count: 0 };
+
+/**
+ * Mark a specific bot handle as temporarily unavailable (401 suspended/revoked or 403/429 rate-limited).
+ */
+export function markBotUnhealthy(botHandle: string, status: number, reason?: string): void {
+  const key = (botHandle || 'default').toLowerCase();
+  // 401 = revoked/suspended (cool down 6 hours); 403/429 = rate limit (cool down 15 min)
+  const durationMs = status === 401 ? 6 * 60 * 60 * 1000 : CIRCUIT_COOLDOWN_MS;
+  botCooldownUntilMap.set(key, Date.now() + durationMs);
+  console.warn(`[GitGlow BotGuard] Bot @${key} marked unhealthy (${status}):`, reason || 'unavailable');
+}
+
+/**
+ * Check if a specific bot handle is currently healthy (not in cooldown).
+ */
+export function isBotHealthy(botHandle: string): boolean {
+  const key = (botHandle || 'default').toLowerCase();
+  const until = botCooldownUntilMap.get(key) || 0;
+  if (until > Date.now()) {
+    return false;
+  }
+  if (until > 0) {
+    botCooldownUntilMap.delete(key);
+  }
+  return true;
+}
 
 function getTodayKey(): string {
   return new Date().toISOString().slice(0, 10);

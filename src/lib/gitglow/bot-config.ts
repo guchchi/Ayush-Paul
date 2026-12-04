@@ -1,0 +1,82 @@
+export interface GitGlowBotConfig {
+  botConfigured: boolean;
+  botAvailable: boolean;
+  botHandle: string;
+  botEmail: string;
+  communityRepoOwner: string;
+  communityRepoName: string;
+  communityRepoFullName: string;
+  poolSize: number;
+  healthyCount: number;
+  message: string;
+}
+
+const DEFAULT_BOT_CONFIG: GitGlowBotConfig = {
+  botConfigured: false,
+  botAvailable: false,
+  botHandle: 'gitglow-agent',
+  botEmail: '356865526+gitglow-agent@users.noreply.github.com',
+  communityRepoOwner: 'gitglow-agent',
+  communityRepoName: 'gitglow-community-hub',
+  communityRepoFullName: 'gitglow-agent/gitglow-community-hub',
+  poolSize: 0,
+  healthyCount: 0,
+  message: 'Checking companion bot status...',
+};
+
+let cachedConfig: GitGlowBotConfig | null = null;
+let cachedAt = 0;
+const CACHE_TTL_MS = 60 * 1000;
+
+/**
+ * Fetch live bot handle, email, community hub repo, and availability from /api/gitglow/bot/status.
+ */
+export async function fetchGitGlowBotConfig(forceRefresh = false): Promise<GitGlowBotConfig> {
+  const now = Date.now();
+  if (!forceRefresh && cachedConfig && now - cachedAt < CACHE_TTL_MS) {
+    return cachedConfig;
+  }
+
+  try {
+    const res = await fetch('/api/gitglow/bot/status');
+    if (!res.ok) {
+      return cachedConfig || DEFAULT_BOT_CONFIG;
+    }
+    const data = await res.json();
+    const handle = (data.botHandle || DEFAULT_BOT_CONFIG.botHandle).trim();
+    const communityRepoOwner = (data.communityRepoOwner || DEFAULT_BOT_CONFIG.communityRepoOwner).trim();
+    const communityRepoName = (data.communityRepoName || DEFAULT_BOT_CONFIG.communityRepoName).trim();
+    const normalized: GitGlowBotConfig = {
+      botConfigured: Boolean(data.botConfigured),
+      botAvailable: typeof data.botAvailable === 'boolean' ? data.botAvailable : Boolean(data.botConfigured),
+      botHandle: handle,
+      botEmail: (data.botEmail || `${handle}@users.noreply.github.com`).trim(),
+      communityRepoOwner,
+      communityRepoName,
+      communityRepoFullName: (data.communityRepoFullName || `${communityRepoOwner}/${communityRepoName}`).trim(),
+      poolSize: Number(data.poolSize ?? (data.botConfigured ? 1 : 0)),
+      healthyCount: Number(data.healthyCount ?? (data.botConfigured ? 1 : 0)),
+      message: data.message || '',
+    };
+    cachedConfig = normalized;
+    cachedAt = now;
+    return normalized;
+  } catch {
+    return cachedConfig || DEFAULT_BOT_CONFIG;
+  }
+}
+
+/**
+ * Ask the companion bot to cleanly leave a user's sandbox repository after mission completion.
+ */
+export async function leaveBotFromRepo(owner: string, repo: string, botHandle?: string): Promise<void> {
+  try {
+    await fetch('/api/gitglow/bot/leave-repo', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ owner, repo, botHandle }),
+    });
+  } catch {
+    // Non-fatal cleanup
+  }
+}

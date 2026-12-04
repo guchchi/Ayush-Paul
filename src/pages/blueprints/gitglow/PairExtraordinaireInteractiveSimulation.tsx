@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   Play,
   CheckCircle2,
@@ -26,6 +26,7 @@ import {
 import { cn } from '../../../lib/utils';
 import { useGitGlowStore } from '../../../lib/gitglow/gitglow-store';
 import { connectGitHubForGitGlow, disconnectGitGlowSession } from '../../../lib/gitglow/gitglow-auth';
+import { fetchGitGlowBotConfig, GitGlowBotConfig } from '../../../lib/gitglow/bot-config';
 import {
   getOrCreateStudentSandbox,
   executeRealPairExtraordinairePullRequest,
@@ -72,12 +73,15 @@ export const PairExtraordinaireInteractiveSimulation: React.FC<PairExtraordinair
   const isMissionCompleted = completedMissionIds.includes('m3-pair-collab') || isLiveOnGitHub;
   const isAlreadyEarned = isLiveOnGitHub;
 
+  const [botConfig, setBotConfig] = useState<GitGlowBotConfig | null>(null);
+  const [fallbackNotice, setFallbackNotice] = useState<string | null>(null);
+
   const DEFAULT_BOT_COAUTHOR = {
-    login: 'gitglow-agent',
+    login: botConfig?.botHandle || 'gitglow-agent',
     id: 356865526,
-    name: 'gitglow-agent',
-    avatar_url: 'https://avatars.githubusercontent.com/u/356865526?v=4',
-    verifiedEmail: '356865526+gitglow-agent@users.noreply.github.com',
+    name: botConfig?.botHandle || 'gitglow-agent',
+    avatar_url: `https://github.com/${botConfig?.botHandle || 'gitglow-agent'}.png?size=80`,
+    verifiedEmail: botConfig?.botEmail || '356865526+gitglow-agent@users.noreply.github.com',
   };
 
   // Co-author configuration
@@ -95,15 +99,46 @@ export const PairExtraordinaireInteractiveSimulation: React.FC<PairExtraordinair
   const [coAuthorName, setCoAuthorName] = useState<string>('gitglow-agent');
   const [coAuthorEmail, setCoAuthorEmail] = useState<string>('356865526+gitglow-agent@users.noreply.github.com');
 
+  useEffect(() => {
+    let mounted = true;
+    fetchGitGlowBotConfig().then((cfg) => {
+      if (!mounted) return;
+      setBotConfig(cfg);
+      if (!cfg.botAvailable) {
+        setPartnerMode('custom');
+        setResolvedCoAuthor(null);
+        setCoAuthorName('');
+        setCoAuthorEmail('');
+        setCoAuthorHandle('');
+        setFallbackNotice('Shared companion bot is cooling down — enter any friend or second GitHub username below to earn Pair Extraordinaire in 1 click.');
+      } else {
+        setCoAuthorHandle(cfg.botHandle);
+        setCoAuthorName(cfg.botHandle);
+        setCoAuthorEmail(cfg.botEmail);
+        setResolvedCoAuthor({
+          login: cfg.botHandle,
+          id: 356865526,
+          name: cfg.botHandle,
+          avatar_url: `https://github.com/${cfg.botHandle}.png?size=80`,
+          verifiedEmail: cfg.botEmail,
+        });
+      }
+    });
+    return () => {
+      mounted = false;
+    };
+  }, []);
+
   const handleSelectBotPartner = () => {
     setPartnerMode('bot');
+    setFallbackNotice(null);
     setResolvedCoAuthor(DEFAULT_BOT_COAUTHOR);
     setCoAuthorName(DEFAULT_BOT_COAUTHOR.name);
     setCoAuthorEmail(DEFAULT_BOT_COAUTHOR.verifiedEmail);
-    setCoAuthorHandle('gitglow-agent');
+    setCoAuthorHandle(DEFAULT_BOT_COAUTHOR.login);
     setLogs((prev) => [
       ...prev,
-      { text: `[Partner Switched] Autonomous GitGlow Partner @gitglow-agent selected. Turnkey mode ready.`, type: 'info' },
+      { text: `[Partner Switched] Autonomous GitGlow Partner @${DEFAULT_BOT_COAUTHOR.login} selected. Turnkey mode ready.`, type: 'info' },
     ]);
   };
 
@@ -279,6 +314,19 @@ export const PairExtraordinaireInteractiveSimulation: React.FC<PairExtraordinair
 
         if (!botRes.ok) {
           const botErr = await botRes.json().catch(() => ({}));
+          if (botErr.fallbackRecommended || botRes.status === 503 || botRes.status === 429) {
+            setPartnerMode('custom');
+            setResolvedCoAuthor(null);
+            setCoAuthorName('');
+            setCoAuthorEmail('');
+            setCoAuthorHandle('');
+            setFallbackNotice(botErr.error || 'Companion bot is cooling down. Enter any friend or second GitHub username below to continue!');
+            setLogs((prev) => [
+              ...prev,
+              { text: `ℹ Switched to Friend / Custom Peer mode (${botErr.error || 'bot cooling down'}).`, type: 'info' },
+            ]);
+            return;
+          }
           throw new Error(botErr.error || 'Failed to create autonomous co-authored PR.');
         }
 
@@ -638,7 +686,7 @@ export const PairExtraordinaireInteractiveSimulation: React.FC<PairExtraordinair
           >
             <Bot size={14} className={cn(partnerMode === 'bot' ? 'text-primary' : 'text-muted-foreground')} />
             <div className="flex items-center gap-1.5">
-              <span>Autonomous Partner (@gitglow-agent)</span>
+              <span>Autonomous Partner (@{DEFAULT_BOT_COAUTHOR.login})</span>
               <span className="px-1.5 py-0.5 rounded-md bg-primary/20 text-primary text-[9px] font-mono font-bold uppercase tracking-wider">
                 Turnkey
               </span>
@@ -697,6 +745,11 @@ export const PairExtraordinaireInteractiveSimulation: React.FC<PairExtraordinair
         {/* Custom Peer Lookup Form (Optional) */}
         {partnerMode === 'custom' && (
           <div className="p-4 rounded-2xl bg-[#F0FDF4] border border-[#BBF7D0] space-y-3">
+            {fallbackNotice && (
+              <div className="p-2.5 rounded-xl bg-amber-500/15 border border-amber-400/30 text-[11px] text-amber-800 font-medium">
+                {fallbackNotice}
+              </div>
+            )}
             <div className="flex items-center justify-between">
               <span className="px-2.5 py-0.5 rounded-full bg-[#10B981] text-white text-[10px] font-black uppercase tracking-wider shadow-2xs">
                 Custom Peer Mode

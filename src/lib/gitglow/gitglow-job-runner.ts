@@ -1,4 +1,5 @@
 import { useGitGlowStore } from './gitglow-store';
+import { fetchGitGlowBotConfig, leaveBotFromRepo } from './bot-config';
 import {
   getOrCreateStudentSandbox,
   executeRealCreateIssue,
@@ -276,20 +277,21 @@ export async function runBadgeClaimJob(badgeId: string): Promise<void> {
       const repo = sandbox.name;
       useGitGlowStore.getState().setTestRepoName(repo);
 
-      log('active', 'Connecting @gitglow-agent as collaborator for review request...');
-      const botRes = await fetch('/api/gitglow/bot/status').then((r) => r.json()).catch(() => ({}));
-      const botHandle = botRes.botHandle || 'gitglow-agent';
-      if (botRes.botConfigured) {
+      log('active', 'Checking companion bot status for review request...');
+      const botCfg = await fetchGitGlowBotConfig(true);
+      const botHandle = botCfg.botHandle;
+      if (botCfg.botAvailable) {
+        log('active', `Connecting @${botHandle} as collaborator for review request...`);
         const inv = await inviteCollaboratorToRepo(user.accessToken, owner, repo, botHandle);
         await fetch('/api/gitglow/bot/accept-invite', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ invitationId: inv.invitationId, owner, repo }),
+          body: JSON.stringify({ invitationId: inv.invitationId, owner, repo, botHandle }),
         });
       }
       setStep(0, 'done');
       setStep(1, 'active');
-      log('done', `Practice repo & agent ready: ${owner}/${repo}`);
+      log('done', `Practice repo ready: ${owner}/${repo}`);
 
       log('active', 'Opening PR with review requested...');
       const pr = await executeRealYoloPullRequest(
@@ -297,12 +299,15 @@ export async function runBadgeClaimJob(badgeId: string): Promise<void> {
         owner,
         repo,
         sandbox.default_branch,
-        botRes.botConfigured ? botHandle : undefined
+        botCfg.botAvailable ? botHandle : undefined
       );
       log('done', `Opened PR #${pr.number}`);
 
       log('active', 'Merging PR directly without waiting for review...');
       await executeRealMergePullRequest(user.accessToken, owner, repo, pr.number);
+      if (botCfg.botAvailable) {
+        await leaveBotFromRepo(owner, repo, botHandle);
+      }
       setStep(1, 'done');
       setStep(2, 'active');
       log('done', `Merged PR #${pr.number}`);
@@ -328,13 +333,19 @@ export async function runBadgeClaimJob(badgeId: string): Promise<void> {
       setStep(1, 'active');
       log('done', `Practice repo ready: ${owner}/${repo}`);
 
+      log('active', 'Fetching active GitGlow partner configuration...');
+      const botCfg = await fetchGitGlowBotConfig(true);
+      if (!botCfg.botAvailable) {
+        throw new Error('Shared companion bot is cooling down. Open Engine → Pair Extraordinaire to pair with a friend or second GitHub account.');
+      }
+
       log('active', 'Creating co-authored branch and pull request...');
       const pr = await executeRealPairExtraordinairePullRequest(
         user.accessToken,
         owner,
         repo,
-        'gitglow-agent',
-        '356865526+gitglow-agent@users.noreply.github.com',
+        botCfg.botHandle,
+        botCfg.botEmail,
         sandbox.default_branch
       );
       log('done', `Opened co-authored PR #${pr.number}`);
@@ -358,7 +369,12 @@ export async function runBadgeClaimJob(badgeId: string): Promise<void> {
     }
 
     if (badgeId === 'galaxy-brain') {
-      log('active', 'Opening 2 Q&A discussions in the GitGlow community hub...');
+      const botCfg = await fetchGitGlowBotConfig(true);
+      if (!botCfg.botAvailable) {
+        throw new Error('Shared community bot is cooling down. Open Engine → Galaxy Brain for the guided Community / Friend Q&A steps.');
+      }
+
+      log('active', `Opening 2 Q&A discussions in ${botCfg.communityRepoFullName}...`);
       const d1 = await createRealGalaxyDiscussion(owner, 0);
       const d2 = await createRealGalaxyDiscussion(owner, 1);
       setStep(0, 'done');
@@ -370,7 +386,7 @@ export async function runBadgeClaimJob(badgeId: string): Promise<void> {
       const c2 = await postDiscussionAnswerComment(user.accessToken, d2.discussionId, d2.suggestedAnswer);
       log('done', 'Posted 2 answers');
 
-      log('active', 'Having @gitglow-agent mark both answers as accepted...');
+      log('active', `Having @${botCfg.botHandle} mark both answers as accepted...`);
       await markRealDiscussionAnswer(c1.commentId);
       await markRealDiscussionAnswer(c2.commentId);
       setStep(1, 'done');

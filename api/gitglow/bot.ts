@@ -6,8 +6,106 @@ import {
   checkAndRecordBotUsage,
   checkBotCircuitBreaker,
   checkWaitlistIpLimit,
+  isBotHealthy,
+  markBotUnhealthy,
   maybeTripOnGitHubStatus,
 } from '../../src/lib/gitglow/bot-guard';
+
+interface BotIdentity {
+  handle: string;
+  token: string;
+  email: string;
+}
+
+function defaultBotEmail(handle: string): string {
+  if (handle.toLowerCase() === 'gitglow-agent') {
+    return '356865526+gitglow-agent@users.noreply.github.com';
+  }
+  return `${handle}@users.noreply.github.com`;
+}
+
+function getBotPool(): BotIdentity[] {
+  const pool: BotIdentity[] = [];
+  const seen = new Set<string>();
+
+  const pushBot = (handleRaw?: string, tokenRaw?: string, emailRaw?: string) => {
+    const token = tokenRaw?.trim();
+    const handle = handleRaw?.trim();
+    if (!token || !handle) return;
+    const key = handle.toLowerCase();
+    if (seen.has(key)) return;
+    seen.add(key);
+    pool.push({
+      handle,
+      token,
+      email: emailRaw?.trim() || defaultBotEmail(handle),
+    });
+  };
+
+  if (process.env.GITGLOW_BOT_POOL) {
+    try {
+      const parsed = JSON.parse(process.env.GITGLOW_BOT_POOL);
+      if (Array.isArray(parsed)) {
+        parsed.forEach((item: any) => pushBot(item?.handle, item?.token, item?.email));
+      }
+    } catch (e) {
+      console.warn('[GitGlow Bot] Invalid GITGLOW_BOT_POOL JSON:', e);
+    }
+  }
+
+  pushBot(
+    process.env.GITGLOW_BOT_USERNAME || 'gitglow-agent',
+    process.env.GITGLOW_BOT_TOKEN,
+    process.env.GITGLOW_BOT_EMAIL
+  );
+  pushBot(
+    process.env.GITGLOW_BOT_USERNAME_2,
+    process.env.GITGLOW_BOT_TOKEN_2,
+    process.env.GITGLOW_BOT_EMAIL_2
+  );
+  pushBot(
+    process.env.GITGLOW_BOT_USERNAME_3,
+    process.env.GITGLOW_BOT_TOKEN_3,
+    process.env.GITGLOW_BOT_EMAIL_3
+  );
+
+  return pool;
+}
+
+function getHealthyBots(preferredHandle?: string): BotIdentity[] {
+  const pool = getBotPool().filter((b) => isBotHealthy(b.handle));
+  if (!preferredHandle) return pool;
+  const idx = pool.findIndex((b) => b.handle.toLowerCase() === preferredHandle.toLowerCase());
+  if (idx <= 0) return pool;
+  return [pool[idx], ...pool.slice(0, idx), ...pool.slice(idx + 1)];
+}
+
+function getCommunityHubConfig() {
+  const owner = (process.env.GITGLOW_COMMUNITY_REPO_OWNER || 'gitglow-agent').trim();
+  const name = (process.env.GITGLOW_COMMUNITY_REPO_NAME || 'gitglow-community-hub').trim();
+  return {
+    owner,
+    name,
+    fullName: `${owner}/${name}`,
+    repoId: (process.env.GITGLOW_COMMUNITY_REPO_ID || 'R_kgDOVvDYUg').trim(),
+    categoryId: (process.env.GITGLOW_COMMUNITY_CATEGORY_ID || 'DIC_kwDOVvDYUs4DLLMD').trim(),
+  };
+}
+
+function shouldFailoverBot(status: number, message?: string): boolean {
+  if (status === 401 || status === 429) return true;
+  if (status === 403) {
+    const lower = (message || '').toLowerCase();
+    return (
+      lower.includes('rate limit') ||
+      lower.includes('secondary') ||
+      lower.includes('abuse') ||
+      lower.includes('suspended') ||
+      lower.includes('blocked')
+    );
+  }
+  return false;
+}
 
 function getServerDb() {
   if (admin.apps.length === 0) {
@@ -17,9 +115,6 @@ function getServerDb() {
   }
   return getFirestore(admin.app(), process.env.VITE_FIREBASE_FIRESTORE_DB_ID);
 }
-
-const GALAXY_BRAIN_REPO_ID = 'R_kgDOVvDYUg';
-const GALAXY_BRAIN_CATEGORY_ID = 'DIC_kwDOVvDYUs4DLLMD';
 
 const GALAXY_QUESTION_POOL = [
   {
@@ -44,371 +139,594 @@ const GALAXY_QUESTION_POOL = [
   },
 ];
 
+async function checkPersistentBotUsage(
+  kind: 'pair' | 'galaxy',
+  userKeyRaw: string
+): Promise<{ allowed: boolean; status?: number; error?: string }> {
+  const mem = checkAndRecordBotUsage(kind, userKeyRaw);
+  if (!mem.allowed) return mem;
+
+  if (!process.env.VITE_FIREBASE_PROJECT_ID) {
+    return { allowed: true };
+  }
+
+  try {
+    const db = getServerDb();
+    const cleanUser = (userKeyRaw || 'anonymous').trim().toLowerCase().replace(/[^a-z0-9_-]/g, '_');
+    const today = new Date().toISOString().slice(0, 10);
+    const maxAllowed = kind === 'pair' ? 1 : 2;
+    const docRef = db.collection('gitglow_bot_usage').doc(`${today}__${kind}__${cleanUser}`);
+
+    const result = await db.runTransaction(async (tx) => {
+      const snap = await tx.get(docRef);
+      const count = snap.exists ? Number(snap.data()?.count || 0) : 0;
+      if (count >= maxAllowed) {
+        return {
+          allowed: false,
+          status: 429,
+          error:
+            kind === 'pair'
+              ? `Pair Extraordinaire bot limit reached (1 per 24h for @${cleanUser}). Use the Friend / CLI guide for extra runs.`
+              : `Galaxy Brain bot limit reached (2 discussions per 24h for @${cleanUser}).`,
+        };
+      }
+      tx.set(
+        docRef,
+        {
+          kind,
+          user: cleanUser,
+          date: today,
+          count: count + 1,
+          updatedAt: new Date().toISOString(),
+        },
+        { merge: true }
+      );
+      return { allowed: true };
+    });
+
+    return result;
+  } catch (err) {
+    // Fail open if Firestore Admin credentials are unavailable in local dev
+    console.warn('[GitGlow BotGuard] Persistent check skipped:', (err as any)?.message || err);
+    return { allowed: true };
+  }
+}
+
 async function handleStatus(_req: VercelRequest, res: VercelResponse) {
-  const hasToken = Boolean(process.env.GITGLOW_BOT_TOKEN);
+  const pool = getBotPool();
+  const healthy = getHealthyBots();
+  const cb = checkBotCircuitBreaker();
+  const hub = getCommunityHubConfig();
+  const primary = healthy[0] || pool[0] || null;
+  const botAvailable = Boolean(primary && healthy.length > 0 && cb.allowed);
+
   return res.status(200).json({
-    botConfigured: hasToken,
-    botHandle: process.env.GITGLOW_BOT_USERNAME || 'gitglow-agent',
-    message: hasToken
-      ? 'Automated companion bot active.'
-      : 'Bot token not configured in environment. Using 1-Click Branch Protection Override mode.',
+    botConfigured: pool.length > 0,
+    botAvailable,
+    botHandle: primary?.handle || process.env.GITGLOW_BOT_USERNAME || 'gitglow-agent',
+    botEmail: primary?.email || defaultBotEmail(process.env.GITGLOW_BOT_USERNAME || 'gitglow-agent'),
+    communityRepoOwner: hub.owner,
+    communityRepoName: hub.name,
+    communityRepoFullName: hub.fullName,
+    poolSize: pool.length,
+    healthyCount: healthy.length,
+    message: botAvailable
+      ? `Automated companion bot active (${healthy.length}/${pool.length} healthy).`
+      : !cb.allowed
+      ? cb.error
+      : pool.length === 0
+      ? 'Bot token not configured in environment. Fallback / guided mode active.'
+      : 'All companion bots are currently cooling down. Fallback / guided mode active.',
   });
 }
 
 async function handleAcceptInvite(req: VercelRequest, res: VercelResponse) {
-  const { invitationId, owner, repo } = req.body || {};
-  const botToken = process.env.GITGLOW_BOT_TOKEN;
-  if (!botToken) {
+  const { invitationId, owner, repo, botHandle: preferredHandle } = req.body || {};
+  const bots = getHealthyBots(preferredHandle);
+  if (bots.length === 0) {
     return res.status(503).json({
-      error: 'GITGLOW_BOT_TOKEN not configured in server environment.',
+      error: 'No healthy GitGlow companion bot is currently available. Use Friend / Guided mode.',
+      fallbackRecommended: true,
     });
   }
 
-  let targetInviteId = invitationId;
+  let lastErr: { status: number; message: string } = {
+    status: 400,
+    message: 'Missing invitationId or matching repository invitation',
+  };
 
-  if (!targetInviteId && owner && repo) {
-    const listRes = await fetch('https://api.github.com/user/repository_invitations', {
-      headers: {
-        Accept: 'application/vnd.github.v3+json',
-        Authorization: `Bearer ${botToken}`,
-      },
-    });
-    if (listRes.ok) {
-      const invites = await listRes.json();
-      const match =
-        Array.isArray(invites) &&
-        invites.find(
-          (inv: any) =>
-            inv.repository?.owner?.login?.toLowerCase() === owner.toLowerCase() &&
-            inv.repository?.name?.toLowerCase() === repo.toLowerCase()
-        );
-      if (match) {
-        targetInviteId = match.id;
+  for (const bot of bots) {
+    let targetInviteId = invitationId;
+
+    if (!targetInviteId && owner && repo) {
+      const listRes = await fetch('https://api.github.com/user/repository_invitations', {
+        headers: {
+          Accept: 'application/vnd.github.v3+json',
+          Authorization: `Bearer ${bot.token}`,
+        },
+      });
+      if (listRes.ok) {
+        const invites = await listRes.json();
+        const match =
+          Array.isArray(invites) &&
+          invites.find(
+            (inv: any) =>
+              inv.repository?.owner?.login?.toLowerCase() === owner.toLowerCase() &&
+              inv.repository?.name?.toLowerCase() === repo.toLowerCase()
+          );
+        if (match) {
+          targetInviteId = match.id;
+        }
+      } else if (shouldFailoverBot(listRes.status)) {
+        markBotUnhealthy(bot.handle, listRes.status, 'list invitations failed');
+        lastErr = { status: listRes.status, message: 'Bot unavailable, failing over' };
+        continue;
       }
     }
-  }
 
-  if (!targetInviteId) {
-    if (owner && repo) {
-      const botUser = process.env.GITGLOW_BOT_USERNAME || 'gitglow-agent';
+    if (!targetInviteId && owner && repo) {
       const checkRes = await fetch(
-        `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/collaborators/${encodeURIComponent(botUser)}`,
+        `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/collaborators/${encodeURIComponent(bot.handle)}`,
         {
           headers: {
             Accept: 'application/vnd.github.v3+json',
-            Authorization: `Bearer ${botToken}`,
+            Authorization: `Bearer ${bot.token}`,
           },
         }
       );
       if (checkRes.status === 204) {
-        return res
-          .status(200)
-          .json({ success: true, message: 'Bot is already an active collaborator on repository' });
+        return res.status(200).json({
+          success: true,
+          botHandle: bot.handle,
+          botEmail: bot.email,
+          message: `Bot @${bot.handle} is already an active collaborator on repository`,
+        });
       }
+      lastErr = { status: 400, message: 'Missing invitationId or matching repository invitation' };
+      continue;
     }
-    return res.status(400).json({ error: 'Missing invitationId or matching repository invitation' });
-  }
 
-  const patchRes = await fetch(
-    `https://api.github.com/user/repository_invitations/${encodeURIComponent(targetInviteId)}`,
-    {
-      method: 'PATCH',
-      headers: {
-        Accept: 'application/vnd.github.v3+json',
-        Authorization: `Bearer ${botToken}`,
-      },
+    if (!targetInviteId) {
+      return res.status(400).json({ error: 'Missing invitationId or matching repository invitation' });
     }
-  );
 
-  if (!patchRes.ok) {
+    const patchRes = await fetch(
+      `https://api.github.com/user/repository_invitations/${encodeURIComponent(targetInviteId)}`,
+      {
+        method: 'PATCH',
+        headers: {
+          Accept: 'application/vnd.github.v3+json',
+          Authorization: `Bearer ${bot.token}`,
+        },
+      }
+    );
+
+    if (patchRes.ok) {
+      return res.status(200).json({
+        success: true,
+        botHandle: bot.handle,
+        botEmail: bot.email,
+        message: `Invitation accepted by @${bot.handle}`,
+      });
+    }
+
     const err = await patchRes.json().catch(() => ({}));
+    if (shouldFailoverBot(patchRes.status, err.message)) {
+      markBotUnhealthy(bot.handle, patchRes.status, err.message);
+      lastErr = { status: patchRes.status, message: err.message || 'Bot failed over' };
+      continue;
+    }
     return res
       .status(patchRes.status)
       .json({ error: err.message || 'Failed to accept repository invitation' });
   }
 
-  return res.status(200).json({ success: true, message: 'Invitation accepted by GitGlow Companion Bot' });
+  return res.status(lastErr.status).json({ error: lastErr.message, fallbackRecommended: true });
 }
 
 async function handleLeaveRepo(req: VercelRequest, res: VercelResponse) {
-  const { owner, repo } = req.body || {};
-  const botToken = process.env.GITGLOW_BOT_TOKEN;
-  const botUser = process.env.GITGLOW_BOT_USERNAME || 'gitglow-agent';
-  if (!botToken || !owner || !repo) {
+  const { owner, repo, botHandle: preferredHandle } = req.body || {};
+  const pool = getBotPool();
+  if (pool.length === 0 || !owner || !repo) {
     return res.status(400).json({ error: 'Missing required parameters' });
   }
 
-  await fetch(
-    `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/collaborators/${encodeURIComponent(botUser)}`,
-    {
-      method: 'DELETE',
-      headers: {
-        Accept: 'application/vnd.github.v3+json',
-        Authorization: `Bearer ${botToken}`,
-      },
-    }
+  const targets = preferredHandle
+    ? pool.filter((b) => b.handle.toLowerCase() === preferredHandle.toLowerCase())
+    : pool;
+  const botsToClean = targets.length > 0 ? targets : pool;
+
+  await Promise.allSettled(
+    botsToClean.map((bot) =>
+      fetch(
+        `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/collaborators/${encodeURIComponent(bot.handle)}`,
+        {
+          method: 'DELETE',
+          headers: {
+            Accept: 'application/vnd.github.v3+json',
+            Authorization: `Bearer ${bot.token}`,
+          },
+        }
+      )
+    )
   );
 
-  return res
-    .status(200)
-    .json({ success: true, message: `GitGlow Bot @${botUser} cleanly left repository ${owner}/${repo}` });
+  return res.status(200).json({
+    success: true,
+    message: `GitGlow Bot cleanly left repository ${owner}/${repo}`,
+  });
 }
 
 async function handleCreateCoauthoredPr(req: VercelRequest, res: VercelResponse) {
-  const { owner, repo, userName, userEmail, userLogin, defaultBranch = 'main' } = req.body || {};
-  const botToken = process.env.GITGLOW_BOT_TOKEN;
-  const botUser = process.env.GITGLOW_BOT_USERNAME || 'gitglow-agent';
+  const {
+    owner,
+    repo,
+    userName,
+    userEmail,
+    userLogin,
+    defaultBranch = 'main',
+    botHandle: preferredHandle,
+  } = req.body || {};
 
-  if (!botToken || !owner || !repo) {
+  if (!owner || !repo) {
     return res.status(400).json({ error: 'Missing required parameters' });
   }
 
-  const guard = checkAndRecordBotUsage('pair', userLogin || owner);
+  const bots = getHealthyBots(preferredHandle);
+  if (bots.length === 0) {
+    return res.status(503).json({
+      error: 'No healthy GitGlow companion bot is currently available. Use Friend / Guided mode.',
+      fallbackRecommended: true,
+    });
+  }
+
+  const guard = await checkPersistentBotUsage('pair', userLogin || owner);
   if (!guard.allowed) {
     return res.status(guard.status || 429).json({ error: guard.error });
   }
 
-  const headers = {
-    Accept: 'application/vnd.github.v3+json',
-    Authorization: `Bearer ${botToken}`,
-    'Content-Type': 'application/json',
+  let lastErr: { status: number; message: string } = {
+    status: 503,
+    message: 'All companion bots unavailable.',
   };
 
-  const refRes = await fetch(
-    `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/git/ref/heads/${encodeURIComponent(defaultBranch)}`,
-    { headers }
-  );
-  if (!refRes.ok) {
-    maybeTripOnGitHubStatus(refRes.status);
-    return res.status(refRes.status).json({ error: `Could not resolve branch refs/heads/${defaultBranch}` });
-  }
-  const refData = await refRes.json();
-  const baseSha = refData.object.sha;
+  for (const bot of bots) {
+    const botToken = bot.token;
+    const botUser = bot.handle;
+    const botEmail = bot.email;
+    const headers = {
+      Accept: 'application/vnd.github.v3+json',
+      Authorization: `Bearer ${botToken}`,
+      'Content-Type': 'application/json',
+    };
 
-  const branchSuffix = Date.now().toString().slice(-4);
-  const pairBranch = `feat/pair-with-${owner.toLowerCase()}-${branchSuffix}`;
-  const branchRes = await fetch(
-    `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/git/refs`,
-    {
-      method: 'POST',
-      headers,
-      body: JSON.stringify({
-        ref: `refs/heads/${pairBranch}`,
-        sha: baseSha,
-      }),
+    const refRes = await fetch(
+      `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/git/ref/heads/${encodeURIComponent(defaultBranch)}`,
+      { headers }
+    );
+    if (!refRes.ok) {
+      if (shouldFailoverBot(refRes.status)) {
+        markBotUnhealthy(botUser, refRes.status, 'resolve branch failed');
+        lastErr = { status: refRes.status, message: `Bot @${botUser} unavailable, failing over` };
+        continue;
+      }
+      maybeTripOnGitHubStatus(refRes.status);
+      return res.status(refRes.status).json({ error: `Could not resolve branch refs/heads/${defaultBranch}` });
     }
-  );
+    const refData = await refRes.json();
+    const baseSha = refData.object.sha;
 
-  if (!branchRes.ok) {
-    const err = await branchRes.json().catch(() => ({}));
-    return res.status(branchRes.status).json({ error: err.message || 'Bot failed to create pair branch' });
-  }
+    const branchSuffix = Date.now().toString().slice(-4);
+    const pairBranch = `feat/pair-with-${owner.toLowerCase()}-${branchSuffix}`;
+    const branchRes = await fetch(
+      `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/git/refs`,
+      {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({
+          ref: `refs/heads/${pairBranch}`,
+          sha: baseSha,
+        }),
+      }
+    );
 
-  const resolvedUserName = userName || userLogin || owner;
-  const resolvedUserEmail = userEmail || `${owner}@users.noreply.github.com`;
-
-  const file1Path = `pair-sessions/user-${branchSuffix}.md`;
-  const file1Content = Buffer.from(
-    `# Pair Programming Sprint\n\n- Primary Author: @${owner}\n- Partner: @${botUser}\n- Timestamp: ${new Date().toISOString()}\n`
-  ).toString('base64');
-  const commit1Message = `feat(collab): initiate pairing session #${branchSuffix}\n\nCo-authored-by: ${botUser} <356865526+${botUser}@users.noreply.github.com>`;
-
-  const file1Res = await fetch(
-    `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/${encodeURIComponent(file1Path)}`,
-    {
-      method: 'PUT',
-      headers,
-      body: JSON.stringify({
-        message: commit1Message,
-        content: file1Content,
-        branch: pairBranch,
-        author: { name: resolvedUserName, email: resolvedUserEmail },
-        committer: { name: resolvedUserName, email: resolvedUserEmail },
-      }),
+    if (!branchRes.ok) {
+      const err = await branchRes.json().catch(() => ({}));
+      if (shouldFailoverBot(branchRes.status, err.message)) {
+        markBotUnhealthy(botUser, branchRes.status, err.message);
+        lastErr = { status: branchRes.status, message: err.message || 'Bot failed over' };
+        continue;
+      }
+      return res.status(branchRes.status).json({ error: err.message || 'Bot failed to create pair branch' });
     }
-  );
 
-  if (!file1Res.ok) {
-    const err = await file1Res.json().catch(() => ({}));
-    return res.status(file1Res.status).json({ error: err.message || 'Failed to commit user pairing patch' });
-  }
+    const resolvedUserName = userName || userLogin || owner;
+    const resolvedUserEmail = userEmail || `${owner}@users.noreply.github.com`;
 
-  const file2Path = `pair-sessions/partner-${branchSuffix}.md`;
-  const file2Content = Buffer.from(
-    `# Partner Collaboration Record\n\n- Verified Partner: @${botUser}\n- Co-Author: @${owner}\n- Timestamp: ${new Date().toISOString()}\n`
-  ).toString('base64');
-  const commit2Message = `feat(collab): partner signoff #${branchSuffix}\n\nCo-authored-by: ${resolvedUserName} <${resolvedUserEmail}>`;
+    const file1Path = `pair-sessions/user-${branchSuffix}.md`;
+    const file1Content = Buffer.from(
+      `# Pair Programming Sprint\n\n- Primary Author: @${owner}\n- Partner: @${botUser}\n- Timestamp: ${new Date().toISOString()}\n`
+    ).toString('base64');
+    const commit1Message = `feat(collab): initiate pairing session #${branchSuffix}\n\nCo-authored-by: ${botUser} <${botEmail}>`;
 
-  const file2Res = await fetch(
-    `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/${encodeURIComponent(file2Path)}`,
-    {
-      method: 'PUT',
-      headers,
-      body: JSON.stringify({
-        message: commit2Message,
-        content: file2Content,
-        branch: pairBranch,
-        author: { name: botUser, email: `356865526+${botUser}@users.noreply.github.com` },
-        committer: { name: botUser, email: `356865526+${botUser}@users.noreply.github.com` },
-      }),
+    const file1Res = await fetch(
+      `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/${encodeURIComponent(file1Path)}`,
+      {
+        method: 'PUT',
+        headers,
+        body: JSON.stringify({
+          message: commit1Message,
+          content: file1Content,
+          branch: pairBranch,
+          author: { name: resolvedUserName, email: resolvedUserEmail },
+          committer: { name: resolvedUserName, email: resolvedUserEmail },
+        }),
+      }
+    );
+
+    if (!file1Res.ok) {
+      const err = await file1Res.json().catch(() => ({}));
+      if (shouldFailoverBot(file1Res.status, err.message)) {
+        markBotUnhealthy(botUser, file1Res.status, err.message);
+        lastErr = { status: file1Res.status, message: err.message || 'Bot failed over' };
+        continue;
+      }
+      return res.status(file1Res.status).json({ error: err.message || 'Failed to commit user pairing patch' });
     }
-  );
 
-  if (!file2Res.ok) {
-    const err = await file2Res.json().catch(() => ({}));
-    return res
-      .status(file2Res.status)
-      .json({ error: err.message || 'Failed to commit partner co-authored patch' });
-  }
+    const file2Path = `pair-sessions/partner-${branchSuffix}.md`;
+    const file2Content = Buffer.from(
+      `# Partner Collaboration Record\n\n- Verified Partner: @${botUser}\n- Co-Author: @${owner}\n- Timestamp: ${new Date().toISOString()}\n`
+    ).toString('base64');
+    const commit2Message = `feat(collab): partner signoff #${branchSuffix}\n\nCo-authored-by: ${resolvedUserName} <${resolvedUserEmail}>`;
 
-  const prRes = await fetch(
-    `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/pulls`,
-    {
-      method: 'POST',
-      headers,
-      body: JSON.stringify({
-        title: `feat(collab): pair programming session with @${owner} #${branchSuffix}`,
-        head: pairBranch,
-        base: defaultBranch,
-        body: `### Pair Extraordinaire Qualification\n\nThis pull request is created by **@${botUser}** and officially co-authored by **@${owner}** via RFC Git trailer:\n\`\`\`\nCo-authored-by: ${resolvedUserName} <${resolvedUserEmail}>\n\`\`\`\n\nMerging this PR qualifies **@${owner}** for the official GitHub **Pair Extraordinaire** achievement!`,
-      }),
+    const file2Res = await fetch(
+      `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/${encodeURIComponent(file2Path)}`,
+      {
+        method: 'PUT',
+        headers,
+        body: JSON.stringify({
+          message: commit2Message,
+          content: file2Content,
+          branch: pairBranch,
+          author: { name: botUser, email: botEmail },
+          committer: { name: botUser, email: botEmail },
+        }),
+      }
+    );
+
+    if (!file2Res.ok) {
+      const err = await file2Res.json().catch(() => ({}));
+      if (shouldFailoverBot(file2Res.status, err.message)) {
+        markBotUnhealthy(botUser, file2Res.status, err.message);
+        lastErr = { status: file2Res.status, message: err.message || 'Bot failed over' };
+        continue;
+      }
+      return res
+        .status(file2Res.status)
+        .json({ error: err.message || 'Failed to commit partner co-authored patch' });
     }
-  );
 
-  if (!prRes.ok) {
-    const err = await prRes.json().catch(() => ({}));
-    return res.status(prRes.status).json({ error: err.message || 'Bot failed to open Pull Request' });
+    const prRes = await fetch(
+      `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/pulls`,
+      {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({
+          title: `feat(collab): pair programming session with @${owner} #${branchSuffix}`,
+          head: pairBranch,
+          base: defaultBranch,
+          body: `### Pair Extraordinaire Qualification\n\nThis pull request is created by **@${botUser}** and officially co-authored by **@${owner}** via RFC Git trailer:\n\`\`\`\nCo-authored-by: ${resolvedUserName} <${resolvedUserEmail}>\n\`\`\`\n\nMerging this PR qualifies **@${owner}** for the official GitHub **Pair Extraordinaire** achievement!`,
+        }),
+      }
+    );
+
+    if (!prRes.ok) {
+      const err = await prRes.json().catch(() => ({}));
+      if (shouldFailoverBot(prRes.status, err.message)) {
+        markBotUnhealthy(botUser, prRes.status, err.message);
+        lastErr = { status: prRes.status, message: err.message || 'Bot failed over' };
+        continue;
+      }
+      return res.status(prRes.status).json({ error: err.message || 'Bot failed to open Pull Request' });
+    }
+
+    const pr = await prRes.json();
+    return res.status(200).json({
+      success: true,
+      number: pr.number,
+      id: pr.id,
+      title: pr.title,
+      html_url: pr.html_url,
+      headBranch: pairBranch,
+      baseBranch: defaultBranch,
+      primaryAuthor: botUser,
+      botHandle: botUser,
+      botEmail,
+      coAuthorName: resolvedUserName,
+      coAuthorEmail: resolvedUserEmail,
+    });
   }
 
-  const pr = await prRes.json();
-  return res.status(200).json({
-    success: true,
-    number: pr.number,
-    id: pr.id,
-    title: pr.title,
-    html_url: pr.html_url,
-    headBranch: pairBranch,
-    baseBranch: defaultBranch,
-    primaryAuthor: botUser,
-    coAuthorName: resolvedUserName,
-    coAuthorEmail: resolvedUserEmail,
-  });
+  return res.status(lastErr.status).json({ error: lastErr.message, fallbackRecommended: true });
 }
 
 async function handleCreateGalaxyDiscussion(req: VercelRequest, res: VercelResponse) {
-  const { topicIndex = 0, targetUsername = 'developer' } = req.body || {};
-  const botToken = process.env.GITGLOW_BOT_TOKEN;
-  if (!botToken) {
-    return res.status(503).json({ error: 'GITGLOW_BOT_TOKEN not configured.' });
+  const { topicIndex = 0, targetUsername = 'developer', botHandle: preferredHandle } = req.body || {};
+  const bots = getHealthyBots(preferredHandle);
+  if (bots.length === 0) {
+    return res.status(503).json({
+      error: 'No healthy GitGlow companion bot is currently available. Use Guided Community mode.',
+      fallbackRecommended: true,
+    });
   }
 
-  const guard = checkAndRecordBotUsage('galaxy', targetUsername);
+  const guard = await checkPersistentBotUsage('galaxy', targetUsername);
   if (!guard.allowed) {
     return res.status(guard.status || 429).json({ error: guard.error });
   }
 
+  const hub = getCommunityHubConfig();
   const selected = GALAXY_QUESTION_POOL[topicIndex % GALAXY_QUESTION_POOL.length];
   const titleWithTag = `${selected.title} [Session #${Date.now().toString().slice(-4)}]`;
 
-  const gqlRes = await fetch('https://api.github.com/graphql', {
-    method: 'POST',
-    headers: {
-      Authorization: `Bearer ${botToken}`,
-      'User-Agent': 'GitGlow-Engine',
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify({
-      query: `
-        mutation($repositoryId: ID!, $categoryId: ID!, $title: String!, $body: String!) {
-          createDiscussion(input: {
-            repositoryId: $repositoryId,
-            categoryId: $categoryId,
-            title: $title,
-            body: $body
-          }) {
-            discussion {
-              id
-              number
-              url
-            }
-          }
-        }
-      `,
-      variables: {
-        repositoryId: GALAXY_BRAIN_REPO_ID,
-        categoryId: GALAXY_BRAIN_CATEGORY_ID,
-        title: titleWithTag,
-        body: `### Community Technical Question\n\n${selected.body}\n\n*Targeted for discussion by @${targetUsername} on GitGlow Community Hub.*`,
+  let lastErr: { status: number; message: string } = {
+    status: 503,
+    message: 'Failed to create discussion with any companion bot.',
+  };
+
+  for (const bot of bots) {
+    const gqlRes = await fetch('https://api.github.com/graphql', {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${bot.token}`,
+        'User-Agent': 'GitGlow-Engine',
+        'Content-Type': 'application/json',
       },
-    }),
-  });
-
-  const data = await gqlRes.json();
-  if (data.errors && data.errors.length > 0) {
-    maybeTripOnGitHubStatus(gqlRes.status, data.errors[0].message);
-    return res.status(400).json({ error: data.errors[0].message });
-  }
-
-  const discussion = data.data?.createDiscussion?.discussion;
-  return res.status(200).json({
-    success: true,
-    discussionId: discussion.id,
-    discussionNumber: discussion.number,
-    discussionUrl: discussion.url,
-    title: titleWithTag,
-    body: selected.body,
-    suggestedAnswer: selected.solution,
-  });
-}
-
-async function handleMarkGalaxyAnswer(req: VercelRequest, res: VercelResponse) {
-  const { commentId } = req.body || {};
-  const botToken = process.env.GITGLOW_BOT_TOKEN;
-  if (!botToken || !commentId) {
-    return res.status(400).json({ error: 'Missing required commentId or botToken' });
-  }
-  const cb = checkBotCircuitBreaker();
-  if (!cb.allowed) {
-    return res.status(cb.status || 503).json({ error: cb.error });
-  }
-
-  const gqlRes = await fetch('https://api.github.com/graphql', {
-    method: 'POST',
-    headers: {
-      Authorization: `Bearer ${botToken}`,
-      'User-Agent': 'GitGlow-Engine',
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify({
-      query: `
-        mutation($commentId: ID!) {
-          markDiscussionCommentAsAnswer(input: {
-            id: $commentId
-          }) {
-            discussion {
-              id
-              answer {
+      body: JSON.stringify({
+        query: `
+          mutation($repositoryId: ID!, $categoryId: ID!, $title: String!, $body: String!) {
+            createDiscussion(input: {
+              repositoryId: $repositoryId,
+              categoryId: $categoryId,
+              title: $title,
+              body: $body
+            }) {
+              discussion {
                 id
-                isAnswer
+                number
+                url
               }
             }
           }
-        }
-      `,
-      variables: { commentId },
-    }),
-  });
+        `,
+        variables: {
+          repositoryId: hub.repoId,
+          categoryId: hub.categoryId,
+          title: titleWithTag,
+          body: `### Community Technical Question\n\n${selected.body}\n\n*Targeted for discussion by @${targetUsername} on GitGlow Community Hub.*`,
+        },
+      }),
+    });
 
-  const data = await gqlRes.json();
-  if (data.errors && data.errors.length > 0) {
-    maybeTripOnGitHubStatus(gqlRes.status, data.errors[0].message);
-    return res.status(400).json({ error: data.errors[0].message });
+    const data = await gqlRes.json().catch(() => ({}));
+    if (data.errors && data.errors.length > 0) {
+      const msg = data.errors[0].message;
+      if (shouldFailoverBot(gqlRes.status, msg)) {
+        markBotUnhealthy(bot.handle, gqlRes.status || 403, msg);
+        lastErr = { status: gqlRes.status || 403, message: msg };
+        continue;
+      }
+      maybeTripOnGitHubStatus(gqlRes.status, msg);
+      return res.status(400).json({ error: msg });
+    }
+
+    if (!gqlRes.ok) {
+      if (shouldFailoverBot(gqlRes.status, data?.message)) {
+        markBotUnhealthy(bot.handle, gqlRes.status, data?.message);
+        lastErr = { status: gqlRes.status, message: data?.message || 'Bot unavailable' };
+        continue;
+      }
+      return res.status(gqlRes.status).json({ error: data?.message || 'GitHub GraphQL error' });
+    }
+
+    const discussion = data.data?.createDiscussion?.discussion;
+    return res.status(200).json({
+      success: true,
+      botHandle: bot.handle,
+      communityRepoFullName: hub.fullName,
+      discussionId: discussion.id,
+      discussionNumber: discussion.number,
+      discussionUrl: discussion.url,
+      title: titleWithTag,
+      body: selected.body,
+      suggestedAnswer: selected.solution,
+    });
   }
 
-  return res.status(200).json({
-    success: true,
-    isAnswer: data.data?.markDiscussionCommentAsAnswer?.discussion?.answer?.isAnswer ?? true,
-  });
+  return res.status(lastErr.status).json({ error: lastErr.message, fallbackRecommended: true });
+}
+
+async function handleMarkGalaxyAnswer(req: VercelRequest, res: VercelResponse) {
+  const { commentId, botHandle: preferredHandle } = req.body || {};
+  if (!commentId) {
+    return res.status(400).json({ error: 'Missing required commentId' });
+  }
+  const cb = checkBotCircuitBreaker();
+  if (!cb.allowed) {
+    return res.status(cb.status || 503).json({ error: cb.error, fallbackRecommended: true });
+  }
+
+  const bots = getHealthyBots(preferredHandle);
+  if (bots.length === 0) {
+    return res.status(503).json({
+      error: 'No healthy GitGlow companion bot is currently available.',
+      fallbackRecommended: true,
+    });
+  }
+
+  let lastErr: { status: number; message: string } = {
+    status: 503,
+    message: 'Failed to mark discussion answer.',
+  };
+
+  for (const bot of bots) {
+    const gqlRes = await fetch('https://api.github.com/graphql', {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${bot.token}`,
+        'User-Agent': 'GitGlow-Engine',
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        query: `
+          mutation($commentId: ID!) {
+            markDiscussionCommentAsAnswer(input: {
+              id: $commentId
+            }) {
+              discussion {
+                id
+                answer {
+                  id
+                  isAnswer
+                }
+              }
+            }
+          }
+        `,
+        variables: { commentId },
+      }),
+    });
+
+    const data = await gqlRes.json().catch(() => ({}));
+    if (data.errors && data.errors.length > 0) {
+      const msg = data.errors[0].message;
+      if (shouldFailoverBot(gqlRes.status, msg)) {
+        markBotUnhealthy(bot.handle, gqlRes.status || 403, msg);
+        lastErr = { status: gqlRes.status || 403, message: msg };
+        continue;
+      }
+      maybeTripOnGitHubStatus(gqlRes.status, msg);
+      return res.status(400).json({ error: msg });
+    }
+
+    if (!gqlRes.ok) {
+      if (shouldFailoverBot(gqlRes.status, data?.message)) {
+        markBotUnhealthy(bot.handle, gqlRes.status, data?.message);
+        lastErr = { status: gqlRes.status, message: data?.message || 'Bot unavailable' };
+        continue;
+      }
+      return res.status(gqlRes.status).json({ error: data?.message || 'GitHub GraphQL error' });
+    }
+
+    return res.status(200).json({
+      success: true,
+      botHandle: bot.handle,
+      isAnswer: data.data?.markDiscussionCommentAsAnswer?.discussion?.answer?.isAnswer ?? true,
+    });
+  }
+
+  return res.status(lastErr.status).json({ error: lastErr.message, fallbackRecommended: true });
 }
 
 async function handleWaitlist(req: VercelRequest, res: VercelResponse) {

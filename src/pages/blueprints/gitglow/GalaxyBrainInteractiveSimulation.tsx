@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   Brain,
   CheckCircle2,
@@ -24,6 +24,7 @@ import {
 import { cn } from '../../../lib/utils';
 import { useGitGlowStore } from '../../../lib/gitglow/gitglow-store';
 import { connectGitHubForGitGlow, disconnectGitGlowSession } from '../../../lib/gitglow/gitglow-auth';
+import { fetchGitGlowBotConfig, GitGlowBotConfig } from '../../../lib/gitglow/bot-config';
 import {
   createRealGalaxyDiscussion,
   postDiscussionAnswerComment,
@@ -92,6 +93,26 @@ export const GalaxyBrainInteractiveSimulation: React.FC<GalaxyBrainInteractiveSi
   const [authError, setAuthError] = useState<string | null>(null);
   const [showRewardModal, setShowRewardModal] = useState<boolean>(false);
   const [copiedSnippet, setCopiedSnippet] = useState<string | null>(null);
+  const [botConfig, setBotConfig] = useState<GitGlowBotConfig | null>(null);
+  const [showGuidedFallback, setShowGuidedFallback] = useState<boolean>(false);
+
+  useEffect(() => {
+    let mounted = true;
+    fetchGitGlowBotConfig().then((cfg) => {
+      if (!mounted) return;
+      setBotConfig(cfg);
+      if (!cfg.botAvailable) {
+        setShowGuidedFallback(true);
+      }
+    });
+    return () => {
+      mounted = false;
+    };
+  }, []);
+
+  const activeBotHandle = botConfig?.botHandle || 'gitglow-agent';
+  const communityRepoFullName = botConfig?.communityRepoFullName || 'gitglow-agent/gitglow-community-hub';
+  const discussionsUrl = `https://github.com/${communityRepoFullName}/discussions`;
 
   // Connect GitHub
   const handleConnectGitHub = async () => {
@@ -121,7 +142,7 @@ export const GalaxyBrainInteractiveSimulation: React.FC<GalaxyBrainInteractiveSi
     setLogs((prev) => [
       ...prev,
       { text: `$ POST https://api.github.com/graphql (mutation: createDiscussion)`, type: 'cmd' },
-      { text: `[1/3] Bot @gitglow-agent opening technical Q&A discussion for Round ${roundIdx + 1}/2...`, type: 'info' },
+      { text: `[1/3] Bot @${activeBotHandle} opening technical Q&A discussion for Round ${roundIdx + 1}/2...`, type: 'info' },
     ]);
 
     try {
@@ -142,8 +163,14 @@ export const GalaxyBrainInteractiveSimulation: React.FC<GalaxyBrainInteractiveSi
         { text: `Proceed to Station 2: Review and submit your solution.`, type: 'info' },
       ]);
     } catch (err: any) {
-      setAuthError(err.message || 'Failed to create discussion.');
-      setLogs((prev) => [...prev, { text: `Error: ${err.message}`, type: 'error' }]);
+      const msg = err?.message || 'Failed to create discussion.';
+      if (msg.toLowerCase().includes('cooling down') || msg.toLowerCase().includes('unavailable') || msg.toLowerCase().includes('limit')) {
+        setShowGuidedFallback(true);
+        setLogs((prev) => [...prev, { text: `ℹ Switched to Guided Community / Friend Q&A mode: ${msg}`, type: 'info' }]);
+      } else {
+        setAuthError(msg);
+        setLogs((prev) => [...prev, { text: `Error: ${msg}`, type: 'error' }]);
+      }
     } finally {
       setIsExecutingLive(false);
     }
@@ -200,7 +227,7 @@ export const GalaxyBrainInteractiveSimulation: React.FC<GalaxyBrainInteractiveSi
     setLogs((prev) => [
       ...prev,
       { text: `$ POST https://api.github.com/graphql (mutation: markDiscussionCommentAsAnswer)`, type: 'cmd' },
-      { text: `[3/3] Bot @gitglow-agent marking comment ${commentResult.commentId} as official Answer...`, type: 'info' },
+      { text: `[3/3] Bot @${activeBotHandle} marking comment ${commentResult.commentId} as official Answer...`, type: 'info' },
     ]);
 
     try {
@@ -346,7 +373,7 @@ export const GalaxyBrainInteractiveSimulation: React.FC<GalaxyBrainInteractiveSi
             )}
 
             <a
-              href="https://github.com/gitglow-agent/gitglow-community-hub/discussions"
+              href={discussionsUrl}
               target="_blank"
               rel="noreferrer"
               className="px-3.5 py-1.5 rounded-xl bg-white/[0.03] border border-white/10 hover:border-[#7C3AED] text-muted-foreground hover:text-foreground text-xs font-bold transition-all flex items-center gap-1.5 shadow-2xs"
@@ -373,6 +400,22 @@ export const GalaxyBrainInteractiveSimulation: React.FC<GalaxyBrainInteractiveSi
           </div>
         </div>
       </div>
+
+      {showGuidedFallback && (
+        <div className="p-4 rounded-2xl bg-[#7C3AED]/10 border border-[#7C3AED]/30 text-xs text-[#eef2f7] space-y-2">
+          <div className="font-bold text-[#c4b5fd]">
+            Guided Friend / Community Q&amp;A Mode (Bot Cooling Down)
+          </div>
+          <p className="text-[11px] text-muted-foreground leading-relaxed">
+            The shared companion bot is currently resting to stay within GitHub rate limits. You can still earn Galaxy Brain in 2 minutes with a friend or second GitHub account:
+          </p>
+          <ol className="list-decimal list-inside space-y-1 text-[11px] text-[#eef2f7]/90">
+            <li>Ask a friend (or use a second GitHub account) to enable <strong>Discussions</strong> on a public repo (Settings → Features → Discussions).</li>
+            <li>Have them post 2 Q&amp;A questions, and post a helpful answer from your account on both.</li>
+            <li>Have them click <strong>Mark as answer</strong> on your 2 replies — GitHub awards Galaxy Brain automatically.</li>
+          </ol>
+        </div>
+      )}
 
       {authError && (
         <div className="p-3.5 rounded-2xl bg-[#FEF2F2] border border-[#FCA5A5] text-xs text-[#DC2626] font-medium flex items-center gap-2">
@@ -402,7 +445,7 @@ export const GalaxyBrainInteractiveSimulation: React.FC<GalaxyBrainInteractiveSi
             </div>
             <h4 className="text-xs font-bold text-foreground">Station 1: Bot Creates Q&amp;A</h4>
             <p className="text-[11px] text-muted-foreground leading-relaxed">
-              Bot @gitglow-agent posts a technical question on the Community Hub under the Q&amp;A category.
+              Bot @{activeBotHandle} posts a technical question on the Community Hub under the Q&amp;A category.
             </p>
           </div>
 
@@ -657,7 +700,7 @@ export const GalaxyBrainInteractiveSimulation: React.FC<GalaxyBrainInteractiveSi
 
           <div className="flex items-center gap-2 self-end sm:self-center shrink-0">
             <a
-              href="https://github.com/gitglow-agent/gitglow-community-hub/discussions"
+              href={discussionsUrl}
               target="_blank"
               rel="noreferrer"
               className="px-3.5 py-2 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] text-foreground font-bold text-xs flex items-center gap-1.5 transition-all shadow-2xs border border-white/10"
@@ -690,7 +733,7 @@ export const GalaxyBrainInteractiveSimulation: React.FC<GalaxyBrainInteractiveSi
         durationSeconds={45}
         issueNumber={activeDiscussion?.discussionNumber || 1}
         itemType="discussion"
-        repoFullName="gitglow-agent/gitglow-community-hub"
+        repoFullName={communityRepoFullName}
         issueUrl={activeDiscussion?.discussionUrl}
         stat1Label="Accepted Solutions"
         stat1Value="2 Answers"
