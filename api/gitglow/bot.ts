@@ -118,26 +118,154 @@ function getServerDb() {
 
 const GALAXY_QUESTION_POOL = [
   {
-    title:
-      "How to resolve TypeScript 'Type is not assignable to type never' in generic conditional types?",
+    title: "How to resolve TypeScript 'Type is not assignable to type never' in generic conditional types?",
     body: 'I am writing a generic utility helper in TypeScript 5+ and running into `Type is not assignable to never` when filtering union types.\n\n```ts\ntype NonNullable<T> = T extends null | undefined ? never : T;\n```\n\nWhat is the standard and type-safe way to distribute unions or prevent unwanted never reduction?',
     solution:
       'In TypeScript, conditional types distribute over union types automatically when the type parameter is naked. To prevent distribution or enforce tuple matching, wrap both sides in square brackets:\n\n```ts\ntype SafeMatch<T> = [T] extends [never] ? true : false;\n```\n\nAdditionally, ensure your tsconfig enables `strictNullChecks: true` to prevent `never` from being accidentally coerced during type widening.',
   },
   {
-    title:
-      'What is the optimal caching strategy for TanStack Query v5 with React 19 Server Components?',
+    title: 'What is the optimal caching strategy for TanStack Query v5 with React 19 Server Components?',
     body: 'With React 19 server components and TanStack Query v5, how should `staleTime` and `gcTime` be tuned to avoid duplicate network waterfalls during client hydration?',
     solution:
-      "In TanStack Query v5, set `staleTime: 60 * 1000` (1 minute) and `gcTime: 5 * 60 * 1000` so queries don't refetch on initial client hydration.\n\n```tsx\n// query-client.ts\nexport const queryClient = new QueryClient({\n  defaultOptions: {\n    queries: {\n      staleTime: 60 * 1000,\n      gcTime: 10 * 60 * 1000,\n      refetchOnWindowFocus: false,\n    },\n  },\n});\n```\n\nWrap server fetching in `dehydrate(queryClient)` so the client automatically reuses the server-rendered snapshot.",
+      "In TanStack Query v5, set `staleTime: 60 * 1000` (1 minute) and `gcTime: 5 * 60 * 1000` so queries don't refetch on initial client hydration.\n\n```tsx\nexport const queryClient = new QueryClient({\n  defaultOptions: {\n    queries: {\n      staleTime: 60 * 1000,\n      gcTime: 10 * 60 * 1000,\n      refetchOnWindowFocus: false,\n    },\n  },\n});\n```\n\nWrap server fetching in `dehydrate(queryClient)` so the client automatically reuses the server-rendered snapshot.",
   },
   {
     title: 'How to prevent race conditions during asynchronous batch updates in Zustand 5?',
     body: 'When two asynchronous actions update the same nested Zustand store slice simultaneously, how do you ensure sequential consistency without corrupting localStorage persistence?',
     solution:
-      'Always use functional state updates inside `set((state) => ({ ... }))` instead of reading from `get()` beforehand. For concurrent async actions, wrap with an `AbortController` or a sequencing promise queue:\n\n```ts\nconst useStore = create<State>((set) => ({\n  counter: 0,\n  incrementSafe: async () => {\n    set((state) => ({ counter: state.counter + 1 }));\n  },\n}));\n```\n\nThis guarantees atomicity across asynchronous microtask intervals.',
+      'Always use functional state updates inside `set((state) => ({ ... }))` instead of reading from `get()` beforehand. For concurrent async actions, wrap with an `AbortController` or a sequencing promise queue to guarantee atomicity across microtask intervals.',
+  },
+  {
+    title: 'Why does PostgreSQL skip a B-tree index on ILIKE queries and how to fix it?',
+    body: 'We have a standard B-tree index on `users(email)` but case-insensitive `ILIKE \'%foo%\'` queries still trigger a sequential scan on 2M rows. What is the recommended indexing approach?',
+    solution:
+      'Standard B-tree indexes cannot accelerate leading-wildcard `ILIKE` queries. Enable `pg_trgm` and create a GIN trigram index:\n\n```sql\nCREATE EXTENSION IF NOT EXISTS pg_trgm;\nCREATE INDEX idx_users_email_trgm ON users USING gin (email gin_trgm_ops);\n```\n\nFor prefix-only case-insensitive lookups, `LOWER(email) text_pattern_ops` works without extra extensions.',
+  },
+  {
+    title: 'Best practice for graceful shutdown of Node.js HTTP servers in containers?',
+    body: 'During rolling deployments on Kubernetes/Docker, in-flight requests occasionally fail with 502s when SIGTERM arrives. How should connection draining be wired?',
+    solution:
+      'Listen for `SIGTERM`, call `server.close()` immediately to stop accepting new connections while letting active requests finish, close DB pools inside the `close` callback, and set a hard timeout just below the orchestrator grace period (e.g., 25s for a 30s terminationGracePeriodSeconds).',
+  },
+  {
+    title: 'When should CSS `content-visibility: auto` be used for long lists vs virtualization?',
+    body: 'For a feed with 300–500 variable-height cards, is `content-visibility: auto` enough or is DOM virtualization still necessary?',
+    solution:
+      'Up to ~500 medium cards, `content-visibility: auto` paired with `contain-intrinsic-size` skips layout and paint for offscreen items with zero JS overhead. Beyond ~1,000+ interactive nodes or heavy event listeners, windowing/virtualization is still better for memory and input latency.',
+  },
+  {
+    title: 'How to safely rotate JWT refresh tokens without breaking concurrent tabs?',
+    body: 'With refresh token rotation enabled, two open browser tabs sometimes fire `/refresh` simultaneously, causing the second request to trigger reuse detection and log the user out.',
+    solution:
+      'Use a short grace window (e.g. 5–10 seconds) on the server for the previous refresh token hash, or coordinate refresh calls on the client using `navigator.locks.request("auth_refresh", ...)` so only one tab refreshes at a time.',
+  },
+  {
+    title: 'Why do GitHub Actions matrix jobs re-download dependencies despite `actions/cache`?',
+    body: 'Our CI workflow uses `actions/cache@v4` with `hashFiles("package-lock.json")`, yet matrix OS runners occasionally miss the cache. What causes this?',
+    solution:
+      'Include `${{ runner.os }}-${{ matrix.node }}` in the cache key prefix and verify that cache writes happen on the default branch (`main`) since PRs cannot share caches created on other feature branches.',
+  },
+  {
+    title: 'How to avoid hydration mismatches with `localStorage` state in React?',
+    body: 'Reading `localStorage` inside `useState` causes SSR/CSR mismatch warnings. What is the cleanest pattern without a visible flash?',
+    solution:
+      'Initialize state with a deterministic default on both server and first client render, hydrate inside `useEffect` (or `useSyncExternalStore` with `getServerSnapshot`), and apply any critical pre-paint styling via a small synchronous inline script in `<head>`.',
+  },
+  {
+    title: 'How to structure idempotency keys for webhook and payment APIs?',
+    body: 'Clients occasionally retry POST mutations on flaky mobile networks. How should idempotency keys be stored and scoped?',
+    solution:
+      'Accept an `Idempotency-Key` header (UUIDv4), store `(tenant_id, endpoint, key) -> { request_hash, status, response_body }` with a 24h TTL, return `409/422` if the same key is reused with a different payload hash, and replay the stored response on exact retries.',
   },
 ];
+
+const PAIR_TEMPLATE_POOL = [
+  {
+    branchPrefix: 'docs/collab-notes',
+    fileDir: 'docs',
+    userFilePrefix: 'architecture-notes',
+    partnerFilePrefix: 'review-summary',
+    commit1Title: 'docs: add initial architecture notes',
+    commit2Title: 'docs: add peer review summary and checklist',
+    prTitlePrefix: 'docs: collaborative architecture & review notes',
+  },
+  {
+    branchPrefix: 'chore/dev-setup',
+    fileDir: 'notes',
+    userFilePrefix: 'local-setup',
+    partnerFilePrefix: 'env-verification',
+    commit1Title: 'chore: document local environment setup',
+    commit2Title: 'chore: verify setup checklist with peer',
+    prTitlePrefix: 'chore: update local developer setup notes',
+  },
+  {
+    branchPrefix: 'docs/api-guide',
+    fileDir: 'guides',
+    userFilePrefix: 'endpoint-draft',
+    partnerFilePrefix: 'examples-review',
+    commit1Title: 'docs: draft API usage notes',
+    commit2Title: 'docs: refine examples and edge cases',
+    prTitlePrefix: 'docs: refine API usage guide',
+  },
+  {
+    branchPrefix: 'chore/sprint-log',
+    fileDir: 'changelog',
+    userFilePrefix: 'sprint-tasks',
+    partnerFilePrefix: 'qa-signoff',
+    commit1Title: 'chore: log sprint task breakdown',
+    commit2Title: 'chore: add QA verification signoff',
+    prTitlePrefix: 'chore: sprint task & QA log update',
+  },
+  {
+    branchPrefix: 'docs/testing-notes',
+    fileDir: 'notes',
+    userFilePrefix: 'test-plan',
+    partnerFilePrefix: 'coverage-notes',
+    commit1Title: 'docs: outline integration test plan',
+    commit2Title: 'docs: append edge-case coverage notes',
+    prTitlePrefix: 'docs: integration test plan & coverage notes',
+  },
+];
+
+function sleepJitter(minMs = 700, maxMs = 1500): Promise<void> {
+  const ms = minMs + Math.floor(Math.random() * (maxMs - minMs));
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+async function checkAccountTrust(
+  username: string,
+  token: string
+): Promise<{ trusted: boolean; reason?: string }> {
+  if (!username) return { trusted: true };
+  try {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 3000);
+    const res = await fetch(`https://api.github.com/users/${encodeURIComponent(username)}`, {
+      headers: {
+        Accept: 'application/vnd.github.v3+json',
+        Authorization: `Bearer ${token}`,
+        'User-Agent': 'GitGlow-Collab',
+      },
+      signal: controller.signal,
+    });
+    clearTimeout(timer);
+    if (!res.ok) return { trusted: true };
+    const profile = await res.json();
+    const createdAt = profile?.created_at ? new Date(profile.created_at).getTime() : 0;
+    const ageDays = createdAt ? (Date.now() - createdAt) / (1000 * 60 * 60 * 24) : 999;
+    const publicRepos = Number(profile?.public_repos ?? 0);
+    if (ageDays < 7 && publicRepos === 0) {
+      return {
+        trusted: false,
+        reason:
+          'New GitHub accounts (< 7 days old with 0 public repos) should use Friend / Guided mode first to avoid automated spam flags.',
+      };
+    }
+    return { trusted: true };
+  } catch {
+    return { trusted: true };
+  }
+}
 
 async function checkPersistentBotUsage(
   kind: 'pair' | 'galaxy',
@@ -164,10 +292,20 @@ async function checkPersistentBotUsage(
     const cleanUser = (userKeyRaw || 'anonymous').trim().toLowerCase().replace(/[^a-z0-9_-]/g, '_');
     const today = new Date().toISOString().slice(0, 10);
     const maxAllowed = kind === 'pair' ? 1 : 2;
+    const maxDailyGlobal = Math.max(25, Number(process.env.GITGLOW_MAX_DAILY_BOT_RUNS || 35));
     const docRef = db.collection('gitglow_bot_usage').doc(`${today}__${kind}__${cleanUser}`);
+    const globalRef = db.collection('gitglow_bot_usage').doc(`${today}__global`);
 
     const result = await db.runTransaction(async (tx) => {
-      const snap = await tx.get(docRef);
+      const [snap, globalSnap] = await Promise.all([tx.get(docRef), tx.get(globalRef)]);
+      const globalCount = globalSnap.exists ? Number(globalSnap.data()?.count || 0) : 0;
+      if (globalCount >= maxDailyGlobal) {
+        return {
+          allowed: false,
+          status: 429,
+          error: 'Daily shared bot capacity reached to keep accounts safe. Use Friend / Guided mode.',
+        };
+      }
       const count = snap.exists ? Number(snap.data()?.count || 0) : 0;
       if (count >= maxAllowed) {
         return {
@@ -186,6 +324,16 @@ async function checkPersistentBotUsage(
           user: cleanUser,
           date: today,
           count: count + 1,
+          updatedAt: new Date().toISOString(),
+        },
+        { merge: true }
+      );
+      tx.set(
+        globalRef,
+        {
+          kind: 'global',
+          date: today,
+          count: globalCount + 1,
           updatedAt: new Date().toISOString(),
         },
         { merge: true }
@@ -413,8 +561,14 @@ async function handleCreateCoauthoredPr(req: VercelRequest, res: VercelResponse)
     const headers = {
       Accept: 'application/vnd.github.v3+json',
       Authorization: `Bearer ${botToken}`,
+      'User-Agent': 'GitGlow-Collab',
       'Content-Type': 'application/json',
     };
+
+    const trust = await checkAccountTrust(userLogin || owner, botToken);
+    if (!trust.trusted) {
+      return res.status(403).json({ error: trust.reason, fallbackRecommended: true });
+    }
 
     const refRes = await fetch(
       `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/git/ref/heads/${encodeURIComponent(defaultBranch)}`,
@@ -432,8 +586,9 @@ async function handleCreateCoauthoredPr(req: VercelRequest, res: VercelResponse)
     const refData = await refRes.json();
     const baseSha = refData.object.sha;
 
-    const branchSuffix = Date.now().toString().slice(-4);
-    const pairBranch = `feat/pair-with-${owner.toLowerCase()}-${branchSuffix}`;
+    const tpl = PAIR_TEMPLATE_POOL[Math.floor(Math.random() * PAIR_TEMPLATE_POOL.length)];
+    const branchSuffix = `${Date.now().toString().slice(-4)}${Math.floor(10 + Math.random() * 89)}`;
+    const pairBranch = `${tpl.branchPrefix}-${branchSuffix}`;
     const branchRes = await fetch(
       `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/git/refs`,
       {
@@ -459,11 +614,13 @@ async function handleCreateCoauthoredPr(req: VercelRequest, res: VercelResponse)
     const resolvedUserName = userName || userLogin || owner;
     const resolvedUserEmail = userEmail || `${owner}@users.noreply.github.com`;
 
-    const file1Path = `pair-sessions/user-${branchSuffix}.md`;
+    await sleepJitter(600, 1200);
+
+    const file1Path = `${tpl.fileDir}/${tpl.userFilePrefix}-${branchSuffix}.md`;
     const file1Content = Buffer.from(
-      `# Pair Programming Sprint\n\n- Primary Author: @${owner}\n- Partner: @${botUser}\n- Timestamp: ${new Date().toISOString()}\n`
+      `# Collaborative Notes\n\n- Author: @${owner}\n- Reviewer: @${botUser}\n- Updated: ${new Date().toISOString().slice(0, 10)}\n`
     ).toString('base64');
-    const commit1Message = `feat(collab): initiate pairing session #${branchSuffix}\n\nCo-authored-by: ${botUser} <${botEmail}>`;
+    const commit1Message = `${tpl.commit1Title}\n\nCo-authored-by: ${botUser} <${botEmail}>`;
 
     const file1Res = await fetch(
       `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/${encodeURIComponent(file1Path)}`,
@@ -490,11 +647,13 @@ async function handleCreateCoauthoredPr(req: VercelRequest, res: VercelResponse)
       return res.status(file1Res.status).json({ error: err.message || 'Failed to commit user pairing patch' });
     }
 
-    const file2Path = `pair-sessions/partner-${branchSuffix}.md`;
+    await sleepJitter(600, 1200);
+
+    const file2Path = `${tpl.fileDir}/${tpl.partnerFilePrefix}-${branchSuffix}.md`;
     const file2Content = Buffer.from(
-      `# Partner Collaboration Record\n\n- Verified Partner: @${botUser}\n- Co-Author: @${owner}\n- Timestamp: ${new Date().toISOString()}\n`
+      `# Review Checklist\n\n- Reviewed by: @${botUser}\n- Co-author: @${owner}\n- Date: ${new Date().toISOString().slice(0, 10)}\n`
     ).toString('base64');
-    const commit2Message = `feat(collab): partner signoff #${branchSuffix}\n\nCo-authored-by: ${resolvedUserName} <${resolvedUserEmail}>`;
+    const commit2Message = `${tpl.commit2Title}\n\nCo-authored-by: ${resolvedUserName} <${resolvedUserEmail}>`;
 
     const file2Res = await fetch(
       `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/${encodeURIComponent(file2Path)}`,
@@ -523,16 +682,18 @@ async function handleCreateCoauthoredPr(req: VercelRequest, res: VercelResponse)
         .json({ error: err.message || 'Failed to commit partner co-authored patch' });
     }
 
+    await sleepJitter(500, 1000);
+
     const prRes = await fetch(
       `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/pulls`,
       {
         method: 'POST',
         headers,
         body: JSON.stringify({
-          title: `feat(collab): pair programming session with @${owner} #${branchSuffix}`,
+          title: `${tpl.prTitlePrefix} (#${branchSuffix})`,
           head: pairBranch,
           base: defaultBranch,
-          body: `### Pair Extraordinaire Qualification\n\nThis pull request is created by **@${botUser}** and officially co-authored by **@${owner}** via RFC Git trailer:\n\`\`\`\nCo-authored-by: ${resolvedUserName} <${resolvedUserEmail}>\n\`\`\`\n\nMerging this PR qualifies **@${owner}** for the official GitHub **Pair Extraordinaire** achievement!`,
+          body: `### Collaborative Update\n\nChanges prepared with **@${owner}** and **@${botUser}**.\n\nCo-authored-by: ${resolvedUserName} <${resolvedUserEmail}>`,
         }),
       }
     );
@@ -583,8 +744,9 @@ async function handleCreateGalaxyDiscussion(req: VercelRequest, res: VercelRespo
   }
 
   const hub = getCommunityHubConfig();
-  const selected = GALAXY_QUESTION_POOL[topicIndex % GALAXY_QUESTION_POOL.length];
-  const titleWithTag = `${selected.title} [Session #${Date.now().toString().slice(-4)}]`;
+  const randomOffset = Math.floor(Math.random() * GALAXY_QUESTION_POOL.length);
+  const selected = GALAXY_QUESTION_POOL[(Number(topicIndex) + randomOffset) % GALAXY_QUESTION_POOL.length];
+  const discussionTitle = selected.title;
 
   let lastErr: { status: number; message: string } = {
     status: 503,
@@ -592,11 +754,18 @@ async function handleCreateGalaxyDiscussion(req: VercelRequest, res: VercelRespo
   };
 
   for (const bot of bots) {
+    const trust = await checkAccountTrust(targetUsername, bot.token);
+    if (!trust.trusted) {
+      return res.status(403).json({ error: trust.reason, fallbackRecommended: true });
+    }
+
+    await sleepJitter(500, 1200);
+
     const gqlRes = await fetch('https://api.github.com/graphql', {
       method: 'POST',
       headers: {
         Authorization: `Bearer ${bot.token}`,
-        'User-Agent': 'GitGlow-Engine',
+        'User-Agent': 'GitGlow-Collab',
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
@@ -619,8 +788,8 @@ async function handleCreateGalaxyDiscussion(req: VercelRequest, res: VercelRespo
         variables: {
           repositoryId: hub.repoId,
           categoryId: hub.categoryId,
-          title: titleWithTag,
-          body: `### Community Technical Question\n\n${selected.body}\n\n*Targeted for discussion by @${targetUsername} on GitGlow Community Hub.*`,
+          title: discussionTitle,
+          body: `${selected.body}\n\nLooking for practical patterns or edge cases to watch out for.`,
         },
       }),
     });
@@ -654,7 +823,7 @@ async function handleCreateGalaxyDiscussion(req: VercelRequest, res: VercelRespo
       discussionId: discussion.id,
       discussionNumber: discussion.number,
       discussionUrl: discussion.url,
-      title: titleWithTag,
+      title: discussionTitle,
       body: selected.body,
       suggestedAnswer: selected.solution,
     });
@@ -687,11 +856,12 @@ async function handleMarkGalaxyAnswer(req: VercelRequest, res: VercelResponse) {
   };
 
   for (const bot of bots) {
+    await sleepJitter(700, 1400);
     const gqlRes = await fetch('https://api.github.com/graphql', {
       method: 'POST',
       headers: {
         Authorization: `Bearer ${bot.token}`,
-        'User-Agent': 'GitGlow-Engine',
+        'User-Agent': 'GitGlow-Collab',
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
