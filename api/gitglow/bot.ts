@@ -3,6 +3,7 @@ import crypto from 'crypto';
 import admin from 'firebase-admin';
 import { getFirestore } from 'firebase-admin/firestore';
 import { Resend } from 'resend';
+import { GoogleGenerativeAI } from '@google/generative-ai';
 
 // Self-contained rate-limit, cooldown, and circuit-breaker guardrails (no relative imports for Vercel ESM)
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -1164,6 +1165,85 @@ async function handleCreateCoauthoredPr(req: VercelRequest, res: VercelResponse)
   return res.status(lastErr.status).json({ error: lastErr.message, fallbackRecommended: true });
 }
 
+const QUESTION_CLOSERS = [
+  'Looking for practical patterns or edge cases to watch out for.',
+  'Curious how others handle this cleanly in production.',
+  'Any recommended gotchas or cleaner alternatives here?',
+  'Would appreciate a quick example of the idiomatic approach.',
+];
+
+const ANSWER_OPENERS = [
+  '',
+  'In practice, the cleanest approach here is:\n\n',
+  'Ran into this exact edge case recently — here is what works reliably:\n\n',
+  'Usually the best way to handle this is:\n\n',
+];
+
+const ANSWER_CLOSERS = [
+  '',
+  '\n\nHope that helps!',
+  '\n\nWorth adding a quick unit test around this case too.',
+  '\n\nThat should keep it predictable in production.',
+];
+
+function deterministicVariedGalaxy(base: { title: string; body: string; solution: string }) {
+  const qCloser = QUESTION_CLOSERS[Math.floor(Math.random() * QUESTION_CLOSERS.length)];
+  const aOpener = ANSWER_OPENERS[Math.floor(Math.random() * ANSWER_OPENERS.length)];
+  const aCloser = ANSWER_CLOSERS[Math.floor(Math.random() * ANSWER_CLOSERS.length)];
+  return {
+    title: base.title,
+    body: `${base.body}\n\n${qCloser}`,
+    solution: `${aOpener}${base.solution}${aCloser}`.trim(),
+  };
+}
+
+async function variedGalaxyContent(base: {
+  title: string;
+  body: string;
+  solution: string;
+}): Promise<{ title: string; body: string; solution: string }> {
+  const apiKey = (process.env.GOOGLE_API_KEY || process.env.GEMINI_API_KEY || '').trim();
+  if (!apiKey) {
+    return deterministicVariedGalaxy(base);
+  }
+
+  try {
+    const genAI = new GoogleGenerativeAI(apiKey);
+    const model = genAI.getGenerativeModel({ model: 'gemini-2.0-flash' });
+    const prompt = `Rewrite this GitHub Discussions Q&A so the wording is fresh, natural, and conversational like a real software engineer, while keeping the technical meaning and any code snippets accurate. Return ONLY valid JSON with keys "title", "body", and "solution" (no markdown fences).
+
+Title: ${base.title}
+Body: ${base.body}
+Solution: ${base.solution}`;
+
+    const timeoutPromise = new Promise<null>((resolve) => setTimeout(() => resolve(null), 3500));
+    const genPromise = model.generateContent(prompt).then((r) => r.response.text()).catch(() => null);
+    const raw = await Promise.race([genPromise, timeoutPromise]);
+
+    if (!raw) return deterministicVariedGalaxy(base);
+    const cleaned = raw.replace(/^```json\s*/i, '').replace(/```$/i, '').trim();
+    const parsed = JSON.parse(cleaned);
+    if (
+      typeof parsed?.title === 'string' &&
+      parsed.title.length > 10 &&
+      typeof parsed?.body === 'string' &&
+      parsed.body.length > 20 &&
+      typeof parsed?.solution === 'string' &&
+      parsed.solution.length > 20
+    ) {
+      return {
+        title: parsed.title.trim(),
+        body: parsed.body.trim(),
+        solution: parsed.solution.trim(),
+      };
+    }
+  } catch {
+    // Fall back silently to deterministic variation
+  }
+
+  return deterministicVariedGalaxy(base);
+}
+
 async function handleCreateGalaxyDiscussion(req: VercelRequest, res: VercelResponse) {
   const { topicIndex = 0, targetUsername = 'developer', botHandle: preferredHandle } = req.body || {};
   const bots = getHealthyBots(preferredHandle, true);
@@ -1182,7 +1262,8 @@ async function handleCreateGalaxyDiscussion(req: VercelRequest, res: VercelRespo
   const hub = getCommunityHubConfig();
   const randomOffset = Math.floor(Math.random() * GALAXY_QUESTION_POOL.length);
   const selected = GALAXY_QUESTION_POOL[(Number(topicIndex) + randomOffset) % GALAXY_QUESTION_POOL.length];
-  const discussionTitle = selected.title;
+  const varied = await variedGalaxyContent(selected);
+  const discussionTitle = varied.title;
 
   let lastErr: { status: number; message: string } = {
     status: 503,
@@ -1225,7 +1306,7 @@ async function handleCreateGalaxyDiscussion(req: VercelRequest, res: VercelRespo
           repositoryId: hub.repoId,
           categoryId: hub.categoryId,
           title: discussionTitle,
-          body: `${selected.body}\n\nLooking for practical patterns or edge cases to watch out for.`,
+          body: varied.body,
         },
       }),
     });
@@ -1260,8 +1341,8 @@ async function handleCreateGalaxyDiscussion(req: VercelRequest, res: VercelRespo
       discussionNumber: discussion.number,
       discussionUrl: discussion.url,
       title: discussionTitle,
-      body: selected.body,
-      suggestedAnswer: selected.solution,
+      body: varied.body,
+      suggestedAnswer: varied.solution,
     });
   }
 
