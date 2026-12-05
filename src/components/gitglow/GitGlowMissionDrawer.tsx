@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { GITHUB_BADGES } from '../../data/gitglow/github-badges';
+import { OAuthInlineNotice } from './OAuthInlineNotice';
 import { Badge } from '../ui/badge';
 
 interface GitGlowMissionDrawerProps {
@@ -306,36 +307,7 @@ export const GitGlowMissionDrawer: React.FC<GitGlowMissionDrawerProps> = ({
                   <span>Connect GitHub to Claim</span>
                   <ArrowRight className="size-4" />
                 </button>
-                <div className="text-[11px] leading-relaxed text-muted-foreground text-center">
-                  By connecting, you agree to our{' '}
-                  <Link
-                    to={
-                      typeof window !== 'undefined' &&
-                      (window.location.hostname === 'gitglow.in' ||
-                        window.location.hostname === 'www.gitglow.in')
-                        ? '/privacy'
-                        : '/blueprints/gitglow/privacy'
-                    }
-                    onClick={onClose}
-                    className="text-foreground underline underline-offset-2 hover:text-primary"
-                  >
-                    Privacy Policy
-                  </Link>
-                  . GitGlow only touches one sandbox repo in your account.{' '}
-                  <Link
-                    to={
-                      typeof window !== 'undefined' &&
-                      (window.location.hostname === 'gitglow.in' ||
-                        window.location.hostname === 'www.gitglow.in')
-                        ? '/learn'
-                        : '/blueprints/gitglow/learn'
-                    }
-                    onClick={onClose}
-                    className="text-primary hover:underline whitespace-nowrap"
-                  >
-                    Learn more →
-                  </Link>
-                </div>
+                <OAuthInlineNotice className="text-center" onLinkClick={onClose} />
               </div>
             ) : (
               <Link

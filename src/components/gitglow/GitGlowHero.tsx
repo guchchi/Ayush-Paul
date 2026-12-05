@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { Card } from '../ui/card';
 import { Badge } from '../ui/badge';
+import { OAuthInlineNotice } from './OAuthInlineNotice';
 
 interface GitGlowHeroProps {
   onScan: (username: string) => void;
@@ -270,6 +271,8 @@ export const GitGlowHero: React.FC<GitGlowHeroProps> = ({
                 <span>Safe Isolated Workflow</span>
               </div>
             </div>
+
+            <OAuthInlineNotice className="mt-3" />
           </div>
 
           {/* Right Column: Interactive Before / After Transformation */}
