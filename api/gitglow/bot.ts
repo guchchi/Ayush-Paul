@@ -3,7 +3,6 @@ import crypto from 'crypto';
 import admin from 'firebase-admin';
 import { getFirestore } from 'firebase-admin/firestore';
 import { Resend } from 'resend';
-import { GoogleGenerativeAI } from '@google/generative-ai';
 
 // Self-contained rate-limit, cooldown, and circuit-breaker guardrails (no relative imports for Vercel ESM)
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -316,66 +315,103 @@ function getServerDb() {
   return getFirestore(admin.app(), process.env.VITE_FIREBASE_FIRESTORE_DB_ID);
 }
 
-const GALAXY_QUESTION_POOL = [
+interface GalaxyQuestionItem {
+  title: string;
+  body: string;
+  solution?: string;
+  solutions?: string[];
+}
+
+const GALAXY_QUESTION_POOL: GalaxyQuestionItem[] = [
   {
     title: "How to resolve TypeScript 'Type is not assignable to type never' in generic conditional types?",
     body: 'I am writing a generic utility helper in TypeScript 5+ and running into `Type is not assignable to never` when filtering union types.\n\n```ts\ntype NonNullable<T> = T extends null | undefined ? never : T;\n```\n\nWhat is the standard and type-safe way to distribute unions or prevent unwanted never reduction?',
-    solution:
-      'In TypeScript, conditional types distribute over union types automatically when the type parameter is naked. To prevent distribution or enforce tuple matching, wrap both sides in square brackets:\n\n```ts\ntype SafeMatch<T> = [T] extends [never] ? true : false;\n```\n\nAdditionally, ensure your tsconfig enables `strictNullChecks: true` to prevent `never` from being accidentally coerced during type widening.',
+    solutions: [
+      'In TypeScript, conditional types distribute over union types automatically when the type parameter is naked. Wrap both sides in square brackets (`[T] extends [never] ? true : false`) to prevent distribution, and enable `strictNullChecks: true` in tsconfig.',
+      'When a naked type parameter hits `never`, distributive conditional types short-circuit and return `never`. Wrapping the check as `[T] extends [never]` disables distribution so the branch evaluates cleanly.',
+      'This happens because TypeScript distributes over naked generic parameters, and `never` is an empty union. Tuple-wrap both sides (`[T] extends [U]`) whenever you want to compare the union as a whole.',
+    ],
   },
   {
     title: 'What is the optimal caching strategy for TanStack Query v5 with React 19 Server Components?',
     body: 'With React 19 server components and TanStack Query v5, how should `staleTime` and `gcTime` be tuned to avoid duplicate network waterfalls during client hydration?',
-    solution:
-      "In TanStack Query v5, set `staleTime: 60 * 1000` (1 minute) and `gcTime: 5 * 60 * 1000` so queries don't refetch on initial client hydration.\n\n```tsx\nexport const queryClient = new QueryClient({\n  defaultOptions: {\n    queries: {\n      staleTime: 60 * 1000,\n      gcTime: 10 * 60 * 1000,\n      refetchOnWindowFocus: false,\n    },\n  },\n});\n```\n\nWrap server fetching in `dehydrate(queryClient)` so the client automatically reuses the server-rendered snapshot.",
+    solutions: [
+      "Set `staleTime: 60 * 1000` and `gcTime: 10 * 60 * 1000` on the QueryClient so hydrated queries aren't immediately refetched on mount, and pass `dehydrate(queryClient)` down from the server.",
+      'To avoid hydration refetches in TanStack Query v5, configure a non-zero `staleTime` (e.g. 60s) and disable `refetchOnWindowFocus` for server-seeded queries.',
+      'Keep `staleTime` above 0 (30–60s) when using `HydrationBoundary` with `dehydrate(queryClient)` — otherwise the client treats server-prefetched data as immediately stale and refetches.',
+    ],
   },
   {
     title: 'How to prevent race conditions during asynchronous batch updates in Zustand 5?',
     body: 'When two asynchronous actions update the same nested Zustand store slice simultaneously, how do you ensure sequential consistency without corrupting localStorage persistence?',
-    solution:
-      'Always use functional state updates inside `set((state) => ({ ... }))` instead of reading from `get()` beforehand. For concurrent async actions, wrap with an `AbortController` or a sequencing promise queue to guarantee atomicity across microtask intervals.',
+    solutions: [
+      'Always use functional state updates inside `set((state) => ({ ... }))` instead of reading `get()` beforehand. For multi-step async flows, serialize mutations through a lightweight promise queue.',
+      'Avoid reading `get()` before an `await` and then calling `set(...)`. Use the updater form `set((prev) => ...)` so Zustand applies each patch against the latest committed state.',
+      'Switch to functional updates `set((s) => ({ ...s, ... }))` for atomic merges, and guard overlapping async calls with an `AbortController` or per-key lock.',
+    ],
   },
   {
     title: 'Why does PostgreSQL skip a B-tree index on ILIKE queries and how to fix it?',
     body: 'We have a standard B-tree index on `users(email)` but case-insensitive `ILIKE \'%foo%\'` queries still trigger a sequential scan on 2M rows. What is the recommended indexing approach?',
-    solution:
-      'Standard B-tree indexes cannot accelerate leading-wildcard `ILIKE` queries. Enable `pg_trgm` and create a GIN trigram index:\n\n```sql\nCREATE EXTENSION IF NOT EXISTS pg_trgm;\nCREATE INDEX idx_users_email_trgm ON users USING gin (email gin_trgm_ops);\n```\n\nFor prefix-only case-insensitive lookups, `LOWER(email) text_pattern_ops` works without extra extensions.',
+    solutions: [
+      'Standard B-tree indexes cannot accelerate leading-wildcard `ILIKE` queries. Enable `pg_trgm` and create a GIN trigram index (`USING gin (email gin_trgm_ops)`).',
+      'Leading `%` wildcards bypass B-tree ordering. Install `pg_trgm` (`CREATE EXTENSION IF NOT EXISTS pg_trgm`) and index the column with `gin_trgm_ops` for fast substring matches.',
+      'For substring `ILIKE` searches, switch to a `pg_trgm` GIN index. If you only need prefix matches (`foo%`), a functional `LOWER(email) text_pattern_ops` B-tree index works without extensions.',
+    ],
   },
   {
     title: 'Best practice for graceful shutdown of Node.js HTTP servers in containers?',
     body: 'During rolling deployments on Kubernetes/Docker, in-flight requests occasionally fail with 502s when SIGTERM arrives. How should connection draining be wired?',
-    solution:
-      'Listen for `SIGTERM`, call `server.close()` immediately to stop accepting new connections while letting active requests finish, close DB pools inside the `close` callback, and set a hard timeout just below the orchestrator grace period (e.g., 25s for a 30s terminationGracePeriodSeconds).',
+    solutions: [
+      'Listen for `SIGTERM`, call `server.close()` immediately to stop accepting new connections while finishing in-flight requests, close DB pools in the callback, and set a hard exit timer just under the pod grace period.',
+      'Trap `SIGTERM`, mark your `/health` readiness probe unhealthy so the load balancer stops routing traffic, then drain `server.close()` and close database pools cleanly.',
+      'In containerized Node services, call `server.close()` on `SIGTERM` (plus close idle keep-alive sockets if needed) and add a 25s fallback `process.exit(1)` below Kubernetes’s 30s termination grace period.',
+    ],
   },
   {
     title: 'When should CSS `content-visibility: auto` be used for long lists vs virtualization?',
     body: 'For a feed with 300–500 variable-height cards, is `content-visibility: auto` enough or is DOM virtualization still necessary?',
-    solution:
-      'Up to ~500 medium cards, `content-visibility: auto` paired with `contain-intrinsic-size` skips layout and paint for offscreen items with zero JS overhead. Beyond ~1,000+ interactive nodes or heavy event listeners, windowing/virtualization is still better for memory and input latency.',
+    solutions: [
+      'Up to ~500 medium cards, `content-visibility: auto` paired with `contain-intrinsic-size` skips layout and paint for offscreen items with zero JS overhead. Beyond ~1,000+ interactive nodes, virtualization is still better.',
+      'For 300–500 items, `content-visibility: auto` + `contain-intrinsic-size` usually solves rendering lag without virtualization complexity. Only reach for windowing when DOM node count hurts memory.',
+      'Use `content-visibility: auto` first for variable-height feeds under ~500 cards — it avoids scroll-jump math completely while cutting offscreen paint cost.',
+    ],
   },
   {
     title: 'How to safely rotate JWT refresh tokens without breaking concurrent tabs?',
     body: 'With refresh token rotation enabled, two open browser tabs sometimes fire `/refresh` simultaneously, causing the second request to trigger reuse detection and log the user out.',
-    solution:
-      'Use a short grace window (e.g. 5–10 seconds) on the server for the previous refresh token hash, or coordinate refresh calls on the client using `navigator.locks.request("auth_refresh", ...)` so only one tab refreshes at a time.',
+    solutions: [
+      'Add a short 5–10s grace window on the server for the previous refresh token hash, or coordinate refreshes on the client with `navigator.locks.request("auth_refresh", ...)` so only one tab rotates at a time.',
+      'Use the Web Locks API (`navigator.locks.request`) on the client to serialize `/refresh` calls across tabs, and keep a brief leeway window on the backend for concurrent retries.',
+      'Broadcast the new token across tabs via `BroadcastChannel` or `storage` events after acquiring a `navigator.locks` lock so two tabs never race the same refresh token.',
+    ],
   },
   {
     title: 'Why do GitHub Actions matrix jobs re-download dependencies despite `actions/cache`?',
     body: 'Our CI workflow uses `actions/cache@v4` with `hashFiles("package-lock.json")`, yet matrix OS runners occasionally miss the cache. What causes this?',
-    solution:
-      'Include `${{ runner.os }}-${{ matrix.node }}` in the cache key prefix and verify that cache writes happen on the default branch (`main`) since PRs cannot share caches created on other feature branches.',
+    solutions: [
+      'Include `${{ runner.os }}-${{ matrix.node }}` in the cache key prefix and remember that caches created on feature branches are isolated from other branches until `main` writes a baseline cache.',
+      'Make sure the cache key scopes by `runner.os` and Node version, and seed the cache from `main` — PR branches can read `main` caches but cannot share caches with unrelated PRs.',
+      'Check two things: scope the key with `runner.os` so Linux/Windows runners don’t collide, and ensure `main` has at least one successful run to populate the base cache.',
+    ],
   },
   {
     title: 'How to avoid hydration mismatches with `localStorage` state in React?',
     body: 'Reading `localStorage` inside `useState` causes SSR/CSR mismatch warnings. What is the cleanest pattern without a visible flash?',
-    solution:
-      'Initialize state with a deterministic default on both server and first client render, hydrate inside `useEffect` (or `useSyncExternalStore` with `getServerSnapshot`), and apply any critical pre-paint styling via a small synchronous inline script in `<head>`.',
+    solutions: [
+      'Initialize state with a deterministic default on both server and first client render, hydrate in `useEffect` (or `useSyncExternalStore` with `getServerSnapshot`), and apply pre-paint theme styles via a tiny inline `<head>` script.',
+      'Never read `localStorage` during the initial render pass. Use `useSyncExternalStore` (with a safe `getServerSnapshot`) or `useEffect` after mount, and handle critical background colors in `index.html` `<head>`.',
+      'Keep the first client render identical to the SSR HTML, then sync `localStorage` in `useEffect`. For theme/dark mode, set `document.documentElement` styles synchronously in `<head>` before React mounts.',
+    ],
   },
   {
     title: 'How to structure idempotency keys for webhook and payment APIs?',
     body: 'Clients occasionally retry POST mutations on flaky mobile networks. How should idempotency keys be stored and scoped?',
-    solution:
-      'Accept an `Idempotency-Key` header (UUIDv4), store `(tenant_id, endpoint, key) -> { request_hash, status, response_body }` with a 24h TTL, return `409/422` if the same key is reused with a different payload hash, and replay the stored response on exact retries.',
+    solutions: [
+      'Accept an `Idempotency-Key` header (UUIDv4), store `(tenant_id, endpoint, key) -> { request_hash, status, response_body }` with a 24h TTL, return `409/422` if the payload hash differs, and replay the stored response on retries.',
+      'Scope idempotency records by `(user_or_tenant, route, key)` in Redis/DB, verify the request body SHA-256 matches on retry, and return the cached status + body without re-executing side effects.',
+      'Require a client-generated UUID in `Idempotency-Key`, persist the response alongside a hash of the request payload, and reject mismatched payload reuse with `422`.',
+    ],
   },
   {
     title: 'How does `satisfies` in TypeScript differ from `: Type` annotations?',
@@ -1186,62 +1222,25 @@ const ANSWER_CLOSERS = [
   '\n\nThat should keep it predictable in production.',
 ];
 
-function deterministicVariedGalaxy(base: { title: string; body: string; solution: string }) {
-  const qCloser = QUESTION_CLOSERS[Math.floor(Math.random() * QUESTION_CLOSERS.length)];
-  const aOpener = ANSWER_OPENERS[Math.floor(Math.random() * ANSWER_OPENERS.length)];
-  const aCloser = ANSWER_CLOSERS[Math.floor(Math.random() * ANSWER_CLOSERS.length)];
-  return {
-    title: base.title,
-    body: `${base.body}\n\n${qCloser}`,
-    solution: `${aOpener}${base.solution}${aCloser}`.trim(),
-  };
-}
-
-async function variedGalaxyContent(base: {
+function pickVariedGalaxyContent(base: GalaxyQuestionItem): {
   title: string;
   body: string;
   solution: string;
-}): Promise<{ title: string; body: string; solution: string }> {
-  const apiKey = (process.env.GOOGLE_API_KEY || process.env.GEMINI_API_KEY || '').trim();
-  if (!apiKey) {
-    return deterministicVariedGalaxy(base);
-  }
+} {
+  const qCloser = QUESTION_CLOSERS[Math.floor(Math.random() * QUESTION_CLOSERS.length)];
+  const aOpener = ANSWER_OPENERS[Math.floor(Math.random() * ANSWER_OPENERS.length)];
+  const aCloser = ANSWER_CLOSERS[Math.floor(Math.random() * ANSWER_CLOSERS.length)];
 
-  try {
-    const genAI = new GoogleGenerativeAI(apiKey);
-    const model = genAI.getGenerativeModel({ model: 'gemini-2.0-flash' });
-    const prompt = `Rewrite this GitHub Discussions Q&A so the wording is fresh, natural, and conversational like a real software engineer, while keeping the technical meaning and any code snippets accurate. Return ONLY valid JSON with keys "title", "body", and "solution" (no markdown fences).
+  const baseSolution =
+    Array.isArray(base.solutions) && base.solutions.length > 0
+      ? base.solutions[Math.floor(Math.random() * base.solutions.length)]
+      : base.solution || '';
 
-Title: ${base.title}
-Body: ${base.body}
-Solution: ${base.solution}`;
-
-    const timeoutPromise = new Promise<null>((resolve) => setTimeout(() => resolve(null), 3500));
-    const genPromise = model.generateContent(prompt).then((r) => r.response.text()).catch(() => null);
-    const raw = await Promise.race([genPromise, timeoutPromise]);
-
-    if (!raw) return deterministicVariedGalaxy(base);
-    const cleaned = raw.replace(/^```json\s*/i, '').replace(/```$/i, '').trim();
-    const parsed = JSON.parse(cleaned);
-    if (
-      typeof parsed?.title === 'string' &&
-      parsed.title.length > 10 &&
-      typeof parsed?.body === 'string' &&
-      parsed.body.length > 20 &&
-      typeof parsed?.solution === 'string' &&
-      parsed.solution.length > 20
-    ) {
-      return {
-        title: parsed.title.trim(),
-        body: parsed.body.trim(),
-        solution: parsed.solution.trim(),
-      };
-    }
-  } catch {
-    // Fall back silently to deterministic variation
-  }
-
-  return deterministicVariedGalaxy(base);
+  return {
+    title: base.title,
+    body: `${base.body}\n\n${qCloser}`,
+    solution: `${aOpener}${baseSolution}${aCloser}`.trim(),
+  };
 }
 
 async function handleCreateGalaxyDiscussion(req: VercelRequest, res: VercelResponse) {
@@ -1262,7 +1261,7 @@ async function handleCreateGalaxyDiscussion(req: VercelRequest, res: VercelRespo
   const hub = getCommunityHubConfig();
   const randomOffset = Math.floor(Math.random() * GALAXY_QUESTION_POOL.length);
   const selected = GALAXY_QUESTION_POOL[(Number(topicIndex) + randomOffset) % GALAXY_QUESTION_POOL.length];
-  const varied = await variedGalaxyContent(selected);
+  const varied = pickVariedGalaxyContent(selected);
   const discussionTitle = varied.title;
 
   let lastErr: { status: number; message: string } = {
