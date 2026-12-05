@@ -1,4 +1,5 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
+import crypto from 'crypto';
 import admin from 'firebase-admin';
 import { getFirestore } from 'firebase-admin/firestore';
 import { Resend } from 'resend';
@@ -1455,7 +1456,35 @@ async function handleMarkGalaxyAnswer(req: VercelRequest, res: VercelResponse) {
   });
 }
 
-async function handleProcessPending(_req: VercelRequest, res: VercelResponse) {
+function isCronAuthorized(req: VercelRequest): boolean {
+  const expected = (process.env.GITGLOW_CRON_SECRET || process.env.CRON_SECRET || '').trim();
+  const isProd = process.env.VERCEL_ENV === 'production' || process.env.NODE_ENV === 'production';
+
+  if (!expected) {
+    return !isProd;
+  }
+
+  const querySecret = Array.isArray(req.query.secret) ? req.query.secret[0] : req.query.secret;
+  const headerSecret = Array.isArray(req.headers['x-cron-secret'])
+    ? req.headers['x-cron-secret'][0]
+    : req.headers['x-cron-secret'];
+  const authHeader = Array.isArray(req.headers.authorization)
+    ? req.headers.authorization[0]
+    : req.headers.authorization;
+  const bearerSecret = authHeader?.startsWith('Bearer ') ? authHeader.slice(7).trim() : '';
+
+  const provided = String(headerSecret || bearerSecret || querySecret || '').trim();
+  if (!provided || provided.length !== expected.length) {
+    return false;
+  }
+
+  return crypto.timingSafeEqual(Buffer.from(provided), Buffer.from(expected));
+}
+
+async function handleProcessPending(req: VercelRequest, res: VercelResponse) {
+  if (!isCronAuthorized(req)) {
+    return res.status(401).json({ error: 'Unauthorized cron request' });
+  }
   const summary = await processDueGalaxyAnswers(10);
   return res.status(200).json({ ok: true, ...summary });
 }
