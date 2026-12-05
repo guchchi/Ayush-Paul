@@ -152,8 +152,14 @@ export const GitGlowHowItWorksPage: React.FC = () => {
             <span>3. Why Does GitGlow Need GitHub OAuth?</span>
           </h2>
           <p className="text-xs sm:text-sm text-[#8B949E] leading-relaxed">
-            GitHub does not allow third-party tools to create pull requests or close issues on your behalf without your explicit authorization. When you connect with GitHub, we request the standard <code className="text-[#D7FF36]">repo</code> scope.
+            GitHub does not allow OAuth apps to request single-repo access, so we must request the standard <code className="text-[#D7FF36]">repo</code> scope. However, GitGlow&apos;s code only ever touches <strong className="text-[#E6EDF3]">gitglow-sandbox</strong> and performs only these exact API actions:
           </p>
+          <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-[#8B949E]">
+            <li className="p-2.5 rounded-lg bg-[#0D1117] border border-[#30363D]">• Create / reuse <code className="text-[#E6EDF3]">gitglow-sandbox</code> repo</li>
+            <li className="p-2.5 rounded-lg bg-[#0D1117] border border-[#30363D]">• Open &amp; close a test issue (Quickdraw)</li>
+            <li className="p-2.5 rounded-lg bg-[#0D1117] border border-[#30363D]">• Create branch, commit &amp; merge PR (Pull Shark / YOLO / Pair)</li>
+            <li className="p-2.5 rounded-lg bg-[#0D1117] border border-[#30363D]">• Post Q&amp;A comment (Galaxy Brain)</li>
+          </ul>
           <div className="p-4 rounded-xl bg-[#0D1117] border border-[#30363D] text-xs text-[#8B949E] space-y-2">
             <div className="font-bold text-[#E6EDF3]">You have complete control:</div>
             <p>You can revoke GitGlow’s OAuth authorization in 1 click at any time through your official GitHub Settings:</p>

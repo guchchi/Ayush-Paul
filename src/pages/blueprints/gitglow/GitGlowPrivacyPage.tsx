@@ -60,6 +60,7 @@ export const GitGlowPrivacyPage: React.FC = () => {
               <li>• We <strong className="text-foreground">never</strong> ask for your GitHub password (standard GitHub OAuth only).</li>
               <li>• We <strong className="text-foreground">never</strong> sell, rent, or trade your data or tokens to third parties.</li>
               <li>• We <strong className="text-foreground">never</strong> touch your existing repositories, organizations, or private code.</li>
+              <li>• <strong className="text-foreground">OAuth Scope Note:</strong> Due to GitHub&apos;s OAuth limitations, we must request broad repository permissions (<code className="font-code text-xs">repo</code>). However, GitGlow&apos;s code only accesses the single sandbox repository (<code className="font-code text-primary">gitglow-sandbox</code>) it creates for you — we do not read, write, or store data from any other repository in your account.</li>
             </ul>
           </section>
 
