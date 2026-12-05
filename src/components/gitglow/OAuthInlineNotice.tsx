@@ -20,12 +20,18 @@ export const OAuthInlineNotice: React.FC<OAuthInlineNoticeProps> = ({
   const learnPath = isGitGlowHost ? '/learn' : '/blueprints/gitglow/learn';
 
   return (
-    <div className={cn('text-[11px] leading-relaxed text-muted-foreground', className)}>
+    <div
+      role="note"
+      className={cn(
+        'text-sm leading-relaxed text-[var(--text-muted,#95a0b3)] font-normal',
+        className
+      )}
+    >
       By connecting, you agree to our{' '}
       <Link
         to={privacyPath}
         onClick={onLinkClick}
-        className="text-foreground underline underline-offset-2 hover:text-primary"
+        className="text-[var(--primary,#d1f34d)] hover:underline underline-offset-2"
       >
         Privacy Policy
       </Link>
@@ -33,9 +39,9 @@ export const OAuthInlineNotice: React.FC<OAuthInlineNoticeProps> = ({
       <Link
         to={learnPath}
         onClick={onLinkClick}
-        className="text-primary hover:underline whitespace-nowrap"
+        className="text-[var(--primary,#d1f34d)] hover:underline underline-offset-2 whitespace-nowrap"
       >
-        Learn more →
+        Learn more
       </Link>
     </div>
   );

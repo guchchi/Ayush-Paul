@@ -465,7 +465,9 @@ export const BadgeEngineView: React.FC<BadgeEngineViewProps> = ({
 
       {/* Primary Button (Available state — sticky at bottom on mobile) */}
       {uiState === 'available' && (
-        <div className="space-y-2.5">
+        <div className="space-y-3">
+          {!connectedUser && <OAuthInlineNotice className="text-center px-1" />}
+
           <div className="fixed bottom-3 left-3 right-3 z-30 sm:static sm:z-auto">
             <button
               type="button"
@@ -483,8 +485,6 @@ export const BadgeEngineView: React.FC<BadgeEngineViewProps> = ({
               </span>
             </button>
           </div>
-
-          {!connectedUser && <OAuthInlineNotice className="text-center" />}
 
           <div className="flex justify-center">
             <button

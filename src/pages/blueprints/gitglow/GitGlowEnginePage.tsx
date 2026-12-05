@@ -147,6 +147,19 @@ export const GitGlowEnginePage: React.FC = () => {
     };
   }, [isAccountMenuOpen]);
 
+  const handleDirectConnect = async () => {
+    setIsConnectingGitHub(true);
+    try {
+      const user = await connectGitHubForGitGlow();
+      setConnectedUser(user);
+    } catch (err: any) {
+      console.error('[GitGlow Auth Error]', err);
+      alert(err.message || 'Failed to connect GitHub account.');
+    } finally {
+      setIsConnectingGitHub(false);
+    }
+  };
+
   const handleSwitchAccount = () => {
     setIsAccountMenuOpen(false);
     setIsSwitchModalOpen(true);
@@ -398,10 +411,11 @@ export const GitGlowEnginePage: React.FC = () => {
                 </div>
                 <button
                   type="button"
-                  onClick={handleSwitchAccount}
-                  className="hidden sm:inline-flex h-8 px-3 rounded-full bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 text-xs font-medium text-foreground items-center transition-colors cursor-pointer"
+                  onClick={handleDirectConnect}
+                  disabled={isConnectingGitHub}
+                  className="hidden sm:inline-flex h-8 px-3 rounded-full bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 text-xs font-medium text-foreground items-center transition-colors cursor-pointer disabled:opacity-50"
                 >
-                  Connect
+                  {isConnectingGitHub ? 'Connecting...' : 'Connect'}
                 </button>
               </div>
             )}
