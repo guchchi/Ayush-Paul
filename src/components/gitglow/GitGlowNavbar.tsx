@@ -1,6 +1,7 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { GitGlowLogo } from './GitGlowLogo';
+import { OAuthConnectPopover } from './OAuthConnectPopover';
 import { Github, Menu, X, ArrowRight, User } from 'lucide-react';
 
 interface GitGlowNavbarProps {
@@ -13,6 +14,10 @@ export const GitGlowNavbar: React.FC<GitGlowNavbarProps> = ({
   onConnectGitHub,
 }) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [desktopConnectOpen, setDesktopConnectOpen] = useState(false);
+  const [mobileConnectOpen, setMobileConnectOpen] = useState(false);
+  const desktopConnectRef = useRef<HTMLDivElement>(null);
+  const mobileConnectRef = useRef<HTMLDivElement>(null);
 
   return (
     <header className="w-full bg-[#0D1117] border-b border-[#30363D] relative z-40">
@@ -51,14 +56,27 @@ export const GitGlowNavbar: React.FC<GitGlowNavbarProps> = ({
               <span className="font-bold">@{connectedUser.username}</span>
             </div>
           ) : (
-            <button
-              type="button"
-              onClick={onConnectGitHub}
-              className="px-4 py-2 rounded-xl bg-[#161B22] hover:bg-[#21262D] border border-[#30363D] hover:border-[#D7FF36]/40 text-[#E6EDF3] font-bold text-xs flex items-center gap-2 transition-all cursor-pointer"
-            >
-              <Github className="w-4 h-4 text-[#D7FF36]" />
-              <span>Connect GitHub</span>
-            </button>
+            <div ref={desktopConnectRef} className="relative">
+              <button
+                type="button"
+                onClick={() => setDesktopConnectOpen((prev) => !prev)}
+                aria-expanded={desktopConnectOpen}
+                aria-haspopup="true"
+                className="px-4 py-2 rounded-xl bg-[#161B22] hover:bg-[#21262D] border border-[#30363D] hover:border-[#D7FF36]/40 text-[#E6EDF3] font-bold text-xs flex items-center gap-2 transition-all cursor-pointer"
+              >
+                <Github className="w-4 h-4 text-[#D7FF36]" />
+                <span>Connect GitHub</span>
+              </button>
+
+              <OAuthConnectPopover
+                open={desktopConnectOpen}
+                onClose={() => setDesktopConnectOpen(false)}
+                onConfirm={onConnectGitHub}
+                containerRef={desktopConnectRef}
+                placement="bottom"
+                align="right"
+              />
+            </div>
           )}
 
           <a
@@ -126,17 +144,31 @@ export const GitGlowNavbar: React.FC<GitGlowNavbarProps> = ({
                 Signed in as <span className="font-bold text-[#D7FF36]">@{connectedUser.username}</span>
               </div>
             ) : (
-              <button
-                type="button"
-                onClick={() => {
-                  setMobileMenuOpen(false);
-                  onConnectGitHub();
-                }}
-                className="w-full py-2.5 rounded-xl bg-[#21262D] text-[#E6EDF3] font-bold text-xs flex items-center justify-center gap-2"
-              >
-                <Github className="w-4 h-4 text-[#D7FF36]" />
-                <span>Connect GitHub</span>
-              </button>
+              <div ref={mobileConnectRef} className="relative">
+                <button
+                  type="button"
+                  onClick={() => setMobileConnectOpen((prev) => !prev)}
+                  aria-expanded={mobileConnectOpen}
+                  aria-haspopup="true"
+                  className="w-full py-2.5 rounded-xl bg-[#21262D] text-[#E6EDF3] font-bold text-xs flex items-center justify-center gap-2 cursor-pointer"
+                >
+                  <Github className="w-4 h-4 text-[#D7FF36]" />
+                  <span>Connect GitHub</span>
+                </button>
+
+                <OAuthConnectPopover
+                  open={mobileConnectOpen}
+                  onClose={() => setMobileConnectOpen(false)}
+                  onConfirm={async () => {
+                    setMobileMenuOpen(false);
+                    await onConnectGitHub();
+                  }}
+                  containerRef={mobileConnectRef}
+                  placement="top"
+                  align="center"
+                  onLinkClick={() => setMobileMenuOpen(false)}
+                />
+              </div>
             )}
           </div>
         </div>

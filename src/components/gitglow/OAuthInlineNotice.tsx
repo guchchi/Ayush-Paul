@@ -7,17 +7,24 @@ interface OAuthInlineNoticeProps {
   onLinkClick?: () => void;
 }
 
-export const OAuthInlineNotice: React.FC<OAuthInlineNoticeProps> = ({
-  className,
-  onLinkClick,
-}) => {
+export function getGitGlowLegalPaths() {
   const isGitGlowHost =
     typeof window !== 'undefined' &&
     (window.location.hostname === 'gitglow.in' ||
       window.location.hostname === 'www.gitglow.in');
 
-  const privacyPath = isGitGlowHost ? '/privacy' : '/blueprints/gitglow/privacy';
-  const learnPath = isGitGlowHost ? '/learn' : '/blueprints/gitglow/learn';
+  return {
+    isGitGlowHost,
+    privacyPath: isGitGlowHost ? '/privacy' : '/blueprints/gitglow/privacy',
+    learnPath: isGitGlowHost ? '/learn' : '/blueprints/gitglow/learn',
+  };
+}
+
+export const OAuthInlineNotice: React.FC<OAuthInlineNoticeProps> = ({
+  className,
+  onLinkClick,
+}) => {
+  const { privacyPath, learnPath } = getGitGlowLegalPaths();
 
   return (
     <div

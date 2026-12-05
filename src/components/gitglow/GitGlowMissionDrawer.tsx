@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { motion } from 'motion/react';
 import { useDialogAccessibility } from '../../lib/gitglow/use-dialog-a11y';
@@ -18,7 +18,7 @@ import {
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { GITHUB_BADGES } from '../../data/gitglow/github-badges';
-import { OAuthInlineNotice } from './OAuthInlineNotice';
+import { OAuthConnectPopover } from './OAuthConnectPopover';
 import { Badge } from '../ui/badge';
 
 interface GitGlowMissionDrawerProps {
@@ -93,19 +93,32 @@ export const GitGlowMissionDrawer: React.FC<GitGlowMissionDrawerProps> = ({
     };
   }, [isOpen, badgeId]);
 
+  const [isConnectPopoverOpen, setIsConnectPopoverOpen] = useState(false);
+  const connectBoxRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!isOpen) setIsConnectPopoverOpen(false);
+  }, [isOpen, badgeId]);
+
   // Handle ESC key
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
+      if (e.key === 'Escape' && !isConnectPopoverOpen) onClose();
     };
     if (isOpen) {
       window.addEventListener('keydown', handleKeyDown);
       return () => window.removeEventListener('keydown', handleKeyDown);
     }
-  }, [isOpen, onClose]);
+  }, [isOpen, isConnectPopoverOpen, onClose]);
 
   const drawerRef = useRef<HTMLDivElement>(null);
-  useDialogAccessibility(isOpen && Boolean(badgeId), drawerRef, onClose);
+  useDialogAccessibility(isOpen && Boolean(badgeId), drawerRef, () => {
+    if (isConnectPopoverOpen) {
+      setIsConnectPopoverOpen(false);
+      return;
+    }
+    onClose();
+  });
 
   if (!isOpen || !badgeId) return null;
 
@@ -298,16 +311,27 @@ export const GitGlowMissionDrawer: React.FC<GitGlowMissionDrawerProps> = ({
                 Action Completed! Waiting for GitHub indexing (hours to days).
               </Badge>
             ) : !isLoggedIn ? (
-              <div className="space-y-2">
+              <div ref={connectBoxRef} className="relative">
                 <button
                   type="button"
-                  onClick={onLogin}
+                  onClick={() => setIsConnectPopoverOpen((prev) => !prev)}
+                  aria-expanded={isConnectPopoverOpen}
+                  aria-haspopup="true"
                   className="w-full py-3.5 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground font-semibold text-sm transition-colors flex items-center justify-center gap-2 cursor-pointer shadow-xs"
                 >
                   <span>Connect GitHub to Claim</span>
                   <ArrowRight className="size-4" />
                 </button>
-                <OAuthInlineNotice className="text-center" onLinkClick={onClose} />
+
+                <OAuthConnectPopover
+                  open={isConnectPopoverOpen}
+                  onClose={() => setIsConnectPopoverOpen(false)}
+                  onConfirm={onLogin}
+                  containerRef={connectBoxRef}
+                  placement="top"
+                  align="center"
+                  onLinkClick={onClose}
+                />
               </div>
             ) : (
               <Link

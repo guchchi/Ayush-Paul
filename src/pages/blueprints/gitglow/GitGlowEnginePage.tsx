@@ -30,6 +30,7 @@ import { GITHUB_BADGES } from '../../../data/gitglow/github-badges';
 import { useGitGlowStore } from '../../../lib/gitglow/gitglow-store';
 import { connectGitHubForGitGlow, disconnectGitGlowSession } from '../../../lib/gitglow/gitglow-auth';
 import { SwitchAccountModal } from '../../../components/gitglow/SwitchAccountModal';
+import { OAuthConnectPopover } from '../../../components/gitglow/OAuthConnectPopover';
 import { BADGE_AUTOMATION_BLUEPRINTS } from '../../../lib/gitglow/gitglow-community-pr';
 import { BADGE_CURRICULUM } from '../../../data/gitglow/badge-curriculum';
 import { QuickdrawInteractiveSimulation } from './QuickdrawInteractiveSimulation';
@@ -86,6 +87,7 @@ export const GitGlowEnginePage: React.FC = () => {
   const [quickdrawRunTrigger, setQuickdrawRunTrigger] = useState<number>(0);
   const [quickdrawRunning, setQuickdrawRunning] = useState<boolean>(false);
   const [isAccountMenuOpen, setIsAccountMenuOpen] = useState<boolean>(false);
+  const [isHeaderConnectOpen, setIsHeaderConnectOpen] = useState<boolean>(false);
   const [isSwitchModalOpen, setIsSwitchModalOpen] = useState<boolean>(false);
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState<boolean>(() => {
     try {
@@ -96,6 +98,7 @@ export const GitGlowEnginePage: React.FC = () => {
   });
   const [isMobileCatalogOpen, setIsMobileCatalogOpen] = useState<boolean>(false);
   const accountMenuRef = React.useRef<HTMLDivElement>(null);
+  const headerConnectRef = React.useRef<HTMLDivElement>(null);
 
   const toggleSidebarCollapsed = () => {
     setIsSidebarCollapsed((prev) => {
@@ -409,14 +412,28 @@ export const GitGlowEnginePage: React.FC = () => {
                     className="bg-transparent border-none text-foreground font-medium focus:outline-none w-20 sm:w-24 text-base sm:text-xs placeholder:text-muted-foreground/60"
                   />
                 </div>
-                <button
-                  type="button"
-                  onClick={handleDirectConnect}
-                  disabled={isConnectingGitHub}
-                  className="hidden sm:inline-flex h-8 px-3 rounded-full bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 text-xs font-medium text-foreground items-center transition-colors cursor-pointer disabled:opacity-50"
-                >
-                  {isConnectingGitHub ? 'Connecting...' : 'Connect'}
-                </button>
+                <div ref={headerConnectRef} className="relative">
+                  <button
+                    type="button"
+                    onClick={() => setIsHeaderConnectOpen((prev) => !prev)}
+                    disabled={isConnectingGitHub}
+                    aria-expanded={isHeaderConnectOpen}
+                    aria-haspopup="true"
+                    className="hidden sm:inline-flex h-8 px-3 rounded-full bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 text-xs font-medium text-foreground items-center transition-colors cursor-pointer disabled:opacity-50"
+                  >
+                    {isConnectingGitHub ? 'Connecting...' : 'Connect'}
+                  </button>
+
+                  <OAuthConnectPopover
+                    open={isHeaderConnectOpen}
+                    onClose={() => setIsHeaderConnectOpen(false)}
+                    onConfirm={handleDirectConnect}
+                    containerRef={headerConnectRef}
+                    isConnecting={isConnectingGitHub}
+                    placement="bottom"
+                    align="right"
+                  />
+                </div>
               </div>
             )}
           </div>
@@ -758,7 +775,7 @@ export const GitGlowEnginePage: React.FC = () => {
               <BadgeEngineView
                 badge={activeBadge}
                 onOpenManualGuide={() => setShowLearnModal(true)}
-                onConnectGitHub={handleSwitchAccount}
+                onConnectGitHub={handleDirectConnect}
                 isConnecting={isConnectingGitHub}
               />
 

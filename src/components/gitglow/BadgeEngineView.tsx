@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useDialogAccessibility } from '../../lib/gitglow/use-dialog-a11y';
 import {
   Bell,
@@ -18,7 +18,7 @@ import { cn } from '../../lib/utils';
 import { GitHubBadge } from '../../data/gitglow/github-badges';
 import { useGitGlowStore } from '../../lib/gitglow/gitglow-store';
 import { BADGE_ENGINE_SPECS, runBadgeClaimJob } from '../../lib/gitglow/gitglow-job-runner';
-import { OAuthInlineNotice } from './OAuthInlineNotice';
+import { OAuthConnectPopover } from './OAuthConnectPopover';
 
 interface BadgeEngineViewProps {
   badge: GitHubBadge;
@@ -57,10 +57,16 @@ export const BadgeEngineView: React.FC<BadgeEngineViewProps> = ({
 
   const [showPermissionsModal, setShowPermissionsModal] = useState(false);
   const [copiedShare, setCopiedShare] = useState(false);
+  const [isConnectPopoverOpen, setIsConnectPopoverOpen] = useState(false);
   const permissionsModalRef = useRef<HTMLDivElement>(null);
+  const connectBoxRef = useRef<HTMLDivElement>(null);
   useDialogAccessibility(showPermissionsModal, permissionsModalRef, () =>
     setShowPermissionsModal(false)
   );
+
+  useEffect(() => {
+    setIsConnectPopoverOpen(false);
+  }, [badge.id, connectedUser]);
 
   const spec = BADGE_ENGINE_SPECS[badge.id] || {
     id: badge.id,
@@ -148,7 +154,7 @@ export const BadgeEngineView: React.FC<BadgeEngineViewProps> = ({
 
   const handlePrimaryClick = () => {
     if (!connectedUser) {
-      onConnectGitHub();
+      setIsConnectPopoverOpen((prev) => !prev);
       return;
     }
     void runBadgeClaimJob(badge.id);
@@ -465,25 +471,39 @@ export const BadgeEngineView: React.FC<BadgeEngineViewProps> = ({
 
       {/* Primary Button (Available state — sticky at bottom on mobile) */}
       {uiState === 'available' && (
-        <div className="space-y-3">
-          {!connectedUser && <OAuthInlineNotice className="text-center px-1" />}
-
+        <div className="flex flex-col gap-3">
           <div className="fixed bottom-3 left-3 right-3 z-30 sm:static sm:z-auto">
-            <button
-              type="button"
-              onClick={handlePrimaryClick}
-              disabled={isConnecting}
-              className="w-full h-12 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground text-sm font-bold inline-flex items-center justify-center gap-2 transition-all cursor-pointer shadow-[0_8px_30px_rgba(209,243,77,0.28)] disabled:opacity-50"
-            >
-              <Zap size={15} />
-              <span>
-                {isConnecting
-                  ? 'Connecting GitHub…'
-                  : connectedUser
-                  ? 'Claim with 1-Click Bot'
-                  : 'Connect GitHub & Claim with 1-Click Bot'}
-              </span>
-            </button>
+            <div ref={connectBoxRef} className="relative">
+              <button
+                type="button"
+                onClick={handlePrimaryClick}
+                disabled={isConnecting}
+                aria-expanded={!connectedUser ? isConnectPopoverOpen : undefined}
+                aria-haspopup={!connectedUser ? 'true' : undefined}
+                className="w-full h-12 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground text-sm font-bold inline-flex items-center justify-center gap-2 transition-all cursor-pointer shadow-[0_8px_30px_rgba(209,243,77,0.28)] disabled:opacity-50"
+              >
+                <Zap size={15} />
+                <span>
+                  {isConnecting
+                    ? 'Connecting GitHub…'
+                    : connectedUser
+                    ? 'Claim with 1-Click Bot'
+                    : 'Connect GitHub & Claim with 1-Click Bot'}
+                </span>
+              </button>
+
+              {!connectedUser && (
+                <OAuthConnectPopover
+                  open={isConnectPopoverOpen}
+                  onClose={() => setIsConnectPopoverOpen(false)}
+                  onConfirm={onConnectGitHub}
+                  containerRef={connectBoxRef}
+                  isConnecting={isConnecting}
+                  placement="top"
+                  align="center"
+                />
+              )}
+            </div>
           </div>
 
           <div className="flex justify-center">
