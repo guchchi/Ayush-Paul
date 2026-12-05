@@ -416,202 +416,362 @@ const GALAXY_QUESTION_POOL: GalaxyQuestionItem[] = [
   {
     title: 'How does `satisfies` in TypeScript differ from `: Type` annotations?',
     body: 'When defining config maps or theme objects, when should `satisfies` be preferred over explicit type annotations?',
-    solution: 'Use `satisfies` when you want compile-time validation against a contract while preserving the narrowest literal types of the object properties.',
+    solutions: [
+      'Use `satisfies` when you want compile-time validation against a contract while preserving the narrowest literal types of the object properties.',
+      '`: Type` widens properties to the annotated type, whereas `satisfies Type` checks compatibility without losing exact literal keys or union inference.',
+      'Prefer `satisfies` for config objects where autocomplete and downstream type narrowing need the exact literal values rather than a broad interface.',
+    ],
   },
   {
     title: 'Best way to debounce search inputs in React without stale closures?',
     body: 'Using `setTimeout` inside `useEffect` sometimes fires with old filter state. How do you keep debounced queries clean?',
-    solution: 'Store the debounced query in state via `useEffect` cleanup (`clearTimeout`), and pass the debounced value directly into your data-fetching key.',
+    solutions: [
+      'Store the debounced query in state via `useEffect` cleanup (`clearTimeout`), and pass the debounced value directly into your data-fetching key.',
+      'Keep raw `input` and `debouncedInput` separate: update `debouncedInput` inside a `useEffect` with `clearTimeout` cleanup so effects only depend on `debouncedInput`.',
+      'Avoid mutating a shared timer ref with stale state; let `useEffect` schedule and cancel the timeout cleanly whenever `query` changes.',
+    ],
   },
   {
     title: 'How to avoid N+1 queries in GraphQL resolvers without heavy frameworks?',
     body: 'Nested list fields are triggering dozens of identical SQL queries per request. What is the lightest fix?',
-    solution: 'Batch child IDs per request tick using DataLoader (or a request-scoped Map cache) and resolve with a single `WHERE id = ANY($1)` query.',
+    solutions: [
+      'Batch child IDs per request tick using DataLoader (or a request-scoped Map cache) and resolve with a single `WHERE id = ANY($1)` query.',
+      'Create a per-request DataLoader instance in your GraphQL context so all `user(id)` resolver calls within one tick coalesce into a single batched SQL lookup.',
+      'Collect parent IDs at the field-resolver level with a microtask batcher and run one `IN (...)` / `ANY($1)` query instead of firing one query per row.',
+    ],
   },
   {
     title: 'Why do Docker builds invalidate `npm ci` cache when editing README.md?',
     body: 'Even a documentation edit forces our container build to reinstall all npm dependencies.',
-    solution: 'Copy `package.json` and `package-lock.json` first, run `npm ci`, and only then `COPY . .` so source/doc edits never bust the dependency layer.',
+    solutions: [
+      'Copy `package.json` and `package-lock.json` first, run `npm ci`, and only then `COPY . .` so source/doc edits never bust the dependency layer.',
+      'Separate dependency installation from source copying in your `Dockerfile` — `COPY package*.json ./` + `RUN npm ci` before `COPY . .`.',
+      'Also add `README.md` and `.git` to `.dockerignore` and copy lockfiles before app source so Docker reuses the cached `node_modules` layer.',
+    ],
   },
   {
     title: 'How to safely handle `JSON.parse` on untrusted localStorage data?',
     body: 'Corrupted or schema-migrated `localStorage` entries occasionally throw on startup and crash the app.',
-    solution: 'Wrap `JSON.parse` in `try/catch`, validate required fields (or parse with Zod), and fall back to a clean default state on mismatch.',
+    solutions: [
+      'Wrap `JSON.parse` in `try/catch`, validate required fields (or parse with Zod), and fall back to a clean default state on mismatch.',
+      'Never trust `localStorage.getItem` directly — parse inside `try/catch`, check shape/version, and reset corrupted keys to safe defaults.',
+      'Use a small `safeJsonParse(raw, fallback)` helper with runtime schema validation so malformed browser storage never crashes hydration.',
+    ],
   },
   {
     title: 'Difference between `AbortController` and `Promise.race` for fetch timeouts?',
     body: 'Using `Promise.race` leaves the underlying HTTP connection open after timeout. How do we cancel it properly?',
-    solution: 'Pass `AbortSignal.timeout(ms)` (or an `AbortController` signal) directly to `fetch(url, { signal })` so the browser/runtime aborts the socket.',
+    solutions: [
+      'Pass `AbortSignal.timeout(ms)` (or an `AbortController` signal) directly to `fetch(url, { signal })` so the browser/runtime aborts the socket.',
+      '`Promise.race` only ignores the result; `AbortController` / `AbortSignal.timeout(ms)` actually cancels the underlying network request and frees resources.',
+      'Always wire `signal: AbortSignal.timeout(5000)` into `fetch` options so timed-out requests don’t keep sockets open in the background.',
+    ],
   },
   {
     title: 'How to type exhaustive `switch` statements over discriminated unions in TS?',
     body: 'When adding a new union member, we want TypeScript to fail the build at every unhandled `switch`.',
-    solution: 'Assign the `default` branch to `const _exhaustive: never = value;` so any unhandled variant triggers a compile error.',
+    solutions: [
+      'Assign the `default` branch to `const _exhaustive: never = value;` so any unhandled variant triggers a compile error.',
+      'Add a `default: { const check: never = action; return check; }` guard — TypeScript will immediately flag any missing union case.',
+      'Use a tiny `assertNever(x: never): never` helper in the `default` case so adding a new union member breaks the build until handled.',
+    ],
   },
   {
     title: 'When to use `useTransition` vs `useDeferredValue` in React 18/19?',
     body: 'Filtering a large table feels sluggish on keystrokes. Which hook fits better when we own the state setter vs receiving a prop?',
-    solution: 'Use `useTransition` when wrapping your own `setState` update, and `useDeferredValue` when smoothing a value passed down as props.',
+    solutions: [
+      'Use `useTransition` when wrapping your own `setState` update, and `useDeferredValue` when smoothing a value passed down as props.',
+      'If you control the state setter, wrap the heavy update in `startTransition`; if you only receive a prop from a parent, derive a lagged copy with `useDeferredValue`.',
+      '`useTransition` marks a state transition you trigger as non-urgent, while `useDeferredValue` defers re-rendering an expensive subtree fed by an incoming value.',
+    ],
   },
   {
     title: 'How to prevent CORS preflight bottlenecks on high-traffic APIs?',
     body: 'Every `POST` from the web app triggers an extra `OPTIONS` preflight roundtrip.',
-    solution: 'Return `Access-Control-Max-Age: 86400` on `OPTIONS` responses so browsers cache the preflight approval for 24 hours.',
+    solutions: [
+      'Return `Access-Control-Max-Age: 86400` on `OPTIONS` responses so browsers cache the preflight approval for 24 hours.',
+      'Set `Access-Control-Max-Age` (e.g. `86400` seconds) on preflight responses, or serve API routes on the same origin to eliminate preflights altogether.',
+      'Cache CORS preflight responses with `Access-Control-Max-Age: 86400` so repeat `POST` calls skip the `OPTIONS` roundtrip.',
+    ],
   },
   {
     title: 'Why does `git rebase` sometimes create duplicate commits after a squash merge?',
     body: 'After merging a PR with squash, rebasing a stacked branch replays already-merged commits with conflicts.',
-    solution: 'Use `git rebase --onto main <old-base-sha> <branch>` to replay only the commits that belong to the stacked branch.',
+    solutions: [
+      'Use `git rebase --onto main <old-base-sha> <branch>` to replay only the commits that belong to the stacked branch.',
+      'Because squash-merge creates a brand-new commit SHA on `main`, `git rebase` doesn’t recognize the old commits — run `git rebase --onto main <old-parent> <branch>` instead.',
+      'Skip the already-squashed commits explicitly with `git rebase --onto origin/main <base-branch> <feature-branch>`.',
+    ],
   },
   {
     title: 'How to enforce CSP headers without breaking inline Vite/React styles?',
     body: 'Strict `style-src \'self\'` blocks third-party widget styles or dynamic motion transforms.',
-    solution: 'Prefer CSS classes/variables over inline style tags, use nonces for trusted inline scripts, and audit `connect-src` / `img-src` explicitly.',
+    solutions: [
+      'Prefer CSS classes/variables over inline style tags, use nonces for trusted inline scripts, and audit `connect-src` / `img-src` explicitly.',
+      'Move static styles into external CSS chunks, use CSP nonces for any required inline `<script>`, and keep `connect-src` restricted to known API origins.',
+      'Avoid `unsafe-eval` in production CSP, use CSS custom properties instead of injected `<style>` blocks, and whitelist only exact CDN/API domains.',
+    ],
   },
   {
     title: 'Best practice for indexing JSONB columns in PostgreSQL?',
     body: 'Queries using `@>` on a `metadata` JSONB column are slowing down as the table grows.',
-    solution: 'Create a GIN index (`CREATE INDEX idx_meta_gin ON events USING gin (metadata jsonb_path_ops);`) for fast containment queries.',
+    solutions: [
+      'Create a GIN index (`CREATE INDEX idx_meta_gin ON events USING gin (metadata jsonb_path_ops);`) for fast containment queries.',
+      'Use `gin (metadata jsonb_path_ops)` for `@>` containment filters — it’s smaller and faster than the default GIN operator class.',
+      'For frequent `@>` lookups on JSONB, add a GIN index with `jsonb_path_ops`; for a single hot key, an expression B-tree index on `(metadata->>\'key\')` is even leaner.',
+    ],
   },
   {
     title: 'How to handle timezone-safe date comparisons in JavaScript?',
     body: 'Comparing `new Date("2026-12-04")` with local midnight causes off-by-one day bugs across timezones.',
-    solution: 'Store and compare UTC ISO strings (`toISOString().slice(0, 10)`) for date-only keys, and format in the user timezone only at render time.',
+    solutions: [
+      'Store and compare UTC ISO strings (`toISOString().slice(0, 10)`) for date-only keys, and format in the user timezone only at render time.',
+      'Never mix `new Date("YYYY-MM-DD")` (parsed as UTC) with local `setHours(0,0,0,0)`. Compare `YYYY-MM-DD` strings in UTC and localize only in the UI.',
+      'Use UTC date keys (`new Date().toISOString().slice(0, 10)`) for backend buckets and daily limits so server and client never drift by a day.',
+    ],
   },
   {
     title: 'Why do Tailwind v4 arbitrary colors sometimes fail inside dynamic template strings?',
     body: 'Building class names like ``bg-[${color}]`` works in dev sometimes but disappears in production.',
-    solution: 'Never construct Tailwind classes dynamically; map variants to complete static class strings or bind CSS custom properties via `style`.',
+    solutions: [
+      'Never construct Tailwind classes dynamically; map variants to complete static class strings or bind CSS custom properties via `style`.',
+      'Tailwind’s static scanner only extracts full class literals from source files. Use a lookup object of complete classes or pass dynamic values via `style={{ color }}`.',
+      'Replace string interpolation like ``bg-[${c}]`` with a `Record<Variant, string>` map of full class names so Purge/Vite keeps them in production.',
+    ],
   },
   {
     title: 'How to detect memory leaks from uncleaned `EventSource` or `WebSocket` listeners?',
     body: 'Switching routes repeatedly increases heap usage steadily in Chrome DevTools.',
-    solution: 'Always return a cleanup function from `useEffect` that calls `ws.close()` / `removeEventListener` and removes pending timers.',
+    solutions: [
+      'Always return a cleanup function from `useEffect` that calls `ws.close()` / `removeEventListener` and removes pending timers.',
+      'Record a Heap Snapshot before and after 5 route transitions in DevTools; any retained `WebSocket` or `EventSource` points to a missing `useEffect` cleanup.',
+      'Tear down sockets, `AbortController`s, and `window` listeners in the `useEffect` return callback so unmounted routes don’t pin closures in memory.',
+    ],
   },
   {
     title: 'What is the cleanest way to validate environment variables at server startup?',
     body: 'Missing `.env` keys often fail silently until a specific endpoint is hit in production.',
-    solution: 'Parse `process.env` once at boot with a schema validator (like Zod) and fail fast with clear missing-key diagnostics.',
+    solutions: [
+      'Parse `process.env` once at boot with a schema validator (like Zod) and fail fast with clear missing-key diagnostics.',
+      'Centralize env parsing in a single `env.ts` module using `z.object(...)` so missing or malformed variables throw immediately on startup.',
+      'Validate required env vars at module init and log exact missing key names (never values) before accepting traffic.',
+    ],
   },
   {
     title: 'How to prevent double-submit on payment or mutation buttons?',
     body: 'Users on slow connections occasionally tap a submit button twice before the modal closes.',
-    solution: 'Disable the button immediately using a synchronous `useRef` lock (plus `isSubmitting` state) and enforce idempotency on the server.',
+    solutions: [
+      'Disable the button immediately using a synchronous `useRef` lock (plus `isSubmitting` state) and enforce idempotency on the server.',
+      'React state updates are async, so pair `disabled={isSubmitting}` with a synchronous `inFlightRef.current` guard and an idempotency key on the API.',
+      'Guard the click handler with a `useRef` boolean before awaiting anything, and deduplicate duplicate requests server-side.',
+    ],
   },
   {
     title: 'When should you use `Map` instead of a plain JS object `{}`?',
     body: 'For an in-memory cache with frequent insertions and deletions, is `Map` measurably better?',
-    solution: 'Yes — `Map` avoids prototype-key collisions (`__proto__`, `constructor`), preserves insertion order, has O(1) `.size`, and optimizes frequent deletes.',
+    solutions: [
+      'Yes — `Map` avoids prototype-key collisions (`__proto__`, `constructor`), preserves insertion order, has O(1) `.size`, and optimizes frequent deletes.',
+      'Use `Map` for dynamic key-value caches: it’s safer against prototype pollution, supports non-string keys, and handles frequent `set`/`delete` churn better than `{}`.',
+      'For caches or frequency counters with arbitrary user keys, `Map` prevents `toString`/`__proto__` bugs and gives O(1) `.size` lookups.',
+    ],
   },
   {
     title: 'How to keep Zustand `persist` migrations backwards-compatible?',
     body: 'Adding a new required nested field in a store update breaks users who have older localStorage snapshots.',
-    solution: 'Increment `version` in `persist` config and implement `migrate(persisted, version)` to backfill defaults for missing fields.',
+    solutions: [
+      'Increment `version` in `persist` config and implement `migrate(persisted, version)` to backfill defaults for missing fields.',
+      'Bump the `version` number in Zustand `persist` and write a `migrate` function that safely merges defaults for any keys added since the previous version.',
+      'Always provide defensive defaults in `migrate(state, version)` and `onRehydrateStorage` so returning users with older `localStorage` data never crash.',
+    ],
   },
   {
     title: 'How to debug `403` secondary rate limits from the GitHub REST API?',
     body: 'We are well below 5,000 req/hr, yet GitHub occasionally returns 403 secondary rate limit on concurrent writes.',
-    solution: 'Serialize mutating requests per token, add 500–1500ms jitter between writes, honor `Retry-After`, and always send a descriptive `User-Agent`.',
+    solutions: [
+      'Serialize mutating requests per token, add 500–1500ms jitter between writes, honor `Retry-After`, and always send a descriptive `User-Agent`.',
+      'Secondary rate limits trigger on concurrent bursts rather than hourly quota. Add short jitter between `POST`/`PUT` calls and trip a cooldown when `403`/`429` appears.',
+      'Avoid parallelizing write mutations on the same token; queue them sequentially with 500–1500ms spacing and respect `Retry-After` headers.',
+    ],
   },
   {
     title: 'How to split large vendor chunks in Vite without circular dependency warnings?',
     body: 'A single 2MB bundle slows down initial mobile load. How should `manualChunks` be structured?',
-    solution: 'Use route-level `React.lazy()` for heavy pages/modals first (e.g., PDF/canvas libs) before tuning `manualChunks` for stable vendor libs.',
+    solutions: [
+      'Use route-level `React.lazy()` for heavy pages/modals first (e.g., PDF/canvas libs) before tuning `manualChunks` for stable vendor libs.',
+      'Lazy-load heavy admin/editor routes with `React.lazy()` first; that cuts initial mobile JS far more safely than aggressive `manualChunks` splitting.',
+      'Keep `manualChunks` simple (e.g., `react`, `firebase`) and split heavy feature modules at the router boundary with dynamic `import()`.',
+    ],
   },
   {
     title: 'Best way to test webhook signature verification locally?',
     body: 'Stripe/GitHub webhooks fail signature checks when body parsers pre-parse JSON.',
-    solution: 'Read the raw `Buffer` before `JSON.parse`, verify HMAC with `crypto.timingSafeEqual`, and use the provider CLI to forward signed test events.',
+    solutions: [
+      'Read the raw `Buffer` before `JSON.parse`, verify HMAC with `crypto.timingSafeEqual`, and use the provider CLI to forward signed test events.',
+      'Ensure your webhook route reads the raw unparsed body stream — any whitespace/key-order change from `JSON.stringify` breaks HMAC verification.',
+      'Use `crypto.timingSafeEqual` against the raw request `Buffer` and forward real signed test payloads via the provider’s local CLI.',
+    ],
   },
   {
     title: 'How to prevent layout shift (CLS) when loading custom web fonts?',
     body: 'Text visibly jumps when `Inter` or `Space Grotesk` finishes downloading.',
-    solution: 'Self-host WOFF2 subsets (`@fontsource`), use `font-display: swap`, and preload critical weights in `<head>`.',
+    solutions: [
+      'Self-host WOFF2 subsets (`@fontsource`), use `font-display: swap`, and preload critical weights in `<head>`.',
+      'Bundle only needed WOFF2 weights via `@fontsource`, set `font-display: swap`, and keep fallback font metrics close to your web font.',
+      'Preload your primary above-the-fold WOFF2 font in `index.html` so it arrives before first paint and avoids CLS.',
+    ],
   },
   {
     title: 'How to safely run Firestore transactions for atomic counters?',
     body: 'Two concurrent API requests reading and incrementing a counter occasionally overwrite each other.',
-    solution: 'Use `db.runTransaction` (reading inside `tx.get` and writing via `tx.set`/`tx.update`) or `FieldValue.increment(1)`.',
+    solutions: [
+      'Use `db.runTransaction` (reading inside `tx.get` and writing via `tx.set`/`tx.update`) or `FieldValue.increment(1)`.',
+      'Never do `getDoc` followed by `setDoc` outside a transaction — wrap both inside `db.runTransaction` so Firestore retries on contention.',
+      'For simple counters, `FieldValue.increment(1)` is atomic; for cap checks + increment together, use `db.runTransaction`.',
+    ],
   },
   {
     title: 'Why does `structuredClone` fail on objects containing functions or DOM nodes?',
     body: 'Calling `structuredClone(state)` throws `DataCloneError` on certain React/browser objects.',
-    solution: '`structuredClone` only supports serializable data; clone only plain data slices or strip non-serializable refs before cloning.',
+    solutions: [
+      '`structuredClone` only supports serializable data; clone only plain data slices or strip non-serializable refs before cloning.',
+      'Functions, Symbols, and DOM elements are not structured-cloneable — keep them out of state objects you pass to `structuredClone`.',
+      'Only pass plain JSON-like data (plus `Date`/`Map`/`Set`) to `structuredClone`, or copy state slices explicitly with object spread.',
+    ],
   },
   {
     title: 'How to keep mobile touch targets accessible without bloating desktop UI?',
     body: 'Icon buttons look great at 28px on desktop but are hard to tap on mobile.',
-    solution: 'Use responsive sizing (`h-11 sm:h-8`) or expand the hit area with padding while keeping the inner icon compact.',
+    solutions: [
+      'Use responsive sizing (`h-11 sm:h-8`) or expand the hit area with padding while keeping the inner icon compact.',
+      'Apply `min-h-[44px] sm:min-h-0` on mobile interactive controls so touch targets meet WCAG guidelines while desktop stays compact.',
+      'Keep the visual icon 16px, but give the `<button>` `h-11 sm:h-8` padding on small viewports for comfortable tapping.',
+    ],
   },
   {
     title: 'What causes `ERR_MODULE_NOT_FOUND` in Vercel Serverless Functions with ESM?',
     body: 'Code runs locally under `tsx`, but crashes in Vercel production with `FUNCTION_INVOCATION_FAILED`.',
-    solution: 'In `"type": "module"` projects, avoid extensionless cross-directory `.ts` imports in `api/` or include explicit `.js` extensions / self-contained handlers.',
+    solutions: [
+      'In `"type": "module"` projects, avoid extensionless cross-directory `.ts` imports in `api/` or include explicit `.js` extensions / self-contained handlers.',
+      'Vercel’s Node ESM runtime requires explicit extensions or self-contained `api/` files — `tsx` resolves extensionless `.ts` imports locally, masking the issue.',
+      'Keep serverless handlers in `api/` self-contained (or use explicit `.js` import specifiers) when `package.json` sets `"type": "module"`.',
+    ],
   },
   {
     title: 'How to prevent `useEffect` infinite loops when passing callback props?',
     body: 'Adding a parent callback to a `useEffect` dependency array re-runs the effect on every render.',
-    solution: 'Wrap the callback in `useCallback` at the source, or store the latest callback in a `useRef` if the effect should only run on mount.',
+    solutions: [
+      'Wrap the callback in `useCallback` at the source, or store the latest callback in a `useRef` if the effect should only run on mount.',
+      'Memoize the parent handler with `useCallback`, or keep a `callbackRef.current = onChange` inside the child so the effect doesn’t re-fire.',
+      'If the effect only needs to run once on mount, store the latest prop callback in a `useRef` instead of putting it in the dependency array.',
+    ],
   },
   {
     title: 'How to design a clean circuit breaker for flaky third-party APIs?',
     body: 'When an upstream API goes down, retrying every request wastes latency and quota.',
-    solution: 'Track failure timestamps/codes (`401/429/5xx`), open the circuit for a cooldown window (e.g., 15 min), and immediately return a graceful fallback.',
+    solutions: [
+      'Track failure timestamps/codes (`401/429/5xx`), open the circuit for a cooldown window (e.g., 15 min), and immediately return a graceful fallback.',
+      'Store a `cooldownUntil` timestamp on upstream `401`/`429` errors; while active, short-circuit immediately to your fallback UI instead of hammering the API.',
+      'Combine per-endpoint cooldowns with automatic failover to a secondary provider or guided manual mode so users never see raw 500s.',
+    ],
   },
   {
     title: 'How to handle `SameSite` and OAuth popup flows across custom domains?',
     body: 'Logging in on `www.example.com` does not carry over to `example.com`.',
-    solution: 'Pick one canonical domain with a 301 redirect and register both apex and `www` in your OAuth provider / Firebase Authorized Domains.',
+    solutions: [
+      'Pick one canonical domain with a 301 redirect and register both apex and `www` in your OAuth provider / Firebase Authorized Domains.',
+      '`localStorage` and IndexedDB are strictly per-origin (`www` != apex). Redirect one to the other with a 301 so auth state always lives on one host.',
+      'Enforce a single canonical host (e.g., `www` → apex) and add both origins to Firebase Authorized Domains during transition.',
+    ],
   },
   {
     title: 'Why is `crypto.randomUUID()` preferred over `Math.random()` for IDs?',
     body: 'Using `Math.random().toString(36)` occasionally collides under concurrent serverless bursts.',
-    solution: '`crypto.randomUUID()` uses a CSPRNG (122 bits of entropy) and is natively available in Node 19+ and modern browsers.',
+    solutions: [
+      '`crypto.randomUUID()` uses a CSPRNG (122 bits of entropy) and is natively available in Node 19+ and modern browsers.',
+      '`Math.random()` isn’t cryptographically random and has a small state space; `crypto.randomUUID()` is built-in, fast, and collision-resistant.',
+      'Use `crypto.randomUUID()` for request/correlation IDs — zero dependencies and safe under high concurrency.',
+    ],
   },
   {
     title: 'How to optimize `Promise.all` when only some tasks are allowed to fail?',
     body: 'One failing cleanup API call aborts the whole `Promise.all` batch.',
-    solution: 'Use `Promise.allSettled` for non-critical cleanup tasks so every item runs independently without failing the main request.',
+    solutions: [
+      'Use `Promise.allSettled` for non-critical cleanup tasks so every item runs independently without failing the main request.',
+      '`Promise.all` short-circuits on the first rejection; switch to `Promise.allSettled` when you want best-effort execution across all items.',
+      'Wrap non-fatal side effects in `Promise.allSettled` and inspect `status === "rejected"` only for logging.',
+    ],
   },
   {
     title: 'How to prevent Open Redirect vulnerabilities in `redirect` query params?',
     body: 'An auth callback reads `?next=...` and redirects after login.',
-    solution: 'Validate that `next` starts with a single `/` (and not `//` or `http:`) before passing it to `navigate()` or `Location`.',
+    solutions: [
+      'Validate that `next` starts with a single `/` (and not `//` or `http:`) before passing it to `navigate()` or `Location`.',
+      'Check `next.startsWith("/") && !next.startsWith("//")` so attackers can’t craft `?next=//evil.com` or `?next=https://evil.com`.',
+      'Restrict redirect targets to an allowlist of internal paths or verify `new URL(next, origin).origin === origin`.',
+    ],
   },
   {
     title: 'Best practice for caching public API responses on Vercel Edge?',
     body: 'We want fresh data for users while protecting upstream APIs from traffic spikes.',
-    solution: 'Set `Cache-Control: s-maxage=120, stale-while-revalidate=300` on GET responses so Vercel CDN serves cached hits and refreshes in the background.',
+    solutions: [
+      'Set `Cache-Control: s-maxage=120, stale-while-revalidate=300` on GET responses so Vercel CDN serves cached hits and refreshes in the background.',
+      'Use `s-maxage` + `stale-while-revalidate` on public GET endpoints so edge nodes absorb spikes without hitting your origin on every request.',
+      'Pair short `s-maxage` (60–120s) with `stale-while-revalidate` so users get instant edge responses while data stays reasonably fresh.',
+    ],
   },
   {
     title: 'How to keep TypeScript `strict: true` happy with `catch (err)`?',
     body: 'Accessing `err.message` inside `catch` fails because `err` is `unknown` in strict TS.',
-    solution: 'Use a small type guard (`err instanceof Error ? err.message : String(err)`) instead of casting everything to `any`.',
+    solutions: [
+      'Use a small type guard (`err instanceof Error ? err.message : String(err)`) instead of casting everything to `any`.',
+      'Write a `toErrorMessage(err: unknown)` helper that checks `err instanceof Error` and falls back to `String(err)` cleanly.',
+      'Narrow `unknown` in `catch` blocks with `err instanceof Error` — it keeps `strict` mode intact and handles non-Error throws safely.',
+    ],
   },
   {
     title: 'How to avoid flash of wrong theme (FOUC) on dark-mode SPAs?',
     body: 'Users see a brief white flash before the React bundle mounts and applies dark classes.',
-    solution: 'Add a tiny synchronous inline `<script>` in `index.html` `<head>` that sets `document.documentElement.style.backgroundColor` before first paint.',
+    solutions: [
+      'Add a tiny synchronous inline `<script>` in `index.html` `<head>` that sets `document.documentElement.style.backgroundColor` before first paint.',
+      'Set the dark background color synchronously in `<head>` before any CSS/JS loads, and match it on your root React wrapper.',
+      'Inline a 5-line `<head>` script checking the route/theme preference so the browser paints `#0a0e14` on frame 1.',
+    ],
   },
   {
     title: 'When should you use `React.memo` vs simply lifting state down?',
     body: 'Typing in a search input re-renders an entire heavy list below it.',
-    solution: 'Move the input state into a smaller child component first; reach for `React.memo` only when profiling proves props are stable and rendering is costly.',
+    solutions: [
+      'Move the input state into a smaller child component first; reach for `React.memo` only when profiling proves props are stable and rendering is costly.',
+      'Isolate fast-changing input state in its own leaf component — that eliminates parent re-renders without `React.memo` overhead.',
+      'Colocate state closer to where it’s used first; `React.memo` is only needed when a parent genuinely must own state above an expensive subtree.',
+    ],
   },
   {
     title: 'How to safely clean up old feature branches in a busy repo?',
     body: 'Dozens of merged branches clutter `git branch -r`.',
-    solution: 'Enable "Automatically delete head branches" in GitHub repo settings and run `git fetch --prune` locally.',
+    solutions: [
+      'Enable "Automatically delete head branches" in GitHub repo settings and run `git fetch --prune` locally.',
+      'Turn on auto-delete head branches on merge in GitHub Settings, and prune stale local tracking refs with `git remote prune origin`.',
+      'Use GitHub’s "Automatically delete head branches" setting so merged PR branches are cleaned up automatically.',
+    ],
   },
   {
     title: 'How to structure structured logging in serverless functions?',
     body: 'Plain `console.log` strings are hard to filter in production logs.',
-    solution: 'Log compact JSON objects with `{ event, status, durationMs, requestId }` so log drains can index and alert on error codes.',
+    solutions: [
+      'Log compact JSON objects with `{ event, status, durationMs, requestId }` so log drains can index and alert on error codes.',
+      'Emit single-line `JSON.stringify({ level, event, status, ms })` logs instead of interpolated strings for easy filtering in Vercel Logs.',
+      'Standardize on structured JSON log lines with consistent `event` and `status` fields (and never log tokens or secrets).',
+    ],
   },
   {
     title: 'How to prevent accidental PII leaks in client-side analytics?',
     body: 'Auto-capture tools sometimes record emails or tokens from URLs or inputs.',
-    solution: 'Mask sensitive inputs, strip query tokens before pageview capture, and send only anonymized/hashed identifiers in custom events.',
+    solutions: [
+      'Mask sensitive inputs, strip query tokens before pageview capture, and send only anonymized/hashed identifiers in custom events.',
+      'Disable auto-capture on auth/form inputs, scrub `?token=` / `?secret=` query params, and only track non-PII funnel event names.',
+      'Audit analytics payloads so only event names and coarse metadata (never emails, tokens, or raw URLs with secrets) are sent.',
+    ],
   },
 ];
 
