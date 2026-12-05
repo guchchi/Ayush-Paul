@@ -29,7 +29,6 @@ import {
 import { cn } from "@/src/lib/utils";
 import { GitGlowLogo } from "../components/gitglow/GitGlowLogo";
 import { SwitchAccountModal } from "../components/gitglow/SwitchAccountModal";
-import { OAuthConsentModal } from "../components/gitglow/OAuthConsentModal";
 import { SupportModal } from "../components/ui/SupportButton";
 import { AuthModal } from "../components/ui/AuthModal";
 import { auth, onAuthStateChanged } from "../firebase";
@@ -128,7 +127,6 @@ export const Navbar = () => {
   const [isGitGlowFeaturesOpen, setIsGitGlowFeaturesOpen] = useState(false);
   const [isGitGlowAccountOpen, setIsGitGlowAccountOpen] = useState(false);
   const [isGitGlowSwitchModalOpen, setIsGitGlowSwitchModalOpen] = useState(false);
-  const [isGitGlowConsentOpen, setIsGitGlowConsentOpen] = useState(false);
   const gitGlowNavRef = React.useRef<HTMLDivElement>(null);
   const location = useLocation();
   const navigate = useNavigate();
@@ -625,7 +623,7 @@ export const Navbar = () => {
                 ) : (
                   <button
                     type="button"
-                    onClick={() => setIsGitGlowConsentOpen(true)}
+                    onClick={handleGitGlowConnect}
                     className="h-7 min-[380px]:h-8 sm:h-9 px-2.5 min-[380px]:px-3 sm:px-4 rounded-full bg-white/5 hover:bg-white/10 border border-white/15 hover:border-white/25 text-[#eef2f7] hover:text-white text-[11px] min-[380px]:text-xs sm:text-sm font-semibold inline-flex items-center gap-1 min-[380px]:gap-1.5 sm:gap-2 transition-all duration-200 hover:scale-[1.02] active:scale-[0.98] cursor-pointer select-none shrink-0"
                     aria-label="Connect GitHub Account"
                   >
@@ -984,11 +982,6 @@ export const Navbar = () => {
         onClose={() => setIsGitGlowSwitchModalOpen(false)}
         currentUsername={gitGlowUser?.githubUsername}
         onContinueConnect={handleConfirmSwitchAccount}
-      />
-      <OAuthConsentModal
-        isOpen={isGitGlowConsentOpen}
-        onClose={() => setIsGitGlowConsentOpen(false)}
-        onContinue={handleGitGlowConnect}
       />
     </>
   );

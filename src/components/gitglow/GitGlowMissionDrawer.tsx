@@ -297,14 +297,46 @@ export const GitGlowMissionDrawer: React.FC<GitGlowMissionDrawerProps> = ({
                 Action Completed! Waiting for GitHub indexing (hours to days).
               </Badge>
             ) : !isLoggedIn ? (
-              <button
-                type="button"
-                onClick={onLogin}
-                className="w-full py-3.5 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground font-semibold text-sm transition-colors flex items-center justify-center gap-2 cursor-pointer shadow-xs"
-              >
-                <span>Connect GitHub to Claim</span>
-                <ArrowRight className="size-4" />
-              </button>
+              <div className="space-y-2">
+                <button
+                  type="button"
+                  onClick={onLogin}
+                  className="w-full py-3.5 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground font-semibold text-sm transition-colors flex items-center justify-center gap-2 cursor-pointer shadow-xs"
+                >
+                  <span>Connect GitHub to Claim</span>
+                  <ArrowRight className="size-4" />
+                </button>
+                <div className="text-[11px] leading-relaxed text-muted-foreground text-center">
+                  By connecting, you agree to our{' '}
+                  <Link
+                    to={
+                      typeof window !== 'undefined' &&
+                      (window.location.hostname === 'gitglow.in' ||
+                        window.location.hostname === 'www.gitglow.in')
+                        ? '/privacy'
+                        : '/blueprints/gitglow/privacy'
+                    }
+                    onClick={onClose}
+                    className="text-foreground underline underline-offset-2 hover:text-primary"
+                  >
+                    Privacy Policy
+                  </Link>
+                  . GitGlow only touches one sandbox repo in your account.{' '}
+                  <Link
+                    to={
+                      typeof window !== 'undefined' &&
+                      (window.location.hostname === 'gitglow.in' ||
+                        window.location.hostname === 'www.gitglow.in')
+                        ? '/learn'
+                        : '/blueprints/gitglow/learn'
+                    }
+                    onClick={onClose}
+                    className="text-primary hover:underline whitespace-nowrap"
+                  >
+                    Learn more →
+                  </Link>
+                </div>
+              </div>
             ) : (
               <Link
                 to={`/blueprints/gitglow/engine?badge=${badge.id}`}

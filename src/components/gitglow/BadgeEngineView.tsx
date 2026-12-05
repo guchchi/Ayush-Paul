@@ -1,4 +1,5 @@
 import React, { useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { useDialogAccessibility } from '../../lib/gitglow/use-dialog-a11y';
 import {
   Bell,
@@ -482,6 +483,37 @@ export const BadgeEngineView: React.FC<BadgeEngineViewProps> = ({
               </span>
             </button>
           </div>
+
+          {!connectedUser && (
+            <div className="text-[11px] leading-relaxed text-muted-foreground text-center">
+              By connecting, you agree to our{' '}
+              <Link
+                to={
+                  typeof window !== 'undefined' &&
+                  (window.location.hostname === 'gitglow.in' ||
+                    window.location.hostname === 'www.gitglow.in')
+                    ? '/privacy'
+                    : '/blueprints/gitglow/privacy'
+                }
+                className="text-foreground underline underline-offset-2 hover:text-primary"
+              >
+                Privacy Policy
+              </Link>
+              . GitGlow only touches one sandbox repo in your account.{' '}
+              <Link
+                to={
+                  typeof window !== 'undefined' &&
+                  (window.location.hostname === 'gitglow.in' ||
+                    window.location.hostname === 'www.gitglow.in')
+                    ? '/learn'
+                    : '/blueprints/gitglow/learn'
+                }
+                className="text-primary hover:underline whitespace-nowrap"
+              >
+                Learn more →
+              </Link>
+            </div>
+          )}
 
           <div className="flex justify-center">
             <button
