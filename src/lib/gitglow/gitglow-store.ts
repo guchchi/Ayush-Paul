@@ -51,6 +51,7 @@ export interface BadgeJobState {
   steps: BadgeJobStepStatus[];
   logs: BadgeJobLogEntry[];
   errorMessage?: string;
+  botUnavailable?: boolean;
   resultUrl?: string;
   notifyWhenShown?: boolean;
   startedAt?: string;
@@ -114,7 +115,7 @@ export interface GitGlowStoreState {
   setBadgeJobStep: (badgeId: string, stepIndex: number, status: BadgeJobStepStatus) => void;
   appendBadgeJobLog: (badgeId: string, status: BadgeJobLogEntry['status'], text: string) => void;
   completeBadgeJob: (badgeId: string, resultUrl?: string) => void;
-  failBadgeJob: (badgeId: string, errorMessage: string) => void;
+  failBadgeJob: (badgeId: string, errorMessage: string, botUnavailable?: boolean) => void;
   resetBadgeJob: (badgeId: string) => void;
   toggleNotifyWhenShown: (badgeId: string) => void;
 
@@ -550,7 +551,7 @@ export const useGitGlowStore = create<GitGlowStoreState>()(
           },
         });
       },
-      failBadgeJob: (badgeId: string, errorMessage: string) => {
+      failBadgeJob: (badgeId: string, errorMessage: string, botUnavailable = false) => {
         const job = get().badgeJobs[badgeId];
         if (!job) return;
         const steps = job.steps.map((s) => (s === 'active' ? 'failed' : s));
@@ -562,6 +563,7 @@ export const useGitGlowStore = create<GitGlowStoreState>()(
               status: 'failed',
               steps,
               errorMessage,
+              botUnavailable,
             },
           },
         });

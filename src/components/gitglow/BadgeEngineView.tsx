@@ -7,17 +7,24 @@ import {
   Clock,
   ExternalLink,
   FolderGit2,
+  GitPullRequest,
   Lock,
+  MessageSquare,
   RefreshCw,
   Share2,
   Shield,
+  Users,
   X,
   Zap,
 } from 'lucide-react';
 import { cn } from '../../lib/utils';
 import { GitHubBadge } from '../../data/gitglow/github-badges';
 import { useGitGlowStore } from '../../lib/gitglow/gitglow-store';
-import { BADGE_ENGINE_SPECS, runBadgeClaimJob } from '../../lib/gitglow/gitglow-job-runner';
+import {
+  BADGE_ENGINE_SPECS,
+  runBadgeClaimJob,
+  runPairWithFriendJob,
+} from '../../lib/gitglow/gitglow-job-runner';
 import { OAuthConnectPopover } from './OAuthConnectPopover';
 
 interface BadgeEngineViewProps {
@@ -57,6 +64,7 @@ export const BadgeEngineView: React.FC<BadgeEngineViewProps> = ({
 
   const [showPermissionsModal, setShowPermissionsModal] = useState(false);
   const [copiedShare, setCopiedShare] = useState(false);
+  const [friendHandle, setFriendHandle] = useState('');
   const [isConnectPopoverOpen, setIsConnectPopoverOpen] = useState(false);
   const permissionsModalRef = useRef<HTMLDivElement>(null);
   const connectBoxRef = useRef<HTMLDivElement>(null);
@@ -441,33 +449,105 @@ export const BadgeEngineView: React.FC<BadgeEngineViewProps> = ({
         </div>
       )}
 
-      {uiState === 'failed' && (
-        <div className="p-5 rounded-2xl bg-rose-500/[0.08] border border-rose-500/30 space-y-3">
-          <div className="text-sm font-bold text-rose-300">
-            ❌ {job?.errorMessage || 'Something went wrong while running this job.'}
+      {uiState === 'failed' && (() => {
+        const isBotUnavailable = Boolean(
+          job?.botUnavailable ||
+            (job?.errorMessage &&
+              /503|429|cooling down|unavailable|capacity reached|rate-limit/i.test(
+                job.errorMessage
+              ))
+        );
+
+        return (
+          <div className="p-5 rounded-2xl bg-rose-500/[0.08] border border-rose-500/30 space-y-4">
+            <div className="text-sm font-bold text-rose-300">
+              ❌ {job?.errorMessage || 'Something went wrong while running this job.'}
+            </div>
+
+            {isBotUnavailable && badge.id === 'pair-extraordinaire' && (
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  if (!friendHandle.trim()) return;
+                  void runPairWithFriendJob(friendHandle);
+                }}
+                className="p-4 rounded-xl bg-[#0B0E11]/85 border border-primary/30 space-y-3"
+              >
+                <div className="flex items-center gap-2 text-xs font-bold text-primary">
+                  <Users size={14} className="shrink-0" />
+                  <span>Use a Friend or 2nd GitHub Account (1-Click Fallback)</span>
+                </div>
+                <p className="text-xs text-muted-foreground leading-relaxed">
+                  Enter any friend&apos;s or second GitHub username below. GitGlow resolves their verified noreply email and opens + merges the co-authored PR in your sandbox repo.
+                </p>
+                <div className="flex flex-col sm:flex-row gap-2">
+                  <input
+                    type="text"
+                    value={friendHandle}
+                    onChange={(e) => setFriendHandle(e.target.value)}
+                    placeholder="e.g. friend-username or 2nd-account"
+                    aria-label="Friend or second GitHub username"
+                    className="flex-1 h-10 px-3 rounded-xl bg-white/[0.04] border border-white/15 text-xs sm:text-sm text-foreground placeholder:text-muted-foreground/60 focus:outline-none focus:border-primary/60"
+                  />
+                  <button
+                    type="submit"
+                    disabled={!friendHandle.trim()}
+                    className="h-10 px-4 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed shrink-0"
+                  >
+                    <GitPullRequest size={13} />
+                    <span>Create Co-Authored PR</span>
+                  </button>
+                </div>
+              </form>
+            )}
+
+            {isBotUnavailable && badge.id === 'galaxy-brain' && (
+              <div className="p-4 rounded-xl bg-[#7C3AED]/10 border border-[#7C3AED]/35 space-y-2.5">
+                <div className="flex items-center gap-2 text-xs font-bold text-[#c4b5fd]">
+                  <MessageSquare size={14} className="shrink-0" />
+                  <span>Guided Friend / 2nd-Account Q&amp;A (3 Steps)</span>
+                </div>
+                <p className="text-xs text-muted-foreground leading-relaxed">
+                  The shared companion bot is currently unavailable. You can still earn Galaxy Brain in ~2 minutes with a friend or second GitHub account:
+                </p>
+                <ol className="list-decimal list-inside space-y-1.5 text-xs text-foreground/90 leading-relaxed">
+                  <li>
+                    Ask a friend (or use a second GitHub account) to enable{' '}
+                    <strong>Discussions</strong> on a public repo (Settings → Features → Discussions).
+                  </li>
+                  <li>
+                    Have them post 2 Q&amp;A questions, and post a helpful answer from your account on both.
+                  </li>
+                  <li>
+                    Have them click <strong>Mark as answer</strong> on your 2 replies — GitHub awards Galaxy Brain automatically.
+                  </li>
+                </ol>
+              </div>
+            )}
+
+            <div className="flex flex-wrap items-center gap-3">
+              <button
+                type="button"
+                onClick={() => {
+                  resetBadgeJob(badge.id);
+                  handlePrimaryClick();
+                }}
+                className="h-10 px-5 rounded-full bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+              >
+                <RefreshCw size={13} />
+                <span>Try again</span>
+              </button>
+              <button
+                type="button"
+                onClick={onOpenManualGuide}
+                className="text-xs font-semibold text-muted-foreground hover:text-foreground underline-offset-4 hover:underline cursor-pointer"
+              >
+                Do it manually
+              </button>
+            </div>
           </div>
-          <div className="flex flex-wrap items-center gap-3">
-            <button
-              type="button"
-              onClick={() => {
-                resetBadgeJob(badge.id);
-                handlePrimaryClick();
-              }}
-              className="h-10 px-5 rounded-full bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
-            >
-              <RefreshCw size={13} />
-              <span>Try again</span>
-            </button>
-            <button
-              type="button"
-              onClick={onOpenManualGuide}
-              className="text-xs font-semibold text-muted-foreground hover:text-foreground underline-offset-4 hover:underline cursor-pointer"
-            >
-              Do it manually
-            </button>
-          </div>
-        </div>
-      )}
+        );
+      })()}
 
       {/* Primary Button (Available state — sticky at bottom on mobile) */}
       {uiState === 'available' && (

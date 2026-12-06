@@ -40,7 +40,14 @@ export async function fetchGitGlowBotConfig(forceRefresh = false): Promise<GitGl
   try {
     const res = await fetch('/api/gitglow/bot/status');
     if (!res.ok) {
-      return cachedConfig || DEFAULT_BOT_CONFIG;
+      return {
+        ...DEFAULT_BOT_CONFIG,
+        botAvailable: false,
+        message:
+          res.status === 503 || res.status === 429
+            ? `Companion bot returned ${res.status} (unavailable / cooling down).`
+            : DEFAULT_BOT_CONFIG.message,
+      };
     }
     const data = await res.json();
     const handle = (data.botHandle || DEFAULT_BOT_CONFIG.botHandle).trim();

@@ -9,6 +9,7 @@ import {
   executeRealYoloPullRequest,
   executeRealPairExtraordinairePullRequest,
   inviteCollaboratorToRepo,
+  resolveGitHubUser,
   createRealGalaxyDiscussion,
   postDiscussionAnswerComment,
   markRealDiscussionAnswer,
@@ -157,17 +158,32 @@ export const BADGE_ENGINE_SPECS: Record<string, BadgeMetaSpec> = {
   },
 };
 
+function isBotUnavailableError(err: unknown): boolean {
+  const msg = (err instanceof Error ? err.message : String(err || '')).toLowerCase();
+  return (
+    msg.includes('503') ||
+    msg.includes('429') ||
+    msg.includes('cooling down') ||
+    msg.includes('unavailable') ||
+    msg.includes('daily cap') ||
+    msg.includes('capacity reached') ||
+    msg.includes('rate-limit') ||
+    msg.includes('fallback') ||
+    msg.includes('gitglow_bot_token')
+  );
+}
+
 function toPlainErrorMessage(err: unknown): string {
   const msg = err instanceof Error ? err.message : String(err || 'Unknown error');
   const lower = msg.toLowerCase();
+  if (isBotUnavailableError(err)) {
+    return msg;
+  }
   if (lower.includes('403') || lower.includes('rate limit') || lower.includes('secondary rate')) {
     return 'GitHub is busy right now. Please retry in 30 seconds.';
   }
   if (lower.includes('401') || lower.includes('bad credentials')) {
     return 'Your GitHub session expired. Disconnect and sign in again.';
-  }
-  if (lower.includes('gitglow_bot_token')) {
-    return 'The GitGlow agent is temporarily unavailable. Try again shortly or use "Do it manually".';
   }
   return msg;
 }
@@ -336,7 +352,10 @@ export async function runBadgeClaimJob(badgeId: string): Promise<void> {
       log('active', 'Fetching active GitGlow partner configuration...');
       const botCfg = await fetchGitGlowBotConfig(true);
       if (!botCfg.botAvailable) {
-        throw new Error('Shared companion bot is cooling down. Open Engine → Pair Extraordinaire to pair with a friend or second GitHub account.');
+        throw new Error(
+          botCfg.message ||
+            'Shared companion bot is unavailable (503). Enter a friend or second GitHub username below for 1-click co-authored PR.'
+        );
       }
 
       log('active', 'Creating co-authored branch and pull request...');
@@ -371,7 +390,10 @@ export async function runBadgeClaimJob(badgeId: string): Promise<void> {
     if (badgeId === 'galaxy-brain') {
       const botCfg = await fetchGitGlowBotConfig(true);
       if (!botCfg.botAvailable) {
-        throw new Error('Shared community bot is cooling down. Open Engine → Galaxy Brain for the guided Community / Friend Q&A steps.');
+        throw new Error(
+          botCfg.message ||
+            'Shared community bot is unavailable (503). Follow the 3-step friend / second-account Q&A guide below.'
+        );
       }
 
       log('active', `Opening 2 Q&A discussions in ${botCfg.communityRepoFullName}...`);
@@ -405,7 +427,95 @@ export async function runBadgeClaimJob(badgeId: string): Promise<void> {
     throw new Error('This badge uses a manual checklist rather than the 1-Click Bot.');
   } catch (err) {
     const plain = toPlainErrorMessage(err);
+    const botUnavailable = isBotUnavailableError(err);
     log('failed', plain);
-    useGitGlowStore.getState().failBadgeJob(badgeId, plain);
+    useGitGlowStore.getState().failBadgeJob(badgeId, plain, botUnavailable);
+  }
+}
+
+/**
+ * Fallback 1-click Pair Extraordinaire runner using a friend or second GitHub account
+ * as the co-author when shared companion bots are unavailable (503/429).
+ */
+export async function runPairWithFriendJob(friendUsernameRaw: string): Promise<void> {
+  const badgeId = 'pair-extraordinaire';
+  const store = useGitGlowStore.getState();
+  const user = store.connectedUser;
+  const cleanFriend = friendUsernameRaw.trim().replace(/^@/, '');
+
+  if (!user?.accessToken || !user.githubUsername) {
+    store.startBadgeJob(badgeId, 3);
+    store.failBadgeJob(badgeId, 'Please connect your GitHub account first.');
+    return;
+  }
+
+  if (!cleanFriend) {
+    store.startBadgeJob(badgeId, 3);
+    store.failBadgeJob(badgeId, 'Please enter a valid friend or second GitHub username.', true);
+    return;
+  }
+
+  if (cleanFriend.toLowerCase() === user.githubUsername.trim().toLowerCase()) {
+    store.startBadgeJob(badgeId, 3);
+    store.failBadgeJob(
+      badgeId,
+      'Co-author handle must be a different GitHub account (a friend or second account).',
+      true
+    );
+    return;
+  }
+
+  const owner = user.githubUsername;
+  const preferredRepo = store.testRepoName || 'gitglow-practice-sandbox';
+
+  store.startBadgeJob(badgeId, 3);
+  const log = (status: 'done' | 'active' | 'failed', text: string) =>
+    useGitGlowStore.getState().appendBadgeJobLog(badgeId, status, text);
+  const setStep = (idx: number, status: 'pending' | 'active' | 'done' | 'failed') =>
+    useGitGlowStore.getState().setBadgeJobStep(badgeId, idx, status);
+
+  try {
+    log('active', `Resolving co-author @${cleanFriend} on GitHub...`);
+    const friend = await resolveGitHubUser(cleanFriend);
+    log('done', `Verified co-author: @${friend.login} <${friend.verifiedEmail}>`);
+
+    log('active', `Checking practice repository ${owner}/${preferredRepo}...`);
+    const sandbox = await getOrCreateStudentSandbox(user.accessToken, preferredRepo);
+    const repo = sandbox.name;
+    useGitGlowStore.getState().setTestRepoName(repo);
+    setStep(0, 'done');
+    setStep(1, 'active');
+    log('done', `Practice repo ready: ${owner}/${repo}`);
+
+    log('active', `Creating co-authored PR with @${friend.login}...`);
+    const pr = await executeRealPairExtraordinairePullRequest(
+      user.accessToken,
+      owner,
+      repo,
+      friend.login,
+      friend.verifiedEmail,
+      sandbox.default_branch
+    );
+    log('done', `Opened co-authored PR #${pr.number}`);
+
+    log('active', `Merging PR #${pr.number} into ${sandbox.default_branch}...`);
+    await executeRealMergePullRequest(user.accessToken, owner, repo, pr.number);
+    setStep(1, 'done');
+    setStep(2, 'active');
+    log('done', `Merged PR #${pr.number}`);
+
+    useGitGlowStore.getState().markBadgeIndexingQueued(badgeId, {
+      prNumber: pr.number,
+      prUrl: pr.html_url,
+      detail: `Co-authored PR #${pr.number} with @${friend.login} merged in ${owner}/${repo}.`,
+    });
+    useGitGlowStore.getState().setAllStepsForBadge(badgeId, true);
+    setStep(2, 'done');
+    log('done', 'Done on your side. Waiting for GitHub to award Pair Extraordinaire (hours to days).');
+    useGitGlowStore.getState().completeBadgeJob(badgeId, pr.html_url);
+  } catch (err) {
+    const plain = toPlainErrorMessage(err);
+    log('failed', plain);
+    useGitGlowStore.getState().failBadgeJob(badgeId, plain, true);
   }
 }
