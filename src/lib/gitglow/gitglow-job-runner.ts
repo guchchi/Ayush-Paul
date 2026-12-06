@@ -1,5 +1,5 @@
-import { useGitGlowStore } from './gitglow-store';
-import { fetchGitGlowBotConfig, leaveBotFromRepo } from './bot-config';
+import { useGitGlowStore, generateDefaultSandboxRepoName } from './gitglow-store';
+import { fetchGitGlowBotConfig, leaveBotFromRepo, reservePairCoauthor } from './bot-config';
 import {
   getOrCreateStudentSandbox,
   executeRealCreateIssue,
@@ -216,7 +216,7 @@ export async function runBadgeClaimJob(badgeId: string): Promise<void> {
   }
 
   const owner = user.githubUsername;
-  const preferredRepo = store.testRepoName || 'gitglow-practice-sandbox';
+  const preferredRepo = store.testRepoName || generateDefaultSandboxRepoName();
 
   store.startBadgeJob(badgeId, 3);
   const log = (status: 'done' | 'active' | 'failed', text: string) =>
@@ -349,25 +349,27 @@ export async function runBadgeClaimJob(badgeId: string): Promise<void> {
       setStep(1, 'active');
       log('done', `Practice repo ready: ${owner}/${repo}`);
 
-      log('active', 'Fetching active GitGlow partner configuration...');
-      const botCfg = await fetchGitGlowBotConfig(true);
-      if (!botCfg.botAvailable) {
-        throw new Error(
-          botCfg.message ||
-            'Shared companion bot is unavailable (503). Enter a friend or second GitHub username below for 1-click co-authored PR.'
-        );
-      }
+      log('active', 'Reserving rotated co-author from healthy bot pool...');
+      const coauthor = await reservePairCoauthor(owner);
 
-      log('active', 'Creating co-authored branch and pull request...');
+      log('active', `Creating co-authored branch and PR with @${coauthor.botHandle}...`);
       const pr = await executeRealPairExtraordinairePullRequest(
         user.accessToken,
         owner,
         repo,
-        botCfg.botHandle,
-        botCfg.botEmail,
+        coauthor.botHandle,
+        coauthor.botEmail,
         sandbox.default_branch
       );
-      log('done', `Opened co-authored PR #${pr.number}`);
+      log('done', `Opened co-authored PR #${pr.number} (${pr.html_url})`);
+
+      const mergeDelayMs = 30_000 + Math.floor(Math.random() * 270_001);
+      const mergeDelaySec = Math.round(mergeDelayMs / 1000);
+      log(
+        'active',
+        `Waiting ${mergeDelaySec}s before merging PR #${pr.number} (natural review timing — keep this tab open)...`
+      );
+      await new Promise((resolve) => setTimeout(resolve, mergeDelayMs));
 
       log('active', `Merging PR #${pr.number} into ${sandbox.default_branch}...`);
       await executeRealMergePullRequest(user.accessToken, owner, repo, pr.number);
@@ -466,7 +468,7 @@ export async function runPairWithFriendJob(friendUsernameRaw: string): Promise<v
   }
 
   const owner = user.githubUsername;
-  const preferredRepo = store.testRepoName || 'gitglow-practice-sandbox';
+  const preferredRepo = store.testRepoName || generateDefaultSandboxRepoName();
 
   store.startBadgeJob(badgeId, 3);
   const log = (status: 'done' | 'active' | 'failed', text: string) =>
@@ -496,7 +498,15 @@ export async function runPairWithFriendJob(friendUsernameRaw: string): Promise<v
       friend.verifiedEmail,
       sandbox.default_branch
     );
-    log('done', `Opened co-authored PR #${pr.number}`);
+    log('done', `Opened co-authored PR #${pr.number} (${pr.html_url})`);
+
+    const mergeDelayMs = 30_000 + Math.floor(Math.random() * 270_001);
+    const mergeDelaySec = Math.round(mergeDelayMs / 1000);
+    log(
+      'active',
+      `Waiting ${mergeDelaySec}s before merging PR #${pr.number} (natural review timing — keep this tab open)...`
+    );
+    await new Promise((resolve) => setTimeout(resolve, mergeDelayMs));
 
     log('active', `Merging PR #${pr.number} into ${sandbox.default_branch}...`);
     await executeRealMergePullRequest(user.accessToken, owner, repo, pr.number);

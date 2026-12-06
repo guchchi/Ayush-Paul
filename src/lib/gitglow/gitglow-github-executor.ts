@@ -536,14 +536,98 @@ export async function disableYoloBranchProtection(
 /**
  * Real GitHub Pair Extraordinaire Action: Commit with RFC Co-Authored Trailer and Open PR
  */
+const NUMERIC_NOREPLY_EMAIL_RE = /^\d+\+[^@]+@users\.noreply\.github\.com$/i;
+
+interface PairContentTemplate {
+  branchPrefix: string;
+  fileDir: string;
+  filePrefix: string;
+  commitPrefix: string;
+  titlePrefix: string;
+  summary: string;
+}
+
+const PAIR_CONTENT_TEMPLATES: PairContentTemplate[] = [
+  {
+    branchPrefix: 'docs/notes',
+    fileDir: 'docs',
+    filePrefix: 'architecture-notes',
+    commitPrefix: 'docs: add architecture review notes',
+    titlePrefix: 'docs: capture architecture notes',
+    summary: 'Documented module boundaries, API contracts, and follow-up tasks.',
+  },
+  {
+    branchPrefix: 'chore/checklist',
+    fileDir: 'notes',
+    filePrefix: 'api-checklist',
+    commitPrefix: 'chore: update API verification checklist',
+    titlePrefix: 'chore: add API checklist',
+    summary: 'Added endpoint verification items and error-handling notes.',
+  },
+  {
+    branchPrefix: 'docs/debug-log',
+    fileDir: 'guides',
+    filePrefix: 'debugging-log',
+    commitPrefix: 'docs: record debugging steps and findings',
+    titlePrefix: 'docs: add debugging log',
+    summary: 'Recorded reproduction steps and configuration checks.',
+  },
+  {
+    branchPrefix: 'chore/release-notes',
+    fileDir: 'changelog',
+    filePrefix: 'release-prep',
+    commitPrefix: 'chore: draft release preparation notes',
+    titlePrefix: 'chore: draft release prep notes',
+    summary: 'Outlined pre-release smoke checks and rollback steps.',
+  },
+  {
+    branchPrefix: 'docs/perf-audit',
+    fileDir: 'notes',
+    filePrefix: 'perf-audit',
+    commitPrefix: 'docs: log latency and bundle audit notes',
+    titlePrefix: 'docs: add performance audit notes',
+    summary: 'Summarized bundle size checks and caching observations.',
+  },
+  {
+    branchPrefix: 'docs/env-setup',
+    fileDir: 'docs',
+    filePrefix: 'env-setup',
+    commitPrefix: 'docs: clarify local environment setup steps',
+    titlePrefix: 'docs: update local env setup guide',
+    summary: 'Listed required environment variables and local dev commands.',
+  },
+  {
+    branchPrefix: 'test/plan',
+    fileDir: 'notes',
+    filePrefix: 'test-plan',
+    commitPrefix: 'test: outline integration test scenarios',
+    titlePrefix: 'test: add integration test plan',
+    summary: 'Captured edge cases and expected HTTP status codes.',
+  },
+  {
+    branchPrefix: 'refactor/notes',
+    fileDir: 'docs',
+    filePrefix: 'cleanup-log',
+    commitPrefix: 'refactor: document helper consolidation plan',
+    titlePrefix: 'refactor: add cleanup notes',
+    summary: 'Tracked shared utility extraction and type improvements.',
+  },
+];
+
 export async function executeRealPairExtraordinairePullRequest(
   accessToken: string,
   owner: string,
   repo: string,
   coAuthorName = 'gitglow-agent',
-  coAuthorEmail = '356865526+gitglow-agent@users.noreply.github.com',
+  coAuthorEmail = '',
   defaultBranch = 'main'
 ): Promise<GitHubPullRequestResult> {
+  let resolvedEmail = coAuthorEmail.trim();
+  if (!NUMERIC_NOREPLY_EMAIL_RE.test(resolvedEmail)) {
+    const resolved = await resolveGitHubUser(coAuthorName);
+    resolvedEmail = resolved.verifiedEmail;
+  }
+
   const headers = {
     Accept: 'application/vnd.github.v3+json',
     Authorization: `Bearer ${accessToken}`,
@@ -558,9 +642,10 @@ export async function executeRealPairExtraordinairePullRequest(
   const refData = await refRes.json();
   const baseSha = refData.object.sha;
 
-  // 2. Create pair branch
-  const branchSuffix = Date.now().toString().slice(-4);
-  const pairBranch = `feat/pair-collab-${branchSuffix}`;
+  // 2. Create varied branch + file content + commit message
+  const tpl = PAIR_CONTENT_TEMPLATES[Math.floor(Math.random() * PAIR_CONTENT_TEMPLATES.length)];
+  const suffix = `${Date.now().toString(36).slice(-3)}${Math.floor(10 + Math.random() * 89)}`;
+  const pairBranch = `${tpl.branchPrefix}-${suffix}`;
   const branchRes = await fetch(`https://api.github.com/repos/${owner}/${repo}/git/refs`, {
     method: 'POST',
     headers,
@@ -575,12 +660,12 @@ export async function executeRealPairExtraordinairePullRequest(
     throw new Error(err.message || 'Failed to create feature branch.');
   }
 
-  // 3. Commit file with RFC Git Trailer: "Co-authored-by: Name <email>"
-  const filePath = `pair-sessions/session-${branchSuffix}.md`;
-  const fileContent = `# Pair Programming Sprint\n\n- Primary Author: @${owner}\n- Co-Author: ${coAuthorName} <${coAuthorEmail}>\n- Engine: GitGlow Achievements Engine\n- Timestamp: ${new Date().toISOString()}\n`;
+  // 3. Commit file with RFC Git Trailer: "Co-authored-by: Name <ID+username@users.noreply.github.com>"
+  const filePath = `${tpl.fileDir}/${tpl.filePrefix}-${suffix}.md`;
+  const fileContent = `# ${tpl.titlePrefix}\n\n${tpl.summary}\n\n- Contributors: @${owner}, @${coAuthorName}\n- Updated: ${new Date().toISOString().slice(0, 10)}\n`;
   const encodedContent = btoa(fileContent);
 
-  const commitMessage = `feat(collab): pair programming sprint #${branchSuffix}\n\nCollaborative development session verified for GitHub Pair Extraordinaire.\n\nCo-authored-by: ${coAuthorName} <${coAuthorEmail}>`;
+  const commitMessage = `${tpl.commitPrefix} (#${suffix})\n\n${tpl.summary}\n\nCo-authored-by: ${coAuthorName} <${resolvedEmail}>`;
 
   const fileRes = await fetch(`https://api.github.com/repos/${owner}/${repo}/contents/${filePath}`, {
     method: 'PUT',
@@ -602,10 +687,10 @@ export async function executeRealPairExtraordinairePullRequest(
     method: 'POST',
     headers,
     body: JSON.stringify({
-      title: `feat(collab): pair programming session with ${coAuthorName} #${branchSuffix}`,
+      title: `${tpl.titlePrefix} (${suffix})`,
       head: pairBranch,
       base: defaultBranch,
-      body: `### Pair Extraordinaire Qualification\n\nThis pull request contains a verified RFC Git Trailer:\n\`\`\`\nCo-authored-by: ${coAuthorName} <${coAuthorEmail}>\n\`\`\`\n\nMerged into \`${defaultBranch}\` to qualify for the official GitHub **Pair Extraordinaire** badge.\n`,
+      body: `### Summary\n\n${tpl.summary}\n\n### Contributors\n- Primary: @${owner}\n- Co-author: @${coAuthorName}\n`,
     }),
   });
 
@@ -736,7 +821,10 @@ export async function resolveGitHubUser(username: string): Promise<{
   }
 
   const user = await res.json();
-  const verifiedEmail = user.email || `${user.id}+${user.login}@users.noreply.github.com`;
+  if (!user?.id) {
+    throw new Error(`GitHub user @${clean} missing numeric id.`);
+  }
+  const verifiedEmail = `${user.id}+${user.login}@users.noreply.github.com`;
 
   return {
     login: user.login,

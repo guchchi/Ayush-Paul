@@ -15,7 +15,7 @@ const DEFAULT_BOT_CONFIG: GitGlowBotConfig = {
   botConfigured: false,
   botAvailable: false,
   botHandle: 'gitglow-agent',
-  botEmail: '356865526+gitglow-agent@users.noreply.github.com',
+  botEmail: '',
   communityRepoOwner: 'GitGlow-Community',
   communityRepoName: 'community-hub',
   communityRepoFullName: 'GitGlow-Community/community-hub',
@@ -57,7 +57,7 @@ export async function fetchGitGlowBotConfig(forceRefresh = false): Promise<GitGl
       botConfigured: Boolean(data.botConfigured),
       botAvailable: typeof data.botAvailable === 'boolean' ? data.botAvailable : Boolean(data.botConfigured),
       botHandle: handle,
-      botEmail: (data.botEmail || `${handle}@users.noreply.github.com`).trim(),
+      botEmail: (data.botEmail || '').trim(),
       communityRepoOwner,
       communityRepoName,
       communityRepoFullName: (data.communityRepoFullName || `${communityRepoOwner}/${communityRepoName}`).trim(),
@@ -71,6 +71,33 @@ export async function fetchGitGlowBotConfig(forceRefresh = false): Promise<GitGl
   } catch {
     return cachedConfig || DEFAULT_BOT_CONFIG;
   }
+}
+
+/**
+ * Reserve a rotated healthy bot co-author for Pair Extraordinaire, enforcing the
+ * Firestore 15/day per-bot cap and returning a numeric-ID noreply email.
+ */
+export async function reservePairCoauthor(
+  userLogin: string
+): Promise<{ botHandle: string; botEmail: string }> {
+  const res = await fetch('/api/gitglow/bot/reserve-pair-coauthor', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ userLogin }),
+  });
+
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok || !data?.botHandle || !data?.botEmail) {
+    throw new Error(
+      data?.error ||
+        `Companion bot returned ${res.status} (unavailable / cooling down).`
+    );
+  }
+
+  return {
+    botHandle: String(data.botHandle).trim(),
+    botEmail: String(data.botEmail).trim(),
+  };
 }
 
 /**

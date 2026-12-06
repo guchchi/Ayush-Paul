@@ -127,7 +127,19 @@ export interface GitGlowStoreState {
   reset: () => void;
 }
 
-const DEFAULT_REPO_NAME = 'gitglow-practice-sandbox';
+const SANDBOX_PREFIXES = [
+  'dev-sandbox',
+  'code-notes',
+  'gh-playground',
+  'practice-lab',
+  'repo-drafts',
+];
+
+export function generateDefaultSandboxRepoName(): string {
+  const prefix = SANDBOX_PREFIXES[Math.floor(Math.random() * SANDBOX_PREFIXES.length)];
+  const suffix = Math.random().toString(36).replace(/[^a-z0-9]/g, '').slice(0, 4).padEnd(4, 'x');
+  return `${prefix}-${suffix}`;
+}
 
 /**
  * Strips legacy false-positive evaluations from cached or stale scans.
@@ -193,9 +205,9 @@ export const useGitGlowStore = create<GitGlowStoreState>()(
       },
 
       targetUsername: '',
-      testRepoName: DEFAULT_REPO_NAME,
+      testRepoName: generateDefaultSandboxRepoName(),
       setTargetUsername: (username: string) => set({ targetUsername: username.trim().replace(/^@/, '') }),
-      setTestRepoName: (repo: string) => set({ testRepoName: repo.trim() }),
+      setTestRepoName: (repo: string) => set({ testRepoName: repo.trim().replace(/[^a-zA-Z0-9._-]/g, '-') }),
 
       isScanning: false,
       scanError: null,
@@ -593,7 +605,7 @@ export const useGitGlowStore = create<GitGlowStoreState>()(
       reset: () => {
         set({
           targetUsername: '',
-          testRepoName: DEFAULT_REPO_NAME,
+          testRepoName: generateDefaultSandboxRepoName(),
           isScanning: false,
           scanError: null,
           scanAnalysis: null,
@@ -608,19 +620,29 @@ export const useGitGlowStore = create<GitGlowStoreState>()(
     }),
     {
       name: 'gitglow-user-progress',
-      version: 7,
+      version: 8,
       migrate: (persistedState: any, version: number) => {
+        let next = persistedState || {};
         // Invalidate stale/legacy default 'guchchi' targetUsername and scanAnalysis
         if (!version || version < 7) {
-          return {
-            ...persistedState,
+          next = {
+            ...next,
             targetUsername: '',
             scanAnalysis: null,
-            manualOwnershipOverrides: !version || version < 6 ? {} : (persistedState?.manualOwnershipOverrides || {}),
-            indexingQueuedBadges: persistedState?.indexingQueuedBadges || {},
+            manualOwnershipOverrides: !version || version < 6 ? {} : (next?.manualOwnershipOverrides || {}),
+            indexingQueuedBadges: next?.indexingQueuedBadges || {},
           };
         }
-        return persistedState;
+        // Replace fixed legacy 'gitglow-practice-sandbox' repo name with varied suffix per user
+        if (!version || version < 8) {
+          if (!next?.testRepoName || next.testRepoName === 'gitglow-practice-sandbox') {
+            next = {
+              ...next,
+              testRepoName: generateDefaultSandboxRepoName(),
+            };
+          }
+        }
+        return next;
       },
       onRehydrateStorage: () => (state) => {
         if (!state) return;

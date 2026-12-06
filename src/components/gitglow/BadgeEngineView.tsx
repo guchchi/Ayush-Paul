@@ -10,6 +10,7 @@ import {
   GitPullRequest,
   Lock,
   MessageSquare,
+  Pencil,
   RefreshCw,
   Share2,
   Shield,
@@ -56,6 +57,7 @@ export const BadgeEngineView: React.FC<BadgeEngineViewProps> = ({
     connectedUser,
     targetUsername,
     testRepoName,
+    setTestRepoName,
     badgeJobs,
     getBadgeLifecycle,
     toggleNotifyWhenShown,
@@ -65,6 +67,8 @@ export const BadgeEngineView: React.FC<BadgeEngineViewProps> = ({
   const [showPermissionsModal, setShowPermissionsModal] = useState(false);
   const [copiedShare, setCopiedShare] = useState(false);
   const [friendHandle, setFriendHandle] = useState('');
+  const [isEditingRepo, setIsEditingRepo] = useState(false);
+  const [repoDraft, setRepoDraft] = useState(testRepoName);
   const [isConnectPopoverOpen, setIsConnectPopoverOpen] = useState(false);
   const permissionsModalRef = useRef<HTMLDivElement>(null);
   const connectBoxRef = useRef<HTMLDivElement>(null);
@@ -115,7 +119,8 @@ export const BadgeEngineView: React.FC<BadgeEngineViewProps> = ({
   }
 
   const displayUsername = connectedUser?.githubUsername || targetUsername || 'your-account';
-  const targetRepoFull = `${displayUsername}/${testRepoName || 'gitglow-practice-sandbox'}`;
+  const activeRepoName = testRepoName || 'dev-sandbox';
+  const targetRepoFull = `${displayUsername}/${activeRepoName}`;
 
   const stateBadgeMeta: Record<
     SixEngineState,
@@ -230,10 +235,55 @@ export const BadgeEngineView: React.FC<BadgeEngineViewProps> = ({
               What the bot will do
             </h2>
             {spec.usesPracticeRepo && (
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/[0.04] border border-white/10 text-[11px] font-mono text-foreground/90">
-                <FolderGit2 size={12} className="text-primary shrink-0" />
-                <span className="truncate max-w-[230px] sm:max-w-none">{targetRepoFull}</span>
-              </span>
+              isEditingRepo ? (
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    const cleaned = repoDraft.trim().replace(/[^a-zA-Z0-9._-]/g, '-');
+                    if (cleaned) setTestRepoName(cleaned);
+                    setIsEditingRepo(false);
+                  }}
+                  className="inline-flex items-center gap-1.5"
+                >
+                  <span className="text-[11px] font-mono text-muted-foreground hidden sm:inline">
+                    {displayUsername}/
+                  </span>
+                  <input
+                    type="text"
+                    value={repoDraft}
+                    onChange={(e) => setRepoDraft(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Escape') {
+                        setRepoDraft(activeRepoName);
+                        setIsEditingRepo(false);
+                      }
+                    }}
+                    aria-label="Sandbox repository name"
+                    className="h-7 w-36 sm:w-44 px-2 rounded-lg bg-white/[0.06] border border-primary/50 text-[11px] font-mono text-foreground focus:outline-none"
+                    autoFocus
+                  />
+                  <button
+                    type="submit"
+                    className="h-7 px-2.5 rounded-lg bg-primary text-primary-foreground text-[11px] font-bold cursor-pointer"
+                  >
+                    Save
+                  </button>
+                </form>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setRepoDraft(activeRepoName);
+                    setIsEditingRepo(true);
+                  }}
+                  title="Rename sandbox repository"
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 text-[11px] font-mono text-foreground/90 cursor-pointer transition-colors"
+                >
+                  <FolderGit2 size={12} className="text-primary shrink-0" />
+                  <span className="truncate max-w-[200px] sm:max-w-none">{targetRepoFull}</span>
+                  <Pencil size={10} className="text-muted-foreground shrink-0" />
+                </button>
+              )
             )}
           </div>
 

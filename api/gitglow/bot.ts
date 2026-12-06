@@ -137,11 +137,38 @@ interface BotIdentity {
   email: string;
 }
 
-function defaultBotEmail(handle: string): string {
-  if (handle.toLowerCase() === 'gitglow-agent') {
-    return '356865526+gitglow-agent@users.noreply.github.com';
+const botNoreplyEmailCache = new Map<string, string>();
+const NUMERIC_NOREPLY_RE = /^\d+\+[^@]+@users\.noreply\.github\.com$/i;
+
+async function resolveBotNoreplyEmail(bot: BotIdentity): Promise<string> {
+  const key = bot.handle.toLowerCase();
+  const cached = botNoreplyEmailCache.get(key);
+  if (cached) return cached;
+
+  if (bot.email && NUMERIC_NOREPLY_RE.test(bot.email)) {
+    botNoreplyEmailCache.set(key, bot.email);
+    return bot.email;
   }
-  return `${handle}@users.noreply.github.com`;
+
+  const headers: Record<string, string> = {
+    Accept: 'application/vnd.github.v3+json',
+    'User-Agent': 'GitGlow-Bot',
+  };
+  if (bot.token) {
+    headers.Authorization = `Bearer ${bot.token}`;
+  }
+
+  const res = await fetch(`https://api.github.com/users/${encodeURIComponent(bot.handle)}`, { headers });
+  if (!res.ok) {
+    throw new Error(`Could not resolve numeric GitHub ID for bot @${bot.handle} (Status: ${res.status})`);
+  }
+  const user = await res.json();
+  if (!user?.id) {
+    throw new Error(`GitHub user @${bot.handle} response missing numeric id`);
+  }
+  const resolved = `${user.id}+${user.login || bot.handle}@users.noreply.github.com`;
+  botNoreplyEmailCache.set(key, resolved);
+  return resolved;
 }
 
 function getBotPool(): BotIdentity[] {
@@ -158,7 +185,7 @@ function getBotPool(): BotIdentity[] {
     pool.push({
       handle,
       token,
-      email: emailRaw?.trim() || defaultBotEmail(handle),
+      email: emailRaw?.trim() || '',
     });
   };
 
@@ -993,14 +1020,26 @@ async function handleStatus(_req: VercelRequest, res: VercelResponse) {
   const healthy = getHealthyBots(undefined, true);
   const cb = checkBotCircuitBreaker();
   const hub = getCommunityHubConfig();
-  const primary = healthy[0] || pool[0] || null;
+  const primary =
+    healthy.length > 0
+      ? healthy[Math.floor(Math.random() * healthy.length)]
+      : pool[0] || null;
   const botAvailable = Boolean(primary && healthy.length > 0 && cb.allowed);
+
+  let resolvedEmail = '';
+  if (primary) {
+    try {
+      resolvedEmail = await resolveBotNoreplyEmail(primary);
+    } catch {
+      resolvedEmail = primary.email || '';
+    }
+  }
 
   return res.status(200).json({
     botConfigured: pool.length > 0,
     botAvailable,
     botHandle: primary?.handle || process.env.GITGLOW_BOT_USERNAME || 'gitglow-agent',
-    botEmail: primary?.email || defaultBotEmail(process.env.GITGLOW_BOT_USERNAME || 'gitglow-agent'),
+    botEmail: resolvedEmail,
     communityRepoOwner: hub.owner,
     communityRepoName: hub.name,
     communityRepoFullName: hub.fullName,
@@ -1190,7 +1229,13 @@ async function handleCreateCoauthoredPr(req: VercelRequest, res: VercelResponse)
   for (const bot of bots) {
     const botToken = bot.token;
     const botUser = bot.handle;
-    const botEmail = bot.email;
+    let botEmail: string;
+    try {
+      botEmail = await resolveBotNoreplyEmail(bot);
+    } catch (err: any) {
+      lastErr = { status: 503, message: err?.message || `Failed to resolve noreply email for @${botUser}` };
+      continue;
+    }
     const headers = {
       Accept: 'application/vnd.github.v3+json',
       Authorization: `Bearer ${botToken}`,
@@ -1787,6 +1832,55 @@ async function handleWaitlist(req: VercelRequest, res: VercelResponse) {
 }
 
 /**
+ * Randomly selects a healthy bot from the pool, enforces the 15/day Firestore
+ * per-bot cap (fail-closed in prod), and returns its numeric-ID noreply email
+ * for Pair Extraordinaire Co-authored-by attribution.
+ */
+async function handleReservePairCoauthor(req: VercelRequest, res: VercelResponse) {
+  const { userLogin } = req.body || {};
+  const bots = getHealthyBots(undefined, true);
+  if (bots.length === 0) {
+    return res.status(503).json({
+      error: 'No healthy GitGlow companion bot is currently available (503). Use Friend / 2nd-account mode.',
+      fallbackRecommended: true,
+    });
+  }
+
+  let lastStatus = 429;
+  let lastError = 'Daily shared bot capacity reached (15/day per bot). Use Friend / 2nd-account mode.';
+
+  for (const bot of bots) {
+    const guard = await checkPersistentBotUsage('pair', userLogin || 'anonymous', bot.handle);
+    if (!guard.allowed) {
+      lastStatus = guard.status || 429;
+      lastError = guard.error || lastError;
+      if (lastStatus === 503) {
+        return res.status(503).json({ error: lastError, fallbackRecommended: true });
+      }
+      continue;
+    }
+
+    try {
+      const botEmail = await resolveBotNoreplyEmail(bot);
+      return res.status(200).json({
+        ok: true,
+        botHandle: bot.handle,
+        botEmail,
+      });
+    } catch (err: any) {
+      markBotUnhealthy(bot.handle, 503, err?.message);
+      lastStatus = 503;
+      lastError = err?.message || `Failed to resolve noreply email for @${bot.handle}`;
+    }
+  }
+
+  return res.status(lastStatus).json({
+    error: lastError,
+    fallbackRecommended: true,
+  });
+}
+
+/**
  * Consolidated Vercel Serverless Function for all /api/gitglow/bot/* and waitlist routes.
  */
 export default async function handler(req: VercelRequest, res: VercelResponse) {
@@ -1810,6 +1904,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         return await handleLeaveRepo(req, res);
       case 'create-coauthored-pr':
         return await handleCreateCoauthoredPr(req, res);
+      case 'reserve-pair-coauthor':
+        return await handleReservePairCoauthor(req, res);
       case 'create-galaxy-discussion':
         return await handleCreateGalaxyDiscussion(req, res);
       case 'mark-galaxy-answer':
