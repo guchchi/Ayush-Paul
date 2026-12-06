@@ -480,21 +480,21 @@ export const BadgeEngineView: React.FC<BadgeEngineViewProps> = ({
                 <p className="text-xs text-muted-foreground leading-relaxed">
                   Enter any friend&apos;s or second GitHub username below. GitGlow resolves their verified noreply email and opens + merges the co-authored PR in your sandbox repo.
                 </p>
-                <div className="flex flex-col sm:flex-row gap-2">
+                <div className="flex flex-col sm:flex-row gap-2.5">
                   <input
                     type="text"
                     value={friendHandle}
                     onChange={(e) => setFriendHandle(e.target.value)}
                     placeholder="e.g. friend-username or 2nd-account"
                     aria-label="Friend or second GitHub username"
-                    className="flex-1 h-10 px-3 rounded-xl bg-white/[0.04] border border-white/15 text-xs sm:text-sm text-foreground placeholder:text-muted-foreground/60 focus:outline-none focus:border-primary/60"
+                    className="flex-1 min-h-[44px] px-3.5 rounded-xl bg-white/[0.04] border border-white/15 text-sm text-foreground placeholder:text-muted-foreground/60 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary/60"
                   />
                   <button
                     type="submit"
                     disabled={!friendHandle.trim()}
-                    className="h-10 px-4 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed shrink-0"
+                    className="min-h-[44px] w-full sm:w-auto px-4 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground text-xs sm:text-sm font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed shrink-0 transition-colors"
                   >
-                    <GitPullRequest size={13} />
+                    <GitPullRequest size={14} />
                     <span>Create Co-Authored PR</span>
                   </button>
                 </div>
@@ -502,15 +502,15 @@ export const BadgeEngineView: React.FC<BadgeEngineViewProps> = ({
             )}
 
             {isBotUnavailable && badge.id === 'galaxy-brain' && (
-              <div className="p-4 rounded-xl bg-[#7C3AED]/10 border border-[#7C3AED]/35 space-y-2.5">
-                <div className="flex items-center gap-2 text-xs font-bold text-[#c4b5fd]">
+              <div className="p-4 rounded-xl bg-[#0B0E11]/85 border border-white/15 space-y-2.5">
+                <div className="flex items-center gap-2 text-xs font-bold text-primary">
                   <MessageSquare size={14} className="shrink-0" />
                   <span>Guided Friend / 2nd-Account Q&amp;A (3 Steps)</span>
                 </div>
-                <p className="text-xs text-muted-foreground leading-relaxed">
+                <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
                   The shared companion bot is currently unavailable. You can still earn Galaxy Brain in ~2 minutes with a friend or second GitHub account:
                 </p>
-                <ol className="list-decimal list-inside space-y-1.5 text-xs text-foreground/90 leading-relaxed">
+                <ol className="list-decimal list-inside space-y-1.5 text-xs sm:text-sm text-foreground/90 leading-relaxed">
                   <li>
                     Ask a friend (or use a second GitHub account) to enable{' '}
                     <strong>Discussions</strong> on a public repo (Settings → Features → Discussions).
@@ -532,15 +532,15 @@ export const BadgeEngineView: React.FC<BadgeEngineViewProps> = ({
                   resetBadgeJob(badge.id);
                   handlePrimaryClick();
                 }}
-                className="h-10 px-5 rounded-full bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+                className="min-h-[44px] w-full sm:w-auto px-5 rounded-full bg-primary hover:bg-primary/90 text-primary-foreground text-xs sm:text-sm font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
               >
-                <RefreshCw size={13} />
+                <RefreshCw size={14} />
                 <span>Try again</span>
               </button>
               <button
                 type="button"
                 onClick={onOpenManualGuide}
-                className="text-xs font-semibold text-muted-foreground hover:text-foreground underline-offset-4 hover:underline cursor-pointer"
+                className="min-h-[44px] px-2 text-xs sm:text-sm font-semibold text-muted-foreground hover:text-foreground underline-offset-4 hover:underline cursor-pointer"
               >
                 Do it manually
               </button>
