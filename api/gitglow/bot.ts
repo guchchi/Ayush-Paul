@@ -15,16 +15,101 @@ const WAITLIST_MAX_PER_WINDOW = 5;
 const userUsageMap = new Map<string, { timestamps: number[] }>();
 const waitlistIpMap = new Map<string, number[]>();
 const botCooldownUntilMap = new Map<string, number>();
+const adminAlertSentAtMap = new Map<string, number>();
+const ADMIN_ALERT_COOLDOWN_MS = 6 * 60 * 60 * 1000;
+const pendingAlertPromises: Promise<void>[] = [];
 
 let circuitBreakerUntil = 0;
 let lastBotMutationAt = 0;
 let dailyCounter = { date: new Date().toISOString().slice(0, 10), count: 0 };
+
+function escapeAlertHtml(raw: string): string {
+  return String(raw || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+}
+
+function queueAdminBotAlert(alertKey: string, subject: string, details: string): void {
+  const resendKey = process.env.RESEND_API_KEY?.trim();
+  const toEmail = (
+    process.env.GITGLOW_ADMIN_ALERT_EMAIL ||
+    process.env.ADMIN_ALERT_EMAIL ||
+    'hello@ayushpaul.in'
+  ).trim();
+  if (!resendKey || !toEmail) return;
+
+  const now = Date.now();
+  const lastMem = adminAlertSentAtMap.get(alertKey) || 0;
+  if (now - lastMem < ADMIN_ALERT_COOLDOWN_MS) return;
+  adminAlertSentAtMap.set(alertKey, now);
+
+  const task = (async () => {
+    try {
+      // Cross-instance dedupe via Firestore when configured
+      if (process.env.VITE_FIREBASE_PROJECT_ID) {
+        try {
+          const db = getServerDb();
+          const safeDocId = alertKey.replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 100);
+          const ref = db.collection('gitglow_bot_alerts').doc(safeDocId);
+          const snap = await ref.get();
+          const prevTs = snap.exists ? Number(snap.data()?.lastSentAtMs || 0) : 0;
+          if (now - prevTs < ADMIN_ALERT_COOLDOWN_MS) return;
+          await ref.set(
+            {
+              alertKey,
+              subject,
+              lastSentAtMs: now,
+              lastSentAt: new Date(now).toISOString(),
+            },
+            { merge: true }
+          );
+        } catch {
+          // If Firestore dedupe fails, still send alert using in-memory guard
+        }
+      }
+
+      const resend = new Resend(resendKey);
+      await resend.emails.send({
+        from: process.env.RESEND_FROM_EMAIL || 'GitGlow Alerts <hello@ayushpaul.in>',
+        to: toEmail,
+        subject: `[GitGlow Alert] ${subject}`,
+        html: `
+          <div style="font-family:system-ui,sans-serif;line-height:1.5;color:#111827">
+            <h2 style="margin:0 0 8px">GitGlow Bot Alert</h2>
+            <p style="margin:0 0 12px"><strong>${escapeAlertHtml(subject)}</strong></p>
+            <pre style="background:#f3f4f6;padding:12px;border-radius:8px;white-space:pre-wrap;font-size:13px">${escapeAlertHtml(details)}</pre>
+            <p style="color:#6b7280;font-size:12px;margin-top:12px">Cooldown: max 1 alert per 6h for this issue (${escapeAlertHtml(alertKey)}).</p>
+          </div>
+        `,
+      });
+    } catch (err) {
+      console.warn('[GitGlow Alert] Failed to send admin email:', (err as any)?.message || err);
+    }
+  })();
+
+  pendingAlertPromises.push(task);
+}
+
+async function flushAdminAlerts(): Promise<void> {
+  if (pendingAlertPromises.length === 0) return;
+  const batch = pendingAlertPromises.splice(0, pendingAlertPromises.length);
+  await Promise.race([
+    Promise.allSettled(batch),
+    new Promise((resolve) => setTimeout(resolve, 2500)),
+  ]);
+}
 
 function markBotUnhealthy(botHandle: string, status: number, reason?: string): void {
   const key = (botHandle || 'default').toLowerCase();
   const durationMs = status === 401 ? 6 * 60 * 60 * 1000 : CIRCUIT_COOLDOWN_MS;
   botCooldownUntilMap.set(key, Date.now() + durationMs);
   console.warn(`[GitGlow BotGuard] Bot @${key} marked unhealthy (${status}):`, reason || 'unavailable');
+  queueAdminBotAlert(
+    `bot:${key}:${status}`,
+    `Bot @${key} marked unhealthy (${status})`,
+    `Handle: @${key}\nStatus: ${status}\nCooldown: ${Math.round(durationMs / 60000)} minutes\nReason: ${reason || 'unavailable'}\nTime: ${new Date().toISOString()}`
+  );
 }
 
 function isBotHealthy(botHandle: string): boolean {
@@ -57,6 +142,11 @@ function maybeTripOnGitHubStatus(status: number, message?: string): void {
   ) {
     circuitBreakerUntil = Date.now() + CIRCUIT_COOLDOWN_MS;
     console.warn('[GitGlow BotGuard] Circuit breaker tripped for 15 min:', message || status);
+    queueAdminBotAlert(
+      `circuit:${status}`,
+      `Global circuit breaker tripped (${status})`,
+      `Status: ${status}\nCooldown: 15 minutes\nMessage: ${message || 'Rate limit / secondary abuse trigger'}\nTime: ${new Date().toISOString()}`
+    );
   }
 }
 
@@ -1001,6 +1091,11 @@ async function checkPersistentBotUsage(
   } catch (err) {
     console.warn('[GitGlow BotGuard] Persistent check failed:', (err as any)?.message || err);
     if (isProd) {
+      queueAdminBotAlert(
+        'firestore-ratelimit-error',
+        'Production Firestore rate-limit check failed (503 fail-closed)',
+        `Error: ${(err as any)?.message || String(err)}\nTime: ${new Date().toISOString()}`
+      );
       return {
         allowed: false,
         status: 503,
@@ -1917,5 +2012,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     }
   } catch (err: any) {
     return res.status(500).json({ error: err?.message || 'Internal server error' });
+  } finally {
+    await flushAdminAlerts();
   }
 }
