@@ -60,24 +60,25 @@ export const GitGlowPrivacyPage: React.FC = () => {
               <li>• We <strong className="text-foreground">never</strong> ask for your GitHub password (standard GitHub OAuth only).</li>
               <li>• We <strong className="text-foreground">never</strong> sell, rent, or trade your data or tokens to third parties.</li>
               <li>• We <strong className="text-foreground">never</strong> touch your existing repositories, organizations, or private code.</li>
-              <li>• <strong className="text-foreground">OAuth Scope Note:</strong> Due to GitHub&apos;s OAuth limitations, we must request broad repository permissions (<code className="font-code text-xs">repo</code>). However, GitGlow&apos;s code only accesses the single sandbox repository (<code className="font-code text-primary">gitglow-sandbox</code>) it creates for you — we do not read, write, or store data from any other repository in your account.</li>
+              <li>• <strong className="text-foreground">OAuth Scope Note:</strong> Due to GitHub&apos;s OAuth limitations, we must request broad repository permissions (<code className="font-code text-xs">repo</code>). However, GitGlow&apos;s code only accesses the single isolated sandbox repository (e.g. <code className="font-code text-primary">dev-sandbox-*</code>, customizable by you) it creates for you — we do not read, write, or store data from any other repository in your account.</li>
             </ul>
           </section>
 
           <section className="p-6 rounded-2xl bg-white/[0.03] border border-white/10 flex flex-col gap-3">
-            <h2 className="text-lg font-bold font-heading text-foreground">3. What the Bot Does</h2>
+            <h2 className="text-lg font-bold font-heading text-foreground">3. What the Bot &amp; Pair Flow Do</h2>
             <ul className="flex flex-col gap-2 text-sm text-muted-foreground leading-relaxed">
-              <li>• Creates or reuses one isolated public sandbox repo (<code className="font-code text-primary">gitglow-sandbox</code>) on your account.</li>
-              <li>• Opens/merges pull requests or closes issues inside that sandbox repo only.</li>
-              <li>• Uses the separate <code className="font-code text-primary">@gitglow-agent</code> account only for Pair Extraordinaire and Galaxy Brain collaboration.</li>
+              <li>• Creates or reuses one isolated public sandbox repo on your account (never touches your existing repos).</li>
+              <li>• Opens/merges pull requests or closes issues inside that sandbox repo using your explicit OAuth session.</li>
+              <li>• <strong className="text-foreground">Pair Extraordinaire data flow:</strong> Your browser requests a rotated companion bot handle &amp; public noreply email (<code className="font-code text-xs">ID+username@users.noreply.github.com</code>) from <code className="font-code text-xs">/api/gitglow/bot/reserve-pair-coauthor</code> (or resolves a friend/2nd-account handle you enter via GitHub&apos;s public <code className="font-code text-xs">/users</code> API), adds a <code className="font-code text-xs">Co-authored-by</code> trailer in your sandbox commit, and merges the PR after a short review delay.</li>
+              <li>• <strong className="text-foreground">Galaxy Brain:</strong> Uses our companion bot pool in <code className="font-code text-primary">GitGlow-Community</code> public discussion repos only.</li>
             </ul>
           </section>
 
           <section className="p-6 rounded-2xl bg-white/[0.03] border border-white/10 flex flex-col gap-3">
             <h2 className="text-lg font-bold font-heading text-foreground">4. Where Data Is Stored</h2>
             <ul className="flex flex-col gap-2 text-sm text-muted-foreground leading-relaxed">
-              <li>• <strong className="text-foreground">Browser session:</strong> Your OAuth token, scan cache, and claim progress stay in your browser&apos;s <code className="font-code text-xs">localStorage</code>.</li>
-              <li>• <strong className="text-foreground">Firebase Auth &amp; Firestore:</strong> Used for GitHub OAuth sign-in and storing waitlist email requests.</li>
+              <li>• <strong className="text-foreground">Browser session:</strong> Your OAuth token, scan cache, custom sandbox repo name, and claim progress stay in your browser&apos;s <code className="font-code text-xs">localStorage</code>.</li>
+              <li>• <strong className="text-foreground">Firebase Auth &amp; Firestore:</strong> Used for GitHub OAuth sign-in, waitlist email requests, daily per-user/per-bot rate-limit counters (handle + date only), and the delayed Galaxy Brain accept queue.</li>
             </ul>
           </section>
         </div>
