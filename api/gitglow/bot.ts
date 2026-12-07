@@ -35,7 +35,7 @@ function queueAdminBotAlert(alertKey: string, subject: string, details: string):
   const toEmail = (
     process.env.GITGLOW_ADMIN_ALERT_EMAIL ||
     process.env.ADMIN_ALERT_EMAIL ||
-    'hello@ayushpaul.in'
+    'hello.ayushishere@gmail.com'
   ).trim();
   if (!resendKey || !toEmail) return;
 
