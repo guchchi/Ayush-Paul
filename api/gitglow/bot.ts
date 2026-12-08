@@ -35,7 +35,7 @@ function queueAdminBotAlert(alertKey: string, subject: string, details: string):
   const toEmail = (
     process.env.GITGLOW_ADMIN_ALERT_EMAIL ||
     process.env.ADMIN_ALERT_EMAIL ||
-    'hello.ayushishere@gmail.com'
+    'hello@gitglow.in'
   ).trim();
   if (!resendKey || !toEmail) return;
 
@@ -71,7 +71,7 @@ function queueAdminBotAlert(alertKey: string, subject: string, details: string):
 
       const resend = new Resend(resendKey);
       await resend.emails.send({
-        from: process.env.RESEND_FROM_EMAIL || 'GitGlow Alerts <hello@ayushpaul.in>',
+        from: process.env.GITGLOW_FROM_EMAIL || process.env.RESEND_FROM_EMAIL || 'GitGlow Alerts <alerts@gitglow.in>',
         to: toEmail,
         subject: `[GitGlow Alert] ${subject}`,
         html: `
@@ -1912,7 +1912,7 @@ async function handleWaitlist(req: VercelRequest, res: VercelResponse) {
     try {
       const resend = new Resend(resendKey);
       await resend.emails.send({
-        from: process.env.RESEND_FROM_EMAIL || 'GitGlow <hello@ayushpaul.in>',
+        from: process.env.GITGLOW_FROM_EMAIL || process.env.RESEND_FROM_EMAIL || 'GitGlow <hello@gitglow.in>',
         to: cleanEmail,
         subject: `You're on the GitGlow waitlist for ${cleanBadge}`,
         html: `<p>You're on the list for <strong>${cleanBadge}</strong>. We'll notify you as soon as it's ready.</p>`,

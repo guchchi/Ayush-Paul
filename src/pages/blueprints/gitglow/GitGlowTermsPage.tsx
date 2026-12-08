@@ -86,10 +86,10 @@ export const GitGlowTermsPage: React.FC = () => {
             <p className="text-xs sm:text-sm text-muted-foreground">
               Governed by the laws of India. Questions or legal notices:{' '}
               <a
-                href="mailto:hello.ayushishere@gmail.com"
+                href="mailto:support@gitglow.in"
                 className="text-primary hover:underline font-semibold"
               >
-                hello.ayushishere@gmail.com
+                support@gitglow.in
               </a>
             </p>
           </div>

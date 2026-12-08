@@ -103,11 +103,11 @@ export const GitGlowPrivacyPage: React.FC = () => {
               <ExternalLink size={12} />
             </a>
             <a
-              href="mailto:hello.ayushishere@gmail.com?subject=GitGlow%20Data%20Deletion%20Request"
+              href="mailto:support@gitglow.in?subject=GitGlow%20Data%20Deletion%20Request"
               className="min-h-[44px] px-4 rounded-full bg-white/[0.06] hover:bg-white/[0.12] border border-white/12 text-xs font-semibold text-foreground inline-flex items-center gap-1.5 transition-colors"
             >
               <Trash2 size={12} />
-              <span>Request Data Deletion (hello.ayushishere@gmail.com)</span>
+              <span>Request Data Deletion (support@gitglow.in)</span>
             </a>
           </div>
         </section>
