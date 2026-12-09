@@ -14,6 +14,19 @@ import App from './App.tsx';
 import './index.css';
 import { SEOProvider } from './contexts/SEOContext';
 
+// Auto-recover once when a new Vercel deployment invalidates an old lazy-loaded chunk hash
+if (typeof window !== 'undefined') {
+  window.addEventListener('vite:preloadError', (event) => {
+    const key = 'app_chunk_reload_ts';
+    const last = Number(sessionStorage.getItem(key) || 0);
+    if (Date.now() - last > 15000) {
+      event.preventDefault();
+      sessionStorage.setItem(key, String(Date.now()));
+      window.location.reload();
+    }
+  });
+}
+
 const rootElement = document.getElementById('root')!;
 
 // If the root element has children other than our placeholder comment, we should hydrate

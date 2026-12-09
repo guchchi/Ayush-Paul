@@ -92,7 +92,7 @@
     { "source": "/api/gitglow/bot/create-galaxy-discussion", "destination": "/api/gitglow/bot?action=create-galaxy-discussion" },
     { "source": "/api/gitglow/bot/mark-galaxy-answer", "destination": "/api/gitglow/bot?action=mark-galaxy-answer" },
     { "source": "/api/gitglow/bot/process-pending", "destination": "/api/gitglow/bot?action=process-pending" },
-    { "source": "/(.*)", "destination": "/index.html" }
+    { "source": "/((?!api/|assets/).*)", "destination": "/index.html" }
   ],
   "headers": [
     {

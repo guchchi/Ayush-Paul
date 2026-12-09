@@ -4,21 +4,48 @@ import { Container } from './ui/Container';
 import { FirebaseConfigWarning } from './FirebaseConfigWarning';
 import { getFirebaseStatus } from '../config/firebase-config';
 
-export class ErrorBoundary extends React.Component<{ children: React.ReactNode }, { hasError: boolean, error: any }> {
+function isChunkLoadError(error: any): boolean {
+  const msg = String(error?.message || error || '').toLowerCase();
+  return (
+    msg.includes('failed to fetch dynamically imported module') ||
+    msg.includes('importing a module script failed') ||
+    msg.includes('error loading dynamically imported module') ||
+    msg.includes('chunkloaderror')
+  );
+}
+
+export class ErrorBoundary extends React.Component<{ children: React.ReactNode }, { hasError: boolean, error: any, isReloadingChunk: boolean }> {
   constructor(props: { children: React.ReactNode }) {
     super(props);
-    this.state = { hasError: false, error: null };
+    this.state = { hasError: false, error: null, isReloadingChunk: false };
   }
 
   static getDerivedStateFromError(error: any) {
-    return { hasError: true, error };
+    return { hasError: true, error, isReloadingChunk: false };
   }
 
   componentDidCatch(error: any, errorInfo: any) {
     console.error("ErrorBoundary caught an error", error, errorInfo);
+    if (typeof window !== 'undefined' && isChunkLoadError(error)) {
+      const key = 'app_chunk_reload_ts';
+      const last = Number(sessionStorage.getItem(key) || 0);
+      if (Date.now() - last > 15000) {
+        sessionStorage.setItem(key, String(Date.now()));
+        this.setState({ isReloadingChunk: true });
+        window.location.reload();
+      }
+    }
   }
 
   render() {
+    if (this.state.isReloadingChunk) {
+      return (
+        <div className="min-h-screen bg-[#0a0e14] flex items-center justify-center p-6 text-white/70 text-sm">
+          Loading latest version...
+        </div>
+      );
+    }
+
     if (this.state.hasError) {
       const errorStr = this.state.error?.toString() || "";
       const isConfigError = errorStr.includes("invalid-api-key") ||
