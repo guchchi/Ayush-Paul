@@ -37,9 +37,9 @@ export const GitGlowNavbar: React.FC<GitGlowNavbarProps> = ({
 
         {/* Desktop Nav Links (Max 4 items) */}
         <nav className="hidden md:flex items-center gap-8 text-xs font-medium text-[#8B949E]">
-          <a href={`${homePath}#cabinet`} className="hover:text-[#E6EDF3] transition-colors">
-            Trophies
-          </a>
+          <Link to={`${base}/badges`} className="hover:text-[#E6EDF3] transition-colors">
+            Badges
+          </Link>
           <Link to={`${base}/how-it-works`} className="hover:text-[#E6EDF3] transition-colors">
             How It Works
           </Link>
@@ -117,13 +117,13 @@ export const GitGlowNavbar: React.FC<GitGlowNavbarProps> = ({
       {/* Mobile Drawer Menu */}
       {mobileMenuOpen && (
         <div className="md:hidden p-4 bg-[#161B22] border-b border-[#30363D] space-y-3 text-sm text-[#8B949E]">
-          <a
-            href={`${homePath}#cabinet`}
+          <Link
+            to={`${base}/badges`}
             onClick={() => setMobileMenuOpen(false)}
             className="block py-2 text-[#E6EDF3] font-medium"
           >
-            Trophies Cabinet
-          </a>
+            Badges Directory
+          </Link>
           <Link
             to={`${base}/how-it-works`}
             onClick={() => setMobileMenuOpen(false)}

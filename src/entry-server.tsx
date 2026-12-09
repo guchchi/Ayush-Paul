@@ -291,6 +291,15 @@ export async function getRoutesConfig() {
   // Root-level GitGlow domain routes (so gitglow.in direct URLs never 404 on Vercel Edge)
   routes.push(
     {
+      url: '/badges',
+      seoData: {
+        title: 'All GitHub Profile Badges & How to Unlock Them (2026) | GitGlow',
+        description: 'Complete directory of the 5 achievable GitHub profile badges — Quickdraw, Pull Shark, YOLO, Pair Extraordinaire, and Galaxy Brain — with CLI commands and sandbox guides.',
+        url: 'https://gitglow.in/badges',
+        image: 'https://gitglow.in/images/gitglow/og-gitglow.png',
+      },
+    },
+    {
       url: '/privacy',
       seoData: {
         title: 'Privacy Policy — GitGlow',

@@ -511,32 +511,12 @@ export const Navbar = () => {
 
               {/* 2, 3, 4. Center Navigation Links: Badges | How it works | Docs */}
               <nav aria-label="GitGlow Navigation" className="flex items-center gap-0.5 min-[400px]:gap-1 sm:gap-5 md:gap-7 min-w-0">
-                <a
-                  href={isGitGlowHost ? '/#badges' : '/blueprints/gitglow#badges'}
-                  onClick={(e) => {
-                    e.preventDefault();
-                    const el =
-                      document.getElementById('cabinet') ||
-                      document.getElementById('achievements') ||
-                      document.getElementById('badges');
-                    if (el) {
-                      el.scrollIntoView({ behavior: 'smooth' });
-                      window.history.replaceState(null, '', '#badges');
-                    } else {
-                      const homeTarget = isGitGlowHost ? '/#badges' : '/blueprints/gitglow#badges';
-                      navigate(homeTarget);
-                      setTimeout(() => {
-                        const targetEl =
-                          document.getElementById('cabinet') ||
-                          document.getElementById('achievements');
-                        targetEl?.scrollIntoView({ behavior: 'smooth' });
-                      }, 150);
-                    }
-                  }}
+                <Link
+                  to={isGitGlowHost ? '/badges' : '/blueprints/gitglow/badges'}
                   className="px-1.5 sm:px-3 py-1 sm:py-1.5 rounded-full text-[11px] sm:text-sm font-medium text-[#c9d1d9] hover:text-white transition-colors cursor-pointer select-none shrink-0"
                 >
                   Badges
-                </a>
+                </Link>
 
                 <Link
                   to={isGitGlowHost ? '/how-it-works' : '/blueprints/gitglow/how-it-works'}

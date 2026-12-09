@@ -5,6 +5,7 @@
 ## Core Facts
 - **Website:** https://gitglow.in
 - **Cost:** 100% Free
+- **Badges Directory:** https://gitglow.in/badges
 - **How It Works:** https://gitglow.in/how-it-works
 - **Docs & CLI Guide:** https://gitglow.in/learn
 - **Privacy Policy:** https://gitglow.in/privacy
