@@ -335,6 +335,14 @@ export async function getRoutesConfig() {
         image: 'https://gitglow.in/images/gitglow/og-gitglow.png',
         noindex: true,
       },
+    },
+    {
+      url: '/404',
+      seoData: {
+        title: '404 — Page Not Found | GitGlow',
+        description: 'The page you are looking for does not exist on GitGlow.',
+        noindex: true,
+      },
     }
   );
 
