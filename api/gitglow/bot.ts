@@ -1869,6 +1869,121 @@ async function handleProcessPending(req: VercelRequest, res: VercelResponse) {
   return res.status(200).json({ ok: true, ...summary });
 }
 
+/**
+ * Builds the branded dark-theme HTML confirmation email for GitGlow waitlist signups.
+ */
+function buildWaitlistEmailHtml(badgeName: string): string {
+  const safeBadge = escapeAlertHtml(badgeName);
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+</head>
+<body style="margin:0;padding:32px 16px;background-color:#06090e;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#eef2f7;">
+  <div style="display:none;max-height:0;overflow:hidden;opacity:0;">You're on the GitGlow waitlist for ${safeBadge} — plus 3 live badges you can claim right now.</div>
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#06090e;">
+    <tr>
+      <td align="center">
+        <table role="presentation" width="600" cellspacing="0" cellpadding="0" border="0" style="max-width:600px;width:100%;background-color:#0d1117;border:1px solid #21262d;border-radius:16px;overflow:hidden;">
+          <tr>
+            <td style="padding:24px 32px;border-bottom:1px solid #21262d;background-color:#0a0e14;">
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
+                <tr>
+                  <td align="left" style="vertical-align:middle;">
+                    <span style="display:inline-block;vertical-align:middle;width:28px;height:28px;border-radius:8px;background-color:#161b22;border:1px solid #30363d;text-align:center;line-height:28px;color:#d7ff36;font-weight:800;font-size:15px;">G</span>
+                    <span style="display:inline-block;vertical-align:middle;margin-left:10px;font-size:17px;font-weight:700;color:#eef2f7;letter-spacing:-0.02em;">GitGlow</span>
+                  </td>
+                  <td align="right" style="vertical-align:middle;">
+                    <span style="display:inline-block;padding:4px 10px;border-radius:999px;background-color:rgba(215,255,54,0.12);border:1px solid rgba(215,255,54,0.35);color:#d7ff36;font-size:11px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;">Waitlist Confirmed</span>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:36px 32px 24px 32px;">
+              <h1 style="margin:0 0 12px 0;font-size:24px;line-height:1.25;font-weight:700;color:#ffffff;letter-spacing:-0.02em;">
+                You're on the list for <span style="color:#d7ff36;">${safeBadge}</span>.
+              </h1>
+              <p style="margin:0 0 24px 0;font-size:15px;line-height:1.6;color:#9da7b3;">
+                We'll notify you the moment this badge mission opens up. While you wait, you don't have to leave empty-handed — <strong style="color:#eef2f7;">3 GitHub achievements are live</strong> and claimable right now in under 2 minutes.
+              </p>
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color:#131922;border:1px solid #242c37;border-radius:12px;margin-bottom:28px;">
+                <tr>
+                  <td style="padding:16px 20px;border-bottom:1px solid #21262d;">
+                    <span style="font-size:12px;font-weight:700;color:#8b949e;text-transform:uppercase;letter-spacing:0.06em;">Available Now on GitGlow</span>
+                  </td>
+                </tr>
+                <tr>
+                  <td style="padding:14px 20px;border-bottom:1px solid #1c222b;">
+                    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
+                      <tr>
+                        <td style="font-size:14px;font-weight:600;color:#eef2f7;">&#9889; Quickdraw <span style="color:#8b949e;font-weight:400;">— Close an issue in &lt; 5 mins</span></td>
+                        <td align="right"><span style="font-size:11px;font-weight:700;color:#d7ff36;">LIVE</span></td>
+                      </tr>
+                    </table>
+                  </td>
+                </tr>
+                <tr>
+                  <td style="padding:14px 20px;border-bottom:1px solid #1c222b;">
+                    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
+                      <tr>
+                        <td style="font-size:14px;font-weight:600;color:#eef2f7;">&#129309; Pair Extraordinaire <span style="color:#8b949e;font-weight:400;">— Co-authored PR</span></td>
+                        <td align="right"><span style="font-size:11px;font-weight:700;color:#d7ff36;">LIVE</span></td>
+                      </tr>
+                    </table>
+                  </td>
+                </tr>
+                <tr>
+                  <td style="padding:14px 20px;">
+                    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
+                      <tr>
+                        <td style="font-size:14px;font-weight:600;color:#eef2f7;">&#129504; Galaxy Brain <span style="color:#8b949e;font-weight:400;">— Accepted Q&amp;A answers</span></td>
+                        <td align="right"><span style="font-size:11px;font-weight:700;color:#d7ff36;">LIVE</span></td>
+                      </tr>
+                    </table>
+                  </td>
+                </tr>
+              </table>
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
+                <tr>
+                  <td align="center">
+                    <a href="https://gitglow.in/engine" style="display:inline-block;padding:14px 28px;background-color:#d7ff36;color:#0a0e14;font-size:15px;font-weight:700;text-decoration:none;border-radius:10px;">
+                      Claim Free Badges Now &rarr;
+                    </a>
+                  </td>
+                </tr>
+              </table>
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="margin-top:24px;background-color:rgba(215,255,54,0.05);border:1px solid rgba(215,255,54,0.18);border-radius:10px;">
+                <tr>
+                  <td style="padding:14px 16px;font-size:13px;line-height:1.5;color:#b8c2cc;">
+                    <strong style="color:#d7ff36;">Pro Tip:</strong> Want <strong style="color:#eef2f7;">Pair Extraordinaire</strong> in 60 seconds? Try Companion Bot or team up with a dev friend using Friend Mode inside the Engine.
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+          <tr>
+            <td style="padding:20px 32px;background-color:#0a0e14;border-top:1px solid #21262d;font-size:12px;line-height:1.6;color:#6e7681;">
+              <p style="margin:0 0 6px 0;">
+                Sent by <a href="https://gitglow.in" style="color:#9da7b3;text-decoration:none;">GitGlow</a> &middot; Need help? Just reply to this email or write to <a href="mailto:support@gitglow.in" style="color:#d7ff36;text-decoration:none;">support@gitglow.in</a>.
+              </p>
+              <p style="margin:0;">
+                <a href="https://gitglow.in/privacy" style="color:#6e7681;text-decoration:underline;">Privacy Policy</a>
+                &nbsp;&middot;&nbsp;
+                <a href="https://gitglow.in/terms" style="color:#6e7681;text-decoration:underline;">Terms of Service</a>
+              </p>
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>`;
+}
+
 async function handleWaitlist(req: VercelRequest, res: VercelResponse) {
   const forwarded = req.headers['x-forwarded-for'];
   const clientIp =
@@ -1913,9 +2028,10 @@ async function handleWaitlist(req: VercelRequest, res: VercelResponse) {
       const resend = new Resend(resendKey);
       await resend.emails.send({
         from: process.env.GITGLOW_FROM_EMAIL || process.env.RESEND_FROM_EMAIL || 'GitGlow <hello@gitglow.in>',
+        replyTo: 'support@gitglow.in',
         to: cleanEmail,
         subject: `You're on the GitGlow waitlist for ${cleanBadge}`,
-        html: `<p>You're on the list for <strong>${cleanBadge}</strong>. We'll notify you as soon as it's ready.</p>`,
+        html: buildWaitlistEmailHtml(cleanBadge),
       });
       emailSent = true;
     } catch (mailErr) {
