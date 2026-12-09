@@ -1,33 +1,23 @@
-User-agent: *
+# Explicit AI search & answer engine access (all bots share identical allow/disallow rules)
+User-agent: GPTBot
+User-agent: OAI-SearchBot
+User-agent: ChatGPT-User
+User-agent: PerplexityBot
+User-agent: ClaudeBot
+User-agent: anthropic-ai
+User-agent: Google-Extended
+User-agent: Bingbot
 Allow: /
 Disallow: /admin
+Disallow: /api/
 Disallow: /engine
 Disallow: /blueprints/gitglow/engine
 
-# Explicitly allow AI search & answer engine crawlers (GEO)
-User-agent: GPTBot
+User-agent: *
 Allow: /
+Disallow: /admin
+Disallow: /api/
 Disallow: /engine
+Disallow: /blueprints/gitglow/engine
 
-User-agent: OAI-SearchBot
-Allow: /
-Disallow: /engine
-
-User-agent: ChatGPT-User
-Allow: /
-Disallow: /engine
-
-User-agent: PerplexityBot
-Allow: /
-Disallow: /engine
-
-User-agent: ClaudeBot
-Allow: /
-Disallow: /engine
-
-User-agent: Google-Extended
-Allow: /
-Disallow: /engine
-
-Host: https://gitglow.in
 Sitemap: https://gitglow.in/sitemap.xml
