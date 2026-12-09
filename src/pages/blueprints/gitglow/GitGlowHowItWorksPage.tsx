@@ -358,6 +358,7 @@ export const GitGlowHowItWorksPage: React.FC = () => {
       </main>
 
       <GitGlowFooter
+        hideCta
         onScan={async (user) => {
           setTargetUsername(user);
           await runScan(user);

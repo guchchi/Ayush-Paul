@@ -7,9 +7,10 @@ import { Card } from '../ui/card';
 interface GitGlowFooterProps {
   onScan: (username: string) => void;
   isScanning: boolean;
+  hideCta?: boolean;
 }
 
-export const GitGlowFooter: React.FC<GitGlowFooterProps> = ({ onScan, isScanning }) => {
+export const GitGlowFooter: React.FC<GitGlowFooterProps> = ({ onScan, isScanning, hideCta = false }) => {
   const [footerUsername, setFooterUsername] = useState('');
   const isGitGlowHost =
     typeof window !== 'undefined' &&
@@ -38,6 +39,7 @@ export const GitGlowFooter: React.FC<GitGlowFooterProps> = ({ onScan, isScanning
       <div className="relative max-w-[1200px] mx-auto px-4 sm:px-6 flex flex-col gap-14">
         
         {/* Bottom Final CTA */}
+        {!hideCta && (
         <Card className="p-8 md:p-12 rounded-3xl bg-transparent gitglow-glass-panel text-center max-w-3xl w-full mx-auto flex flex-col gap-6 relative overflow-hidden">
           <div className="flex flex-col gap-2.5">
             <h3 className="text-2xl sm:text-4xl font-extrabold font-heading text-foreground tracking-tight">
@@ -82,6 +84,7 @@ export const GitGlowFooter: React.FC<GitGlowFooterProps> = ({ onScan, isScanning
             <span>100% Free · No password needed · Official verified git events</span>
           </div>
         </Card>
+        )}
 
         {/* Navigation Grid */}
         <div className="grid grid-cols-2 md:grid-cols-5 gap-8 pt-4">
