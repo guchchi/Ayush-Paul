@@ -197,7 +197,7 @@ export const GitGlowEnginePage: React.FC = () => {
   const badgeSteps = badgeStepStatus[activeBadge.id] || [false, false, false];
   const activeLifecycle = getBadgeLifecycle(activeBadge.id);
   const activeLogs = executionLogs[activeBadge.id] || [];
-  const effectiveUsername = connectedUser?.githubUsername || targetUsername || 'guchchi';
+  const effectiveUsername = connectedUser?.githubUsername || targetUsername || '';
 
   const currentIdx = GITHUB_BADGES.findIndex((b) => b.id === activeBadge.id);
   const nextUnownedBadge =
@@ -221,11 +221,15 @@ export const GitGlowEnginePage: React.FC = () => {
       !scanAnalysis.scannedAt ||
       Date.now() - new Date(scanAnalysis.scannedAt).getTime() > 10 * 60 * 1000;
 
-    const userToScan = connectedUser?.githubUsername || targetUsername || 'guchchi';
+    // Auto-scan only for a connected user or when refreshing an already-scanned profile;
+    // never fall back to a hardcoded username or fire on every keystroke before scan.
+    const userToScan =
+      connectedUser?.githubUsername ||
+      (scanAnalysis?.user?.login ? targetUsername : '');
     if (isLegacyOrStale && userToScan) {
       runScan(userToScan);
     }
-  }, [connectedUser?.githubUsername, targetUsername]);
+  }, [connectedUser?.githubUsername]);
 
   const runSimulatedAutomation = async () => {
     if (isRunningSim) return;
@@ -305,7 +309,7 @@ export const GitGlowEnginePage: React.FC = () => {
             <button
               type="button"
               onClick={() => runScan(connectedUser?.githubUsername || targetUsername)}
-              disabled={isScanning}
+              disabled={isScanning || !(connectedUser?.githubUsername || targetUsername.trim())}
               aria-label={isScanning ? 'Scanning GitHub profile' : 'Rescan GitHub profile'}
               className="size-8 sm:w-auto sm:h-8 sm:px-3 rounded-full bg-white/[0.05] hover:bg-white/[0.1] border border-white/10 hover:border-white/20 text-foreground/90 text-xs font-medium flex items-center justify-center gap-1.5 transition-colors cursor-pointer disabled:opacity-60 shrink-0"
               title={
@@ -408,6 +412,11 @@ export const GitGlowEnginePage: React.FC = () => {
                     type="text"
                     value={targetUsername}
                     onChange={(e) => setTargetUsername(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' && targetUsername.trim() && !isScanning) {
+                        runScan(targetUsername);
+                      }
+                    }}
                     placeholder="username"
                     className="bg-transparent border-none text-foreground font-medium focus:outline-none w-20 sm:w-24 text-base sm:text-xs placeholder:text-muted-foreground/60"
                   />
