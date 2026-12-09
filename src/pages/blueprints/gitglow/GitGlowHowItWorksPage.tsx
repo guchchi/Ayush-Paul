@@ -12,10 +12,8 @@ import {
   ShieldCheck,
   HelpCircle,
 } from 'lucide-react';
-import { GitGlowNavbar } from '../../../components/gitglow/GitGlowNavbar';
 import { GitGlowFooter } from '../../../components/gitglow/GitGlowFooter';
 import { useGitGlowStore } from '../../../lib/gitglow/gitglow-store';
-import { connectGitHubForGitGlow } from '../../../lib/gitglow/gitglow-auth';
 import { useSEO } from '../../../hooks/useSEO';
 import '../../../components/gitglow/gitglow-theme.css';
 
@@ -65,7 +63,7 @@ export const GitGlowHowItWorksPage: React.FC = () => {
     },
   });
 
-  const { connectedUser, setConnectedUser, isScanning, setTargetUsername, runScan } =
+  const { isScanning, setTargetUsername, runScan } =
     useGitGlowStore();
 
   const isGitGlowHost =
@@ -76,27 +74,7 @@ export const GitGlowHowItWorksPage: React.FC = () => {
   const learnPath = isGitGlowHost ? '/learn' : '/blueprints/gitglow/learn';
 
   return (
-    <div className="gitglow-theme min-h-screen bg-background text-foreground selection:bg-primary selection:text-primary-foreground overflow-x-hidden font-sans">
-      <GitGlowNavbar
-        connectedUser={
-          connectedUser
-            ? {
-                username: connectedUser.githubUsername,
-                avatarUrl: connectedUser.avatarUrl || undefined,
-              }
-            : null
-        }
-        onConnectGitHub={async () => {
-          try {
-            const user = await connectGitHubForGitGlow();
-            if (!user) return;
-            setConnectedUser(user);
-          } catch (e: any) {
-            alert(e.message);
-          }
-        }}
-      />
-
+    <div className="gitglow-theme min-h-screen bg-background text-foreground selection:bg-primary selection:text-primary-foreground overflow-x-hidden font-sans pt-20 sm:pt-24">
       {/* Breadcrumb */}
       <nav
         aria-label="Breadcrumb"
