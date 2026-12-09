@@ -259,6 +259,7 @@ export const GitGlowCabinet: React.FC<GitGlowCabinetProps> = ({
       id="cabinet"
       className="relative overflow-hidden scroll-mt-20 sm:scroll-mt-24 py-16 md:py-24 bg-background text-foreground"
     >
+      <span id="badges" className="scroll-mt-20 sm:scroll-mt-24 block h-0 w-0 overflow-hidden" aria-hidden="true" />
       {/* Multi-Layer Ambient Refraction Orbs (gives frosted glassmorphism real depth) */}
       <div
         aria-hidden="true"
