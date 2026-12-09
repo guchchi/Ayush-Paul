@@ -19,27 +19,34 @@ export const GitGlowNavbar: React.FC<GitGlowNavbarProps> = ({
   const desktopConnectRef = useRef<HTMLDivElement>(null);
   const mobileConnectRef = useRef<HTMLDivElement>(null);
 
+  const isGitGlowHost =
+    typeof window !== 'undefined' &&
+    (window.location.hostname === 'gitglow.in' ||
+      window.location.hostname === 'www.gitglow.in');
+  const base = isGitGlowHost ? '' : '/blueprints/gitglow';
+  const homePath = isGitGlowHost ? '/' : '/blueprints/gitglow';
+
   return (
     <header className="w-full bg-[#0D1117] border-b border-[#30363D] relative z-40">
       <div className="max-w-[1200px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
         
         {/* Brand Logo */}
-        <Link to="/blueprints/gitglow" className="flex items-center gap-2">
+        <Link to={homePath} className="flex items-center gap-2">
           <GitGlowLogo size={28} showWordmark theme="dark" animated />
         </Link>
 
         {/* Desktop Nav Links (Max 4 items) */}
         <nav className="hidden md:flex items-center gap-8 text-xs font-medium text-[#8B949E]">
-          <a href="#cabinet" className="hover:text-[#E6EDF3] transition-colors">
+          <a href={`${homePath}#cabinet`} className="hover:text-[#E6EDF3] transition-colors">
             Trophies
           </a>
-          <a href="#trust" className="hover:text-[#E6EDF3] transition-colors">
+          <Link to={`${base}/how-it-works`} className="hover:text-[#E6EDF3] transition-colors">
             How It Works
-          </a>
-          <a href="#faq" className="hover:text-[#E6EDF3] transition-colors">
+          </Link>
+          <a href={`${homePath}#faq`} className="hover:text-[#E6EDF3] transition-colors">
             FAQ
           </a>
-          <Link to="/blueprints/gitglow/engine" className="hover:text-[#D7FF36] transition-colors flex items-center gap-1">
+          <Link to={`${base}/engine`} className="hover:text-[#D7FF36] transition-colors flex items-center gap-1">
             <span>CLI Engine</span>
           </Link>
         </nav>
@@ -80,7 +87,7 @@ export const GitGlowNavbar: React.FC<GitGlowNavbarProps> = ({
           )}
 
           <a
-            href="#cabinet"
+            href={`${homePath}#cabinet`}
             className="px-4 py-2 rounded-xl bg-[#D7FF36] hover:bg-[#cbf42e] text-[#0D1117] font-bold text-xs transition-all shadow-sm flex items-center gap-1.5 cursor-pointer"
           >
             <span>Audit Free</span>
@@ -91,7 +98,7 @@ export const GitGlowNavbar: React.FC<GitGlowNavbarProps> = ({
         {/* Mobile Hamburger Button */}
         <div className="md:hidden flex items-center gap-2">
           <a
-            href="#cabinet"
+            href={`${homePath}#cabinet`}
             className="px-3 py-1.5 rounded-lg bg-[#D7FF36] text-[#0D1117] font-bold text-xs"
           >
             Scan
@@ -111,28 +118,28 @@ export const GitGlowNavbar: React.FC<GitGlowNavbarProps> = ({
       {mobileMenuOpen && (
         <div className="md:hidden p-4 bg-[#161B22] border-b border-[#30363D] space-y-3 text-sm text-[#8B949E]">
           <a
-            href="#cabinet"
+            href={`${homePath}#cabinet`}
             onClick={() => setMobileMenuOpen(false)}
             className="block py-2 text-[#E6EDF3] font-medium"
           >
             Trophies Cabinet
           </a>
-          <a
-            href="#trust"
+          <Link
+            to={`${base}/how-it-works`}
             onClick={() => setMobileMenuOpen(false)}
             className="block py-2 text-[#E6EDF3] font-medium"
           >
             How It Works
-          </a>
+          </Link>
           <a
-            href="#faq"
+            href={`${homePath}#faq`}
             onClick={() => setMobileMenuOpen(false)}
             className="block py-2 text-[#E6EDF3] font-medium"
           >
             FAQ
           </a>
           <Link
-            to="/blueprints/gitglow/engine"
+            to={`${base}/engine`}
             onClick={() => setMobileMenuOpen(false)}
             className="block py-2 text-[#D7FF36] font-medium"
           >
