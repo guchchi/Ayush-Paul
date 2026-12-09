@@ -16,6 +16,8 @@ export const GitGlowPrivacyPage: React.FC = () => {
     title: 'Privacy Policy — GitGlow',
     description:
       'How GitGlow handles your GitHub OAuth session, public profile scans, sandbox repository actions, and waitlist emails.',
+    url: 'https://gitglow.in/privacy',
+    image: 'https://gitglow.in/images/gitglow/og-gitglow.png',
   });
 
   return (

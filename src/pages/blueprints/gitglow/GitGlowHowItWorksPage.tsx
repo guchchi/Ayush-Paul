@@ -18,8 +18,17 @@ import { GitGlowNavbar } from '../../../components/gitglow/GitGlowNavbar';
 import { GitGlowFooter } from '../../../components/gitglow/GitGlowFooter';
 import { useGitGlowStore } from '../../../lib/gitglow/gitglow-store';
 import { connectGitHubForGitGlow } from '../../../lib/gitglow/gitglow-auth';
+import { useSEO } from '../../../hooks/useSEO';
 
 export const GitGlowHowItWorksPage: React.FC = () => {
+  useSEO({
+    title: 'How GitGlow Works — Security, OAuth Scope & Sandbox Architecture',
+    description:
+      'Learn how GitGlow scans public GitHub achievements, why it uses an isolated public sandbox repository, and how CLI vs 1-click OAuth workflows stay safe.',
+    keywords: 'gitglow how it works, github badges safe, github oauth scope, sandbox repository',
+    url: 'https://gitglow.in/how-it-works',
+    image: 'https://gitglow.in/images/gitglow/og-gitglow.png',
+  });
   const { connectedUser, setConnectedUser, isScanning, setTargetUsername, runScan } = useGitGlowStore();
 
   return (

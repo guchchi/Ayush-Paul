@@ -22,6 +22,7 @@ import { GitGlowNavbar } from '../../../components/gitglow/GitGlowNavbar';
 import { GitGlowFooter } from '../../../components/gitglow/GitGlowFooter';
 import { useGitGlowStore } from '../../../lib/gitglow/gitglow-store';
 import { connectGitHubForGitGlow } from '../../../lib/gitglow/gitglow-auth';
+import { useSEO } from '../../../hooks/useSEO';
 
 export const GitGlowBadgeGuidePage: React.FC = () => {
   const { badgeId } = useParams<{ badgeId: string }>();
@@ -41,6 +42,33 @@ export const GitGlowBadgeGuidePage: React.FC = () => {
   const [copiedIndex, setCopiedIndex] = useState<number | null>(null);
 
   const badge = GITHUB_BADGES.find((b) => b.id === badgeId) || GITHUB_BADGES[0];
+
+  useSEO({
+    title: `How to Get GitHub ${badge.name} Badge (2026 Guide) | GitGlow`,
+    description: `${badge.howToGet} Follow the step-by-step CLI commands or isolated sandbox workflow on GitGlow to unlock ${badge.name}.`,
+    keywords: `github ${badge.name.toLowerCase()} badge, how to get ${badge.name.toLowerCase()} github, github achievements, gitglow`,
+    url: `https://gitglow.in/badges/${badge.id}`,
+    image: 'https://gitglow.in/images/gitglow/og-gitglow.png',
+    schema: {
+      '@context': 'https://schema.org',
+      '@type': 'HowTo',
+      name: `How to get the GitHub ${badge.name} badge`,
+      description: badge.howToGet || badge.tagline,
+      totalTime: 'PT2M',
+      step: [
+        {
+          '@type': 'HowToStep',
+          name: `Check ${badge.name} eligibility`,
+          text: `Scan your GitHub username on GitGlow to verify whether ${badge.name} is unlocked or missing.`,
+        },
+        {
+          '@type': 'HowToStep',
+          name: 'Execute official git steps',
+          text: badge.blueprintStrategy || badge.howToGet,
+        },
+      ],
+    },
+  });
 
   const handleCopyCode = (code: string, idx: number) => {
     navigator.clipboard.writeText(code);

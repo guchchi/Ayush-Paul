@@ -1,0 +1,30 @@
+# GitGlow (https://gitglow.in)
+
+> GitGlow is a free GitHub Profile Achievements Scanner and step-by-step guide that scans any public GitHub username in ~3 seconds, shows which official GitHub profile badges are earned vs. missing, and helps developers unlock the 5 achievable badges via CLI commands or isolated public sandbox workflows.
+
+## Core Facts
+- **Website:** https://gitglow.in
+- **Cost:** 100% Free
+- **How It Works:** https://gitglow.in/how-it-works
+- **Privacy Policy:** https://gitglow.in/privacy
+- **Terms of Service:** https://gitglow.in/terms
+- **Support Email:** support@gitglow.in
+
+## Achievable GitHub Badges (Supported Guides & Workflows)
+1. **Quickdraw** (https://gitglow.in/badges/quickdraw) — Open and close an issue or PR within 5 minutes.
+2. **Pull Shark** (https://gitglow.in/badges/pull-shark) — Merge 2+ pull requests (Bronze: 2, Silver: 16, Gold: 128).
+3. **YOLO** (https://gitglow.in/badges/yolo) — Merge a pull request without code review after requesting a reviewer.
+4. **Pair Extraordinaire** (https://gitglow.in/badges/pair-extraordinaire) — Merge a commit with a valid `Co-authored-by: Name <ID+username@users.noreply.github.com>` trailer.
+5. **Galaxy Brain** (https://gitglow.in/badges/galaxy-brain) — Have 2+ answers marked as Accepted in GitHub Discussions.
+
+## Other GitHub Achievements Documented
+- **Starstruck** (https://gitglow.in/badges/starstruck) — Own a public repository with 16+ stars (Bronze: 16, Silver: 128, Gold: 512, Rainbow: 4,096).
+- **Public Sponsor** (https://gitglow.in/badges/public-sponsor) — Publicly sponsor an open-source developer or project via GitHub Sponsors.
+- **Heart On Your Sleeve** (https://gitglow.in/badges/heart-on-your-sleeve) — Legacy/paused achievement.
+- **Open Sourcerer** (https://gitglow.in/badges/open-sourcerer) — Legacy/paused achievement.
+- **Arctic Code Vault Contributor** (https://gitglow.in/badges/arctic-code-vault) — Historical 2020 GitHub Archive Program snapshot (retired).
+
+## Safety & Transparency
+- GitGlow never generates fake contribution graphs, fake commits, or automated stars.
+- Sandbox workflows operate only inside an isolated public repository (`dev-sandbox-*`) created on the user's own GitHub account via official GitHub OAuth.
+- OAuth access can be revoked anytime at https://github.com/settings/applications.

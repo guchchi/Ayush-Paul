@@ -47,6 +47,79 @@ export const GitGlowHomePage: React.FC = () => {
       'Scan any GitHub profile in 3 seconds, see which of the 5 achievable GitHub badges are missing, and claim them free via CLI or 1-click sandbox workflows.',
     keywords:
       'gitglow, github badges, how to get github badges, claim github badges free, github achievements, pull shark, quickdraw, yolo, pair extraordinaire, galaxy brain',
+    url: 'https://gitglow.in/',
+    image: 'https://gitglow.in/images/gitglow/og-gitglow.png',
+    schema: {
+      '@context': 'https://schema.org',
+      '@graph': [
+        {
+          '@type': 'WebSite',
+          name: 'GitGlow',
+          url: 'https://gitglow.in/',
+          description:
+            'Free GitHub Achievements Scanner and step-by-step guide for Quickdraw, Pull Shark, YOLO, Pair Extraordinaire, and Galaxy Brain.',
+        },
+        {
+          '@type': 'SoftwareApplication',
+          name: 'GitGlow',
+          applicationCategory: 'DeveloperApplication',
+          operatingSystem: 'Web',
+          url: 'https://gitglow.in/',
+          offers: {
+            '@type': 'Offer',
+            price: '0',
+            priceCurrency: 'USD',
+          },
+          description:
+            'Scan any GitHub profile in 3 seconds to discover missing official GitHub badges and unlock achievable badges via CLI recipes or isolated sandbox workflows.',
+        },
+        {
+          '@type': 'FAQPage',
+          mainEntity: [
+            {
+              '@type': 'Question',
+              name: 'Is GitGlow allowed by GitHub?',
+              acceptedAnswer: {
+                '@type': 'Answer',
+                text: 'GitGlow uses GitHub’s official REST API with your explicit OAuth authorization to run standard git actions inside your own isolated public sandbox repository, and also provides manual CLI steps for zero automation.',
+              },
+            },
+            {
+              '@type': 'Question',
+              name: 'Could my GitHub account get flagged or banned?',
+              acceptedAnswer: {
+                '@type': 'Answer',
+                text: 'Standard single-account git actions inside your own personal sandbox repository are normal API usage. GitGlow never touches your other repositories or organizations and enforces rate limits and cooldowns.',
+              },
+            },
+            {
+              '@type': 'Question',
+              name: 'How long until a GitHub badge appears on my profile?',
+              acceptedAnswer: {
+                '@type': 'Answer',
+                text: 'While git operations finish in ~2 minutes, GitHub’s achievement indexer usually renders the badge on your profile within a few hours to 2–3 business days.',
+              },
+            },
+            {
+              '@type': 'Question',
+              name: 'What GitHub OAuth permissions does GitGlow ask for?',
+              acceptedAnswer: {
+                '@type': 'Answer',
+                text: 'GitGlow requests only the minimal public repository scope needed to create and manage your isolated sandbox repository. Access can be revoked anytime in GitHub Settings.',
+              },
+            },
+            {
+              '@type': 'Question',
+              name: 'Can I unlock GitHub achievements manually without the bot?',
+              acceptedAnswer: {
+                '@type': 'Answer',
+                text: 'Yes. Every badge page on GitGlow includes exact git and gh CLI commands so you can unlock achievements manually in your own terminal.',
+              },
+            },
+          ],
+        },
+      ],
+    },
   });
   const {
     targetUsername,

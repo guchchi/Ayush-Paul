@@ -198,7 +198,7 @@ export default function App() {
                 <Route path="/blueprints/gitglow/learn" element={<GitGlowLearnPage />} />
                 <Route path="/blueprints/gitglow/engine" element={<GitGlowEnginePage />} />
                 <Route path="/blueprints/gitglow/badges/:badgeId" element={wrapInLayout(<GitGlowBadgeGuidePage />)} />
-                <Route path="*" element={<Navigate to="/" replace />} />
+                <Route path="*" element={<NotFoundPage />} />
               </Routes>
             ) : (
             <Routes>

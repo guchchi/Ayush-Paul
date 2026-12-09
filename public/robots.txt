@@ -1,7 +1,33 @@
 User-agent: *
 Allow: /
 Disallow: /admin
+Disallow: /engine
 Disallow: /blueprints/gitglow/engine
 
-Host: https://ayushpaul.in
-Sitemap: https://ayushpaul.in/sitemap.xml
+# Explicitly allow AI search & answer engine crawlers (GEO)
+User-agent: GPTBot
+Allow: /
+Disallow: /engine
+
+User-agent: OAI-SearchBot
+Allow: /
+Disallow: /engine
+
+User-agent: ChatGPT-User
+Allow: /
+Disallow: /engine
+
+User-agent: PerplexityBot
+Allow: /
+Disallow: /engine
+
+User-agent: ClaudeBot
+Allow: /
+Disallow: /engine
+
+User-agent: Google-Extended
+Allow: /
+Disallow: /engine
+
+Host: https://gitglow.in
+Sitemap: https://gitglow.in/sitemap.xml

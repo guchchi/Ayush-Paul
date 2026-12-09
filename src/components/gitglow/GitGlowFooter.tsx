@@ -154,20 +154,12 @@ export const GitGlowFooter: React.FC<GitGlowFooterProps> = ({ onScan, isScanning
             </h4>
             <ul className="flex flex-col gap-2 text-xs text-muted-foreground">
               <li>
-                {isGitGlowHost ? (
-                  <a
-                    href="https://ayushpaul.vercel.app/blueprints"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="hover:text-primary transition-colors"
-                  >
-                    Built by Ayush Paul
-                  </a>
-                ) : (
-                  <Link to="/blueprints" className="hover:text-primary transition-colors">
-                    All Blueprints
-                  </Link>
-                )}
+                <a
+                  href="mailto:support@gitglow.in"
+                  className="hover:text-primary transition-colors"
+                >
+                  support@gitglow.in
+                </a>
               </li>
               <li><a href="https://github.com/guchchi" target="_blank" rel="noopener noreferrer" className="hover:text-primary transition-colors">Ayush Paul on GitHub</a></li>
               <li><Link to={`${base}/privacy`} className="hover:text-primary transition-colors">Privacy Policy</Link></li>

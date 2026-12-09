@@ -1,11 +1,12 @@
 /**
- * Domain handling utility for multi-domain production environment.
- * Primary Canonical Domain: ayushpaul.in
+ * Domain handling utility for production environment.
+ * Primary Canonical Domain: gitglow.in
  * Backup/Preview Domain: ayushpaul.vercel.app
  */
 
 export const DOMAINS = {
-  PRIMARY: 'https://ayushpaul.in',
+  PRIMARY: 'https://gitglow.in',
+  LEGACY: 'https://ayushpaul.in',
   VERCEL: 'https://ayushpaul.vercel.app',
 };
 
@@ -32,7 +33,10 @@ export const getCanonicalUrl = (path: string = '') => {
  */
 export const isPrimaryDomain = () => {
   if (typeof window === 'undefined') return true;
-  return window.location.hostname === 'ayushpaul.in';
+  return (
+    window.location.hostname === 'gitglow.in' ||
+    window.location.hostname === 'www.gitglow.in'
+  );
 };
 
 /**
