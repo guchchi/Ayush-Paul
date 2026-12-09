@@ -227,23 +227,23 @@ export async function getRoutesConfig() {
   routes.push({
     url: '/blueprints/gitglow/learn',
     seoData: {
-      title: "GitGlow Docs — How to Get GitHub Badges & CLI Commands (2026)",
-      description: "Complete developer documentation for GitGlow: exact rules, copyable CLI commands, OAuth scopes, and troubleshooting for all 5 achievable GitHub badges.",
-      keywords: "gitglow docs, github badges cli, how to unlock github achievements, pull shark command, galaxy brain github, pair extraordinaire trailer",
+      title: "GitGlow Docs — CLI Commands, OAuth Scopes & Troubleshooting",
+      description: "Technical reference for GitGlow: manual git and gh CLI commands for Quickdraw, Pull Shark, YOLO, Pair Extraordinaire, and Galaxy Brain, OAuth scope details, troubleshooting, and FAQ.",
+      keywords: "gitglow docs, github badges cli, gh cli commands, pull shark cli, pair extraordinaire trailer, github achievements troubleshooting",
       schema: new SchemaFactory()
         .addWebPage({
-          name: "GitGlow Documentation — GitHub Badges Guide",
-          description: "Exact trigger rules, CLI commands, OAuth permissions, and troubleshooting for GitHub badges.",
+          name: "GitGlow Documentation — Technical Reference",
+          description: "Manual git and gh CLI commands, OAuth scope details, and troubleshooting.",
           url: "/blueprints/gitglow/learn",
         })
         .addFAQ([
           {
-            question: "How long does GitHub take to show a newly earned badge?",
-            answer: "GitHub indexes achievements asynchronously in batches; badges usually appear on your profile within a few hours to 72 hours.",
+            question: "Is this allowed by GitHub?",
+            answer: "Yes — all actions are standard Git and GitHub API operations on your own account inside an isolated repository.",
           },
           {
             question: "What OAuth permissions does GitGlow request?",
-            answer: "GitGlow requests only public_repo (to create and update your personal sandbox repository) and read:user (to verify your GitHub handle).",
+            answer: "GitHub only allows OAuth apps to request full repo scope (plus read:user); GitGlow's code only creates and touches one sandbox repo on your account.",
           },
         ])
         .build()
@@ -332,8 +332,8 @@ export async function getRoutesConfig() {
     {
       url: '/learn',
       seoData: {
-        title: 'GitGlow Docs — How to Get GitHub Badges & CLI Commands (2026)',
-        description: 'Complete developer documentation for GitGlow: exact trigger rules, copyable CLI commands, OAuth scopes, and troubleshooting for all 5 achievable GitHub badges.',
+        title: 'GitGlow Docs — CLI Commands, OAuth Scopes & Troubleshooting',
+        description: 'Technical reference for GitGlow: manual git and gh CLI commands for Quickdraw, Pull Shark, YOLO, Pair Extraordinaire, and Galaxy Brain, OAuth scope details, troubleshooting, and FAQ.',
         url: 'https://gitglow.in/learn',
         image: 'https://gitglow.in/images/gitglow/og-gitglow.png',
       },

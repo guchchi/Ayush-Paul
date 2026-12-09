@@ -68,7 +68,11 @@ export const GitGlowBadgeGuidePage: React.FC = () => {
   });
 
   const handleCopyCommand = (cmd: string) => {
-    navigator.clipboard.writeText(cmd);
+    try {
+      navigator.clipboard?.writeText(cmd)?.catch(() => {});
+    } catch {
+      // Ignore restricted clipboard contexts
+    }
     setCopiedCmd(true);
     setTimeout(() => setCopiedCmd(false), 2000);
   };
