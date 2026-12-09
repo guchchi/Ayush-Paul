@@ -1,14 +1,16 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import {
-  ShieldCheck,
   CheckCircle2,
   XCircle,
-  GitBranch,
-  Terminal,
   ExternalLink,
   ChevronRight,
-  Key,
+  ArrowRight,
+  Bot,
+  Clock,
+  KeyRound,
+  ShieldCheck,
+  HelpCircle,
 } from 'lucide-react';
 import { GitGlowNavbar } from '../../../components/gitglow/GitGlowNavbar';
 import { GitGlowFooter } from '../../../components/gitglow/GitGlowFooter';
@@ -17,29 +19,73 @@ import { connectGitHubForGitGlow } from '../../../lib/gitglow/gitglow-auth';
 import { useSEO } from '../../../hooks/useSEO';
 import '../../../components/gitglow/gitglow-theme.css';
 
+const HOW_IT_WORKS_FAQS = [
+  {
+    question: "Is this against GitHub's rules?",
+    answer:
+      "No. GitGlow uses GitHub's official OAuth and REST APIs to run standard git actions—creating one repository, committing, opening pull requests, and posting discussions—on your own account. You can also run every step yourself via GitHub CLI without connecting OAuth.",
+  },
+  {
+    question: 'Can my account get flagged?',
+    answer:
+      'Normal single-account activity inside your own public sandbox repository follows standard GitHub API usage. GitGlow enforces per-user daily caps and delays so activity stays natural, and it never touches other repositories or generates bulk spam.',
+  },
+  {
+    question: 'What if the bot is unavailable?',
+    answer:
+      'If our companion bot pool is temporarily at capacity or unavailable, Pair Extraordinaire and Galaxy Brain fall back to Friend Mode—where you can enter a friend’s or second GitHub handle, or follow the manual CLI steps.',
+  },
+  {
+    question: 'Do you store my password?',
+    answer:
+      'Never. GitGlow uses official GitHub OAuth sign-in, so we never see or store your GitHub password. Your OAuth token stays in your own browser session and can be revoked at any time from GitHub Settings.',
+  },
+];
+
 export const GitGlowHowItWorksPage: React.FC = () => {
   useSEO({
-    title: 'How GitGlow Works — Security, OAuth Scope & Sandbox Architecture',
+    title: 'How GitGlow Works — Permissions, Agent Account & Safety',
     description:
-      'Learn how GitGlow scans public GitHub achievements, why it uses an isolated public sandbox repository, and how CLI vs 1-click OAuth workflows stay safe.',
-    keywords: 'gitglow how it works, github badges safe, github oauth scope, sandbox repository',
+      'See how GitGlow uses real GitHub actions in one isolated sandbox repository to earn real badges—what permissions we request, how the bot works, and how to revoke access anytime.',
+    keywords:
+      'how gitglow works, github badges safe, github oauth scope, gitglow agent account, revoke github oauth',
     url: 'https://gitglow.in/how-it-works',
     image: 'https://gitglow.in/images/gitglow/og-gitglow.png',
+    schema: {
+      '@context': 'https://schema.org',
+      '@type': 'FAQPage',
+      mainEntity: HOW_IT_WORKS_FAQS.map((faq) => ({
+        '@type': 'Question',
+        name: faq.question,
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: faq.answer,
+        },
+      })),
+    },
   });
-  const { connectedUser, setConnectedUser, isScanning, setTargetUsername, runScan } = useGitGlowStore();
+
+  const { connectedUser, setConnectedUser, isScanning, setTargetUsername, runScan } =
+    useGitGlowStore();
 
   const isGitGlowHost =
     typeof window !== 'undefined' &&
     (window.location.hostname === 'gitglow.in' ||
       window.location.hostname === 'www.gitglow.in');
   const homePath = isGitGlowHost ? '/' : '/blueprints/gitglow';
-  const enginePath = isGitGlowHost ? '/engine' : '/blueprints/gitglow/engine';
+  const learnPath = isGitGlowHost ? '/learn' : '/blueprints/gitglow/learn';
 
   return (
     <div className="gitglow-theme min-h-screen bg-background text-foreground selection:bg-primary selection:text-primary-foreground overflow-x-hidden font-sans">
-      {/* Navbar */}
       <GitGlowNavbar
-        connectedUser={connectedUser ? { username: connectedUser.githubUsername, avatarUrl: connectedUser.avatarUrl || undefined } : null}
+        connectedUser={
+          connectedUser
+            ? {
+                username: connectedUser.githubUsername,
+                avatarUrl: connectedUser.avatarUrl || undefined,
+              }
+            : null
+        }
         onConnectGitHub={async () => {
           try {
             const user = await connectGitHubForGitGlow();
@@ -51,175 +97,288 @@ export const GitGlowHowItWorksPage: React.FC = () => {
         }}
       />
 
-      {/* Breadcrumb Bar */}
-      <div className="border-b border-white/10 bg-white/[0.02]">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 py-3 flex items-center gap-2 text-xs text-muted-foreground">
+      {/* Breadcrumb */}
+      <nav
+        aria-label="Breadcrumb"
+        className="border-b border-white/10 bg-white/[0.02]"
+      >
+        <div className="max-w-3xl mx-auto px-4 sm:px-6 min-h-[44px] flex items-center gap-2 text-sm text-muted-foreground">
           {!isGitGlowHost && (
             <>
-              <Link to="/blueprints" className="hover:text-foreground transition-colors">Blueprints</Link>
-              <ChevronRight className="w-3.5 h-3.5" />
+              <Link
+                to="/blueprints"
+                className="min-h-[44px] inline-flex items-center hover:text-foreground transition-colors"
+              >
+                Blueprints
+              </Link>
+              <ChevronRight className="w-4 h-4 shrink-0" />
             </>
           )}
-          <Link to={homePath} className="hover:text-foreground transition-colors">GitGlow</Link>
-          <ChevronRight className="w-3.5 h-3.5" />
+          <Link
+            to={homePath}
+            className="min-h-[44px] inline-flex items-center hover:text-foreground transition-colors"
+          >
+            GitGlow
+          </Link>
+          <ChevronRight className="w-4 h-4 shrink-0" />
           <span className="text-primary font-medium">How It Works</span>
         </div>
-      </div>
+      </nav>
 
-      <main className="max-w-4xl mx-auto px-4 sm:px-6 py-12 md:py-16 space-y-12">
-        {/* Header */}
-        <div className="space-y-4 text-center max-w-2xl mx-auto">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/[0.04] border border-white/10 text-xs font-semibold text-primary uppercase tracking-wider">
-            <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
-            <span>Zero-BS Security &amp; Transparency</span>
-          </div>
-          <h1 className="text-3xl sm:text-5xl font-extrabold font-heading text-foreground tracking-tight leading-[1.12]">
-            How GitGlow Works Under the Hood
+      <main className="max-w-3xl mx-auto px-4 sm:px-6 py-10 sm:py-14 space-y-10">
+        {/* 1. H1 + short intro (2-3 lines) */}
+        <header className="space-y-4">
+          <h1 className="text-3xl sm:text-4xl font-bold font-heading text-foreground tracking-tight leading-[1.15]">
+            How GitGlow Works
           </h1>
-          <p className="text-sm sm:text-base text-muted-foreground leading-relaxed">
-            Everything you need to know about what GitGlow does, what permissions we ask for, and why your GitHub account remains 100% secure.
+          <p className="text-base sm:text-lg text-muted-foreground leading-relaxed">
+            GitGlow uses real GitHub actions on your own account to earn real badges. Everything happens inside one isolated public sandbox repository—or via plain CLI commands you run yourself.
           </p>
-        </div>
+        </header>
 
-        {/* Section 1: The Core Architecture */}
-        <section className="p-6 sm:p-8 rounded-2xl bg-white/[0.03] border border-white/10 space-y-6">
-          <h2 className="text-lg sm:text-xl font-bold font-heading text-foreground flex items-center gap-2">
-            <GitBranch className="w-5 h-5 text-primary shrink-0" />
-            <span>1. The 3-Step Execution Model</span>
+        {/* 2. The Process — 3 numbered steps: Scan, Connect, Claim */}
+        <section aria-labelledby="process-heading" className="space-y-4">
+          <h2
+            id="process-heading"
+            className="text-xl sm:text-2xl font-bold font-heading text-foreground"
+          >
+            The Process
           </h2>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div className="p-4 rounded-xl bg-white/[0.02] border border-white/10 space-y-2">
-              <div className="font-bold text-foreground text-sm font-heading">Step 1: Public Read Audit</div>
-              <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
-                We read public GitHub profile endpoints to calculate which achievements are already unlocked. Zero authentication required.
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div className="p-5 rounded-2xl bg-card border border-white/10 space-y-2">
+              <div className="text-sm font-mono font-bold text-primary">01</div>
+              <h3 className="text-lg font-bold font-heading text-foreground">Scan</h3>
+              <p className="text-base text-muted-foreground leading-relaxed">
+                Enter your GitHub username to check which badges are already on your profile and which ones are missing. No login needed.
               </p>
             </div>
-            <div className="p-4 rounded-xl bg-white/[0.02] border border-white/10 space-y-2">
-              <div className="font-bold text-foreground text-sm font-heading">Step 2: Isolated Sandbox Actions</div>
-              <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
-                When you click Claim, the workflow creates an isolated <code className="font-code text-primary">dev-sandbox-*</code> repo in your account (customizable) and triggers genuine git events.
+            <div className="p-5 rounded-2xl bg-card border border-white/10 space-y-2">
+              <div className="text-sm font-mono font-bold text-primary">02</div>
+              <h3 className="text-lg font-bold font-heading text-foreground">Connect</h3>
+              <p className="text-base text-muted-foreground leading-relaxed">
+                Sign in with official GitHub OAuth when you want GitGlow to run the steps for you, or copy the CLI commands to run locally.
               </p>
             </div>
-            <div className="p-4 rounded-xl bg-white/[0.02] border border-white/10 space-y-2">
-              <div className="font-bold text-foreground text-sm font-heading">Step 3: GitHub Verification</div>
-              <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
-                GitHub’s own achievement backend evaluates the public git commit/PR event and automatically awards the badge to your profile.
+            <div className="p-5 rounded-2xl bg-card border border-white/10 space-y-2">
+              <div className="text-sm font-mono font-bold text-primary">03</div>
+              <h3 className="text-lg font-bold font-heading text-foreground">Claim</h3>
+              <p className="text-base text-muted-foreground leading-relaxed">
+                GitGlow creates one sandbox repository, runs the required issue or pull request actions, and GitHub awards the badge.
               </p>
             </div>
           </div>
         </section>
 
-        {/* Section 2: Two-Column Safety Matrix */}
-        <section className="space-y-5">
-          <h2 className="text-lg sm:text-xl font-bold font-heading text-foreground">
-            2. The Strict Safety Matrix
+        {/* 3. What GitGlow Does / Never Does */}
+        <section aria-labelledby="safety-heading" className="space-y-4">
+          <h2
+            id="safety-heading"
+            className="text-xl sm:text-2xl font-bold font-heading text-foreground"
+          >
+            What GitGlow Does / Never Does
           </h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="p-6 rounded-2xl bg-emerald-500/[0.04] border border-emerald-500/25 space-y-4">
-              <div className="text-emerald-400 font-bold text-sm font-heading flex items-center gap-2">
+              <div className="flex items-center gap-2 text-base font-bold font-heading text-emerald-400">
                 <CheckCircle2 className="w-5 h-5 shrink-0" />
-                <span>What The Bot Does</span>
+                <span>What GitGlow Does</span>
               </div>
-              <ul className="space-y-3 text-xs sm:text-sm text-muted-foreground leading-relaxed">
-                <li className="flex items-start gap-2">
+              <ul className="space-y-3 text-base text-muted-foreground leading-relaxed">
+                <li className="flex items-start gap-2.5">
                   <span className="text-emerald-400 font-bold shrink-0">✓</span>
-                  <span>Creates an isolated public sandbox repository (<code className="font-code text-foreground">dev-sandbox-*</code>).</span>
+                  <span>Creates one isolated public sandbox repo in your account.</span>
                 </li>
-                <li className="flex items-start gap-2">
+                <li className="flex items-start gap-2.5">
                   <span className="text-emerald-400 font-bold shrink-0">✓</span>
-                  <span>Stages standard RFC 5118 Git commit trailers (<code className="font-code text-foreground">Co-authored-by</code>).</span>
+                  <span>Opens and merges real pull requests or issues inside that repo.</span>
                 </li>
-                <li className="flex items-start gap-2">
+                <li className="flex items-start gap-2.5">
                   <span className="text-emerald-400 font-bold shrink-0">✓</span>
-                  <span>Merges feature branches into the default branch via GitHub REST API.</span>
+                  <span>Uses a separate companion bot account for collaboration badges.</span>
                 </li>
-                <li className="flex items-start gap-2">
+                <li className="flex items-start gap-2.5">
                   <span className="text-emerald-400 font-bold shrink-0">✓</span>
-                  <span>Can be safely deleted by you at any time once badges appear.</span>
+                  <span>Removes bot collaborator access from the repo when done.</span>
                 </li>
               </ul>
             </div>
 
             <div className="p-6 rounded-2xl bg-rose-500/[0.04] border border-rose-500/25 space-y-4">
-              <div className="text-rose-400 font-bold text-sm font-heading flex items-center gap-2">
+              <div className="flex items-center gap-2 text-base font-bold font-heading text-rose-400">
                 <XCircle className="w-5 h-5 shrink-0" />
-                <span>What It Never Does</span>
+                <span>What GitGlow Never Does</span>
               </div>
-              <ul className="space-y-3 text-xs sm:text-sm text-muted-foreground leading-relaxed">
-                <li className="flex items-start gap-2">
+              <ul className="space-y-3 text-base text-muted-foreground leading-relaxed">
+                <li className="flex items-start gap-2.5">
                   <span className="text-rose-400 font-bold shrink-0">✗</span>
-                  <span>Never touches your existing personal repositories or organizations.</span>
+                  <span>Never touches your other repositories or organization repos.</span>
                 </li>
-                <li className="flex items-start gap-2">
+                <li className="flex items-start gap-2.5">
                   <span className="text-rose-400 font-bold shrink-0">✗</span>
-                  <span>Never asks for passwords or private personal access tokens.</span>
+                  <span>Never asks for or stores your GitHub password.</span>
                 </li>
-                <li className="flex items-start gap-2">
+                <li className="flex items-start gap-2.5">
                   <span className="text-rose-400 font-bold shrink-0">✗</span>
-                  <span>Never generates fake commits, fake green squares, or star swaps.</span>
+                  <span>Never fakes contribution graphs, commit streaks, or stars.</span>
                 </li>
-                <li className="flex items-start gap-2">
+                <li className="flex items-start gap-2.5">
                   <span className="text-rose-400 font-bold shrink-0">✗</span>
-                  <span>Never accesses private repositories or internal company code.</span>
+                  <span>Never sells, rents, or shares your data or tokens.</span>
                 </li>
               </ul>
             </div>
           </div>
         </section>
 
-        {/* Section 3: Exact OAuth Permissions */}
-        <section className="p-6 sm:p-8 rounded-2xl bg-white/[0.03] border border-white/10 space-y-4">
-          <h2 className="text-lg sm:text-xl font-bold font-heading text-foreground flex items-center gap-2">
-            <Key className="w-5 h-5 text-sky-400 shrink-0" />
-            <span>3. Why Does GitGlow Need GitHub OAuth?</span>
-          </h2>
-          <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
-            GitHub does not allow OAuth apps to request single-repo access, so we must request the standard <code className="font-code text-primary">repo</code> scope. However, GitGlow&apos;s code only ever touches your isolated <strong className="text-foreground">sandbox repository</strong> and performs only these exact API actions:
+        {/* 4. About GitHub Permissions */}
+        <section
+          aria-labelledby="permissions-heading"
+          className="p-6 rounded-2xl bg-card border border-white/10 space-y-3"
+        >
+          <div className="flex items-center gap-2">
+            <KeyRound className="w-5 h-5 text-primary shrink-0" />
+            <h2
+              id="permissions-heading"
+              className="text-xl font-bold font-heading text-foreground"
+            >
+              About GitHub Permissions
+            </h2>
+          </div>
+          <p className="text-base text-muted-foreground leading-relaxed">
+            GitHub’s OAuth system is all-or-nothing for repository access—it does not offer a single-repo permission scope, so GitGlow must request the standard <code className="font-code text-primary">repo</code> scope. Even so, GitGlow’s code only ever reads and writes inside the one sandbox repository it creates for you, and never touches any other repository.
           </p>
-          <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs sm:text-sm text-muted-foreground">
-            <li className="p-3 rounded-xl bg-white/[0.02] border border-white/10">• Create / reuse isolated <code className="font-code text-foreground">dev-sandbox-*</code> repo</li>
-            <li className="p-3 rounded-xl bg-white/[0.02] border border-white/10">• Open &amp; close a test issue (Quickdraw)</li>
-            <li className="p-3 rounded-xl bg-white/[0.02] border border-white/10">• Create branch, commit &amp; merge PR (Pull Shark / YOLO / Pair)</li>
-            <li className="p-3 rounded-xl bg-white/[0.02] border border-white/10">• Post Q&amp;A comment in <code className="font-code text-foreground">GitGlow-Community</code> (Galaxy Brain)</li>
-          </ul>
-          <div className="p-4 rounded-xl bg-white/[0.02] border border-white/10 space-y-2">
-            <div className="text-xs sm:text-sm font-bold text-foreground">You have complete control:</div>
-            <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
-              You can revoke GitGlow’s OAuth authorization in 1 click at any time through your official GitHub Settings:
-            </p>
+          <div>
+            <Link
+              to={`${learnPath}#permissions`}
+              className="min-h-[44px] inline-flex items-center gap-1.5 text-base font-semibold text-primary hover:underline"
+            >
+              <span>See exact API actions we run</span>
+              <ArrowRight className="w-4 h-4 shrink-0" />
+            </Link>
+          </div>
+        </section>
+
+        {/* 5. About the GitGlow Agent Account */}
+        <section
+          aria-labelledby="agent-heading"
+          className="p-6 rounded-2xl bg-card border border-white/10 space-y-3"
+        >
+          <div className="flex items-center gap-2">
+            <Bot className="w-5 h-5 text-primary shrink-0" />
+            <h2
+              id="agent-heading"
+              className="text-xl font-bold font-heading text-foreground"
+            >
+              About the GitGlow Agent Account
+            </h2>
+          </div>
+          <p className="text-base text-muted-foreground leading-relaxed">
+            Two badges—Pair Extraordinaire and Galaxy Brain—require a second GitHub user. GitGlow maintains a separate companion bot account pool for this. It interacts only inside your sandbox repository (for co-authored pull requests) or in our public community discussion space (to mark accepted answers).
+          </p>
+        </section>
+
+        {/* 6. Revoke Access Anytime */}
+        <section
+          aria-labelledby="revoke-heading"
+          className="p-6 rounded-2xl bg-card border border-white/10 space-y-4"
+        >
+          <div className="flex items-center gap-2">
+            <ShieldCheck className="w-5 h-5 text-primary shrink-0" />
+            <h2
+              id="revoke-heading"
+              className="text-xl font-bold font-heading text-foreground"
+            >
+              Revoke Access Anytime
+            </h2>
+          </div>
+          <ol className="list-decimal list-inside space-y-2 text-base text-muted-foreground leading-relaxed">
+            <li>Open your GitHub Settings and go to <strong className="text-foreground">Applications → Authorized OAuth Apps</strong>.</li>
+            <li>Find <strong className="text-foreground">GitGlow</strong> in the list.</li>
+            <li>Click <strong className="text-foreground">Revoke</strong> to disconnect access immediately.</li>
+          </ol>
+          <p className="text-base text-muted-foreground leading-relaxed">
+            Any badges you have already earned stay on your GitHub profile permanently, even after you revoke access or delete the sandbox repository.
+          </p>
+          <div>
             <a
               href="https://github.com/settings/applications"
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 text-xs sm:text-sm text-primary font-semibold hover:underline pt-1"
+              className="min-h-[44px] px-4 rounded-full bg-white/[0.06] hover:bg-white/[0.12] border border-white/15 inline-flex items-center gap-2 text-sm font-semibold text-foreground transition-colors"
             >
-              <span>GitHub Account Settings → Authorized OAuth Apps → Revoke</span>
-              <ExternalLink className="w-3.5 h-3.5 shrink-0" />
+              <span>Open GitHub Authorized OAuth Apps</span>
+              <ExternalLink className="w-4 h-4 shrink-0" />
             </a>
           </div>
         </section>
 
-        {/* Section 4: Manual Option */}
-        <section className="p-6 sm:p-8 rounded-2xl bg-white/[0.03] border border-white/10 text-center space-y-4">
-          <h2 className="text-lg sm:text-xl font-bold font-heading text-foreground">
-            Don&apos;t Want to Connect via OAuth?
-          </h2>
-          <p className="text-xs sm:text-sm text-muted-foreground max-w-xl mx-auto leading-relaxed">
-            You don&apos;t have to! You can run every recipe manually on your own machine using the official GitHub CLI.
-          </p>
-          <div className="pt-2">
-            <Link
-              to={enginePath}
-              className="min-h-[44px] inline-flex items-center gap-2 px-6 rounded-full bg-primary hover:bg-primary/90 text-primary-foreground font-bold text-xs tracking-wide transition-colors"
+        {/* 7. How Long Does It Take? */}
+        <section
+          aria-labelledby="timing-heading"
+          className="p-6 rounded-2xl bg-card border border-white/10 space-y-3"
+        >
+          <div className="flex items-center gap-2">
+            <Clock className="w-5 h-5 text-primary shrink-0" />
+            <h2
+              id="timing-heading"
+              className="text-xl font-bold font-heading text-foreground"
             >
-              <Terminal className="w-4 h-4 shrink-0" />
-              <span>Open Interactive CLI Engine →</span>
+              How Long Does It Take?
+            </h2>
+          </div>
+          <p className="text-base text-muted-foreground leading-relaxed">
+            Our workflow takes from a few minutes (for Quickdraw, Pull Shark, YOLO, and Pair Extraordinaire) to a few hours (for Galaxy Brain’s delayed acceptance queue). Once the git action is complete, GitHub’s own achievement system typically takes <strong className="text-foreground">24–72 hours</strong> to display the badge on your profile, which is outside our control.
+          </p>
+        </section>
+
+        {/* 8. FAQ (4 questions) */}
+        <section aria-labelledby="faq-heading" className="space-y-4">
+          <div className="flex items-center gap-2">
+            <HelpCircle className="w-5 h-5 text-primary shrink-0" />
+            <h2
+              id="faq-heading"
+              className="text-xl sm:text-2xl font-bold font-heading text-foreground"
+            >
+              Frequently Asked Questions
+            </h2>
+          </div>
+          <div className="space-y-3">
+            {HOW_IT_WORKS_FAQS.map((item) => (
+              <div
+                key={item.question}
+                className="p-5 rounded-2xl bg-card border border-white/10 space-y-2"
+              >
+                <h3 className="text-lg font-bold font-heading text-foreground">
+                  {item.question}
+                </h3>
+                <p className="text-base text-muted-foreground leading-relaxed">
+                  {item.answer}
+                </p>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* 9. Footer CTA */}
+        <section className="p-6 sm:p-8 rounded-2xl bg-card border border-white/10 text-center space-y-4">
+          <h2 className="text-xl sm:text-2xl font-bold font-heading text-foreground">
+            Ready to check your GitHub profile?
+          </h2>
+          <p className="text-base text-muted-foreground max-w-xl mx-auto leading-relaxed">
+            Run a free public scan in 3 seconds to see which badges you already have and which ones you can unlock next.
+          </p>
+          <div className="pt-1">
+            <Link
+              to={homePath}
+              className="min-h-[44px] px-6 rounded-full bg-primary hover:bg-primary/90 text-primary-foreground font-bold text-base inline-flex items-center gap-2 transition-colors"
+            >
+              <span>Scan your profile</span>
+              <ArrowRight className="w-4 h-4 shrink-0" />
             </Link>
           </div>
         </section>
       </main>
 
-      {/* Footer */}
       <GitGlowFooter
         onScan={async (user) => {
           setTargetUsername(user);
@@ -230,4 +389,5 @@ export const GitGlowHowItWorksPage: React.FC = () => {
     </div>
   );
 };
+
 export default GitGlowHowItWorksPage;
