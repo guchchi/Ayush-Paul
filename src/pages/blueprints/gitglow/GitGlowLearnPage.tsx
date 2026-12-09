@@ -1,7 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
-  ArrowLeft,
   ArrowRight,
   BookOpen,
   Check,
@@ -15,9 +14,7 @@ import {
   X,
 } from 'lucide-react';
 import { GITHUB_BADGES } from '../../../data/gitglow/github-badges';
-import { GitGlowLogo } from '../../../components/gitglow/GitGlowLogo';
 import { GitGlowFooter } from '../../../components/gitglow/GitGlowFooter';
-import { useGitGlowStore } from '../../../lib/gitglow/gitglow-store';
 import { useSEO } from '../../../hooks/useSEO';
 import { cn } from '../../../lib/utils';
 import '../../../components/gitglow/gitglow-theme.css';
@@ -210,7 +207,6 @@ export const GitGlowLearnPage: React.FC = () => {
     },
   });
 
-  const { connectedUser } = useGitGlowStore();
   const [activeSection, setActiveSection] = useState<string>('quick-start');
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState<string>('');
@@ -304,61 +300,11 @@ export const GitGlowLearnPage: React.FC = () => {
   }, [normalizedQuery]);
 
   return (
-    <div className="gitglow-theme min-h-[100dvh] bg-background text-foreground selection:bg-primary selection:text-primary-foreground overflow-x-hidden font-sans">
-      {/* Top Sticky Docs Bar */}
-      <header className="sticky top-0 z-40 border-b border-white/10 bg-background/95 backdrop-blur-md">
-        <div className="max-w-[1380px] mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
-          <div className="flex items-center gap-3 min-w-0">
-            <Link
-              to={homePath}
-              className="min-h-[44px] inline-flex items-center gap-2 text-xs font-semibold text-muted-foreground hover:text-foreground shrink-0"
-              aria-label="Back to GitGlow home"
-            >
-              <ArrowLeft size={15} aria-hidden="true" />
-              <span className="hidden sm:inline">Home</span>
-            </Link>
-            <span className="text-white/20 select-none" aria-hidden="true">/</span>
-            <Link to={homePath} className="inline-flex items-center shrink-0" title="GitGlow Home">
-              <GitGlowLogo size={22} showWordmark theme="dark" />
-            </Link>
-            <span className="hidden sm:inline text-white/20 select-none" aria-hidden="true">/</span>
-            <span className="hidden sm:inline text-xs font-semibold text-foreground/85 truncate">
-              Docs
-            </span>
-          </div>
-
-          <div className="flex items-center gap-2 shrink-0">
-            <Link
-              to={`${base}/badges`}
-              className="hidden sm:inline-flex min-h-[44px] px-3 text-xs font-medium text-muted-foreground hover:text-foreground items-center"
-            >
-              Badges
-            </Link>
-            <Link
-              to={`${base}/how-it-works`}
-              className="hidden sm:inline-flex min-h-[44px] px-3 text-xs font-medium text-muted-foreground hover:text-foreground items-center"
-            >
-              How it works
-            </Link>
-            <Link
-              to={`${base}/engine`}
-              className="min-h-[44px] px-4 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground text-xs font-bold inline-flex items-center gap-1.5"
-            >
-              {connectedUser ? (
-                <span>Engine (@{connectedUser.githubUsername})</span>
-              ) : (
-                <span>Open Engine</span>
-              )}
-              <ArrowRight size={13} aria-hidden="true" />
-            </Link>
-          </div>
-        </div>
-      </header>
-
+    <div className="gitglow-theme min-h-[100dvh] bg-background text-foreground selection:bg-primary selection:text-primary-foreground overflow-x-hidden font-sans pt-20 sm:pt-24">
       {/* Mobile Sticky Horizontal Jump Pills (5 sections) */}
       <nav
         aria-label="Documentation Sections"
-        className="lg:hidden sticky top-14 z-30 bg-background/95 backdrop-blur-md border-b border-white/10 px-3 py-2 overflow-x-auto"
+        className="lg:hidden sticky top-20 z-30 bg-background/95 backdrop-blur-md border-b border-white/10 px-3 py-2 overflow-x-auto"
       >
         <div className="flex items-center gap-2 min-w-max">
           {DOC_SECTIONS.map((sec) => {
@@ -386,7 +332,7 @@ export const GitGlowLearnPage: React.FC = () => {
       <div className="max-w-[1380px] mx-auto px-4 sm:px-8 py-8 sm:py-12 grid grid-cols-1 lg:grid-cols-[240px_minmax(0,1fr)] gap-10">
         {/* Desktop Sticky Left Sidebar */}
         <aside className="hidden lg:block">
-          <div className="sticky top-20 flex flex-col gap-5">
+          <div className="sticky top-28 flex flex-col gap-5">
             <nav aria-label="Documentation Sidebar" className="flex flex-col gap-1">
               {DOC_SECTIONS.map((sec) => {
                 const isActive = activeSection === sec.id;

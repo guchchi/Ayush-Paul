@@ -189,7 +189,7 @@ export default function App() {
               window.location.hostname === 'www.gitglow.in') ? (
               <Routes>
                 <Route path="/" element={wrapInLayout(<GitGlowHomePage />)} />
-                <Route path="/learn" element={<GitGlowLearnPage />} />
+                <Route path="/learn" element={wrapInLayout(<GitGlowLearnPage />)} />
                 <Route path="/engine" element={<GitGlowEnginePage />} />
                 <Route path="/badges" element={wrapInLayout(<GitGlowBadgesIndexPage />)} />
                 <Route path="/badges/:badgeId" element={wrapInLayout(<GitGlowBadgeGuidePage />)} />
@@ -197,7 +197,7 @@ export default function App() {
                 <Route path="/privacy" element={wrapInLayout(<GitGlowPrivacyPage />)} />
                 <Route path="/terms" element={wrapInLayout(<GitGlowTermsPage />)} />
                 <Route path="/blueprints/gitglow" element={<Navigate to="/" replace />} />
-                <Route path="/blueprints/gitglow/learn" element={<GitGlowLearnPage />} />
+                <Route path="/blueprints/gitglow/learn" element={wrapInLayout(<GitGlowLearnPage />)} />
                 <Route path="/blueprints/gitglow/engine" element={<GitGlowEnginePage />} />
                 <Route path="/blueprints/gitglow/badges" element={wrapInLayout(<GitGlowBadgesIndexPage />)} />
                 <Route path="/blueprints/gitglow/badges/:badgeId" element={wrapInLayout(<GitGlowBadgeGuidePage />)} />
@@ -246,7 +246,7 @@ export default function App() {
               <Route path="/blueprints/gitglow/privacy" element={wrapInLayout(<GitGlowPrivacyPage />)} />
               <Route path="/blueprints/gitglow/terms" element={wrapInLayout(<GitGlowTermsPage />)} />
               <Route path="/blueprints/gitglow/engine" element={<GitGlowEnginePage />} />
-              <Route path="/blueprints/gitglow/learn" element={<GitGlowLearnPage />} />
+              <Route path="/blueprints/gitglow/learn" element={wrapInLayout(<GitGlowLearnPage />)} />
               <Route path="/blueprints/:slug" element={wrapInLayout(<BlueprintDetailPage />)} />
               <Route path="/blueprints/:slug/engine" element={<BlueprintEnginePage />} />
               <Route path="/academy" element={<Navigate to="/mastery" replace />} />
