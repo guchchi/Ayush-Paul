@@ -87,9 +87,9 @@ export const GitGlowPrivacyPage: React.FC = () => {
 
         {/* User Rights & Third-Party */}
         <section className="p-6 rounded-2xl bg-white/[0.03] border border-white/10 flex flex-col gap-4">
-          <div className="flex items-center gap-2 text-base font-bold font-heading text-foreground">
-            <Lock size={16} className="text-primary" />
-            <h2>5. Your Rights &amp; Third-Party Services</h2>
+          <div className="flex items-center gap-2">
+            <Lock size={16} className="text-primary shrink-0" />
+            <h2 className="text-lg font-bold font-heading text-foreground">5. Your Rights &amp; Third-Party Services</h2>
           </div>
           <p className="text-sm text-muted-foreground leading-relaxed">
             GitGlow relies on the <strong className="text-foreground">GitHub API</strong> and <strong className="text-foreground">Firebase</strong>. You can revoke GitGlow&apos;s access at any time from your GitHub account settings or by clicking Disconnect in the top-right menu.
