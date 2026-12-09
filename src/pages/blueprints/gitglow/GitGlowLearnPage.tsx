@@ -10,7 +10,6 @@ import {
   Copy,
   ExternalLink,
   GitPullRequest,
-  HelpCircle,
   LifeBuoy,
   MessageSquare,
   Search,
@@ -39,7 +38,6 @@ const DOC_SECTIONS: DocSection[] = [
   { id: 'badges', label: 'CLI Guides', subtitle: 'Commands & triggers', icon: Terminal },
   { id: 'permissions', label: 'Permissions', subtitle: 'Exact OAuth scopes', icon: Shield },
   { id: 'troubleshooting', label: 'Troubleshooting', subtitle: 'Fix stuck badges', icon: LifeBuoy },
-  { id: 'faq', label: 'FAQ', subtitle: 'Honest answers', icon: HelpCircle },
 ];
 
 interface BadgeDocEntry {
@@ -147,25 +145,6 @@ const TROUBLESHOOTING_ITEMS = [
   },
 ];
 
-const FAQ_ITEMS = [
-  {
-    q: 'Is this allowed by GitHub?',
-    a: 'GitGlow uses GitHub’s official REST API with your explicit OAuth authorization to run standard git actions inside your own isolated sandbox repository. However, GitHub’s Acceptable Use Policies (Section 4: Spam & Inauthentic Activity) prohibit excessive automated bulk activity or meaningless spam at scale. GitGlow enforces cooldowns and runs one workflow at a time, and provides plain CLI commands if you prefer zero automation.',
-  },
-  {
-    q: 'Does GitGlow touch my existing repositories?',
-    a: 'No. Every automated workflow targets only your personal sandbox repository (gitglow-practice-sandbox). It never modifies your other repositories or organizations.',
-  },
-  {
-    q: 'Which badges cannot be earned anymore?',
-    a: 'Arctic Code Vault Contributor (2020 archive snapshot) and Mars 2020 Helicopter Contributor are retired. Starstruck depends on organic community stars and cannot be claimed via workflow.',
-  },
-  {
-    q: 'How do I revoke GitGlow access?',
-    a: 'Open GitHub Settings -> Applications -> Authorized OAuth Apps and revoke GitGlow, or use Disconnect in the top-right account menu.',
-  },
-];
-
 function getCategoryIcon(category: string) {
   switch (category) {
     case 'Pull Requests':
@@ -180,12 +159,20 @@ function getCategoryIcon(category: string) {
 }
 
 export const GitGlowLearnPage: React.FC = () => {
+  const isGitGlowHost =
+    typeof window !== 'undefined' &&
+    (window.location.hostname === 'gitglow.in' ||
+      window.location.hostname === 'www.gitglow.in');
+  const homePath = isGitGlowHost ? '/' : '/blueprints/gitglow';
+
   useSEO({
     title: 'GitGlow Docs — How to Get GitHub Badges & CLI Commands (2026)',
     description:
       'Complete developer documentation for GitGlow: exact trigger rules, copyable CLI commands, OAuth scopes, and troubleshooting for all 5 achievable GitHub badges.',
     keywords:
       'gitglow docs, github badges cli, how to get github badges, pull shark command, quickdraw github, yolo github, pair extraordinaire, galaxy brain',
+    url: 'https://gitglow.in/learn',
+    image: 'https://gitglow.in/images/gitglow/og-gitglow.png',
   });
   const { isBadgeOwned, connectedUser } = useGitGlowStore();
   const [activeSection, setActiveSection] = useState<string>('quick-start');
@@ -278,15 +265,6 @@ export const GitGlowLearnPage: React.FC = () => {
       (t) =>
         t.title.toLowerCase().includes(normalizedQuery) ||
         t.fix.toLowerCase().includes(normalizedQuery)
-    );
-  }, [normalizedQuery]);
-
-  const filteredFaqs = useMemo(() => {
-    if (!normalizedQuery) return FAQ_ITEMS;
-    return FAQ_ITEMS.filter(
-      (f) =>
-        f.q.toLowerCase().includes(normalizedQuery) ||
-        f.a.toLowerCase().includes(normalizedQuery)
     );
   }, [normalizedQuery]);
 
@@ -795,22 +773,22 @@ export const GitGlowLearnPage: React.FC = () => {
             </div>
           </section>
 
-          {/* 6. FAQ */}
-          <section id="faq" className="scroll-mt-20 flex flex-col gap-4 pb-12">
-            <h2 className="text-2xl font-bold font-heading text-foreground">FAQ</h2>
-            <div className="flex flex-col gap-3">
-              {filteredFaqs.map((item) => (
-                <div
-                  key={item.q}
-                  className="p-4 sm:p-5 rounded-xl bg-white/[0.03] border border-white/10 flex flex-col gap-1.5"
-                >
-                  <h3 className="text-sm sm:text-base font-bold font-heading text-foreground">
-                    {item.q}
-                  </h3>
-                  <p className="text-sm text-muted-foreground leading-relaxed">{item.a}</p>
-                </div>
-              ))}
-            </div>
+          {/* Full FAQ link (canonical FAQ lives on Home /#faq) */}
+          <section className="pb-12">
+            <a
+              href={`${homePath}#faq`}
+              className="p-5 rounded-xl bg-white/[0.03] hover:bg-white/[0.06] border border-white/10 flex items-center justify-between gap-4 transition-colors group"
+            >
+              <div>
+                <h2 className="text-base font-bold font-heading text-foreground">
+                  Have more questions about GitHub badges or safety?
+                </h2>
+                <p className="text-xs text-muted-foreground mt-0.5">
+                  Read all answers on our main FAQ section.
+                </p>
+              </div>
+              <ArrowRight className="w-4 h-4 text-primary shrink-0 group-hover:translate-x-0.5 transition-transform" />
+            </a>
           </section>
         </main>
 

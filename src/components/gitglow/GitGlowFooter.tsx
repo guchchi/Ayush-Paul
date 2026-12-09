@@ -143,7 +143,7 @@ export const GitGlowFooter: React.FC<GitGlowFooterProps> = ({ onScan, isScanning
               <li><Link to={`${base}/engine`} className="hover:text-primary transition-colors">1-Click Engine</Link></li>
               <li><Link to={`${base}/learn`} className="hover:text-primary transition-colors">Docs &amp; CLI</Link></li>
               <li><Link to={`${base}/learn#permissions`} className="hover:text-primary transition-colors">Permissions &amp; Safety</Link></li>
-              <li><Link to={`${base}/learn#faq`} className="hover:text-primary transition-colors">Common FAQs</Link></li>
+              <li><a href={`${homePath}#faq`} className="hover:text-primary transition-colors">Common FAQs</a></li>
             </ul>
           </div>
 

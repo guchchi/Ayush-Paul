@@ -6,6 +6,7 @@
 - **Website:** https://gitglow.in
 - **Cost:** 100% Free
 - **How It Works:** https://gitglow.in/how-it-works
+- **Docs & CLI Guide:** https://gitglow.in/learn
 - **Privacy Policy:** https://gitglow.in/privacy
 - **Terms of Service:** https://gitglow.in/terms
 - **Support Email:** support@gitglow.in
