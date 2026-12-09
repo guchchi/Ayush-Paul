@@ -397,6 +397,11 @@ export const GitGlowLearnPage: React.FC = () => {
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' && normalizedQuery) {
+                    handleJump('badges');
+                  }
+                }}
                 placeholder="Filter badges or CLI commands..."
                 aria-label="Filter documentation"
                 className="w-full h-11 pl-10 pr-12 rounded-xl bg-[#0B0F17] border border-white/12 text-base text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary/60"
@@ -412,9 +417,30 @@ export const GitGlowLearnPage: React.FC = () => {
                 </button>
               )}
             </div>
+            {normalizedQuery && (
+              <div className="flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
+                <span>
+                  Showing{' '}
+                  <strong className="text-foreground">
+                    {filteredClaimable.length + filteredInformational.length}
+                  </strong>{' '}
+                  matching badge
+                  {filteredClaimable.length + filteredInformational.length === 1 ? '' : 's'} for{' '}
+                  <span className="text-primary">&ldquo;{searchQuery.trim()}&rdquo;</span>
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setSearchQuery('')}
+                  className="text-xs font-semibold text-muted-foreground hover:text-foreground underline cursor-pointer"
+                >
+                  Clear filter
+                </button>
+              </div>
+            )}
           </header>
 
-          {/* 1. Quick Start */}
+          {/* 1. Quick Start (hidden while filtering so results appear immediately) */}
+          {!normalizedQuery && (
           <section id="quick-start" className="scroll-mt-28 lg:scroll-mt-20 space-y-5">
             <h2 className="text-2xl font-bold font-heading text-foreground">Quick Start</h2>
             <p className="text-base text-muted-foreground leading-relaxed">
@@ -460,6 +486,7 @@ export const GitGlowLearnPage: React.FC = () => {
               </div>
             </div>
           </section>
+          )}
 
           {/* 2. All Badges (a: 5 Claimable CLI + b: 5 Informational) */}
           <section id="badges" className="scroll-mt-28 lg:scroll-mt-20 space-y-10">
