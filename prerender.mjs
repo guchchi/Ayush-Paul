@@ -109,14 +109,7 @@ async function prerender() {
     }
   }
 
-  // Generate sitemap.xml
-  const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${sitemapUrls.join('')}
-</urlset>`;
-
-  await fsAsync.writeFile(path.resolve(__dirname, 'dist/sitemap.xml'), sitemap);
-  console.log('✅ Generated sitemap.xml');
+  // Keep public/sitemap.xml (copied to dist/sitemap.xml by vite build) intact for gitglow.in
   console.log('🎉 SSG build complete!');
   process.exit(0);
 }

@@ -288,6 +288,83 @@ export async function getRoutesConfig() {
     });
   }
 
+  // Root-level GitGlow domain routes (so gitglow.in direct URLs never 404 on Vercel Edge)
+  routes.push(
+    {
+      url: '/privacy',
+      seoData: {
+        title: 'Privacy Policy — GitGlow',
+        description: 'How GitGlow handles your GitHub OAuth session, public profile scans, sandbox repository actions, and waitlist emails.',
+        url: 'https://gitglow.in/privacy',
+        image: 'https://gitglow.in/images/gitglow/og-gitglow.png',
+      },
+    },
+    {
+      url: '/terms',
+      seoData: {
+        title: 'Terms of Service — GitGlow',
+        description: 'Terms of service, user responsibilities, GitHub policy disclaimers, and liability terms for GitGlow.',
+        url: 'https://gitglow.in/terms',
+        image: 'https://gitglow.in/images/gitglow/og-gitglow.png',
+      },
+    },
+    {
+      url: '/how-it-works',
+      seoData: {
+        title: 'How GitGlow Works — Security, OAuth Scope & Sandbox Architecture',
+        description: 'Learn how GitGlow scans public GitHub achievements, why it uses an isolated public sandbox repository, and how CLI vs 1-click OAuth workflows stay safe.',
+        url: 'https://gitglow.in/how-it-works',
+        image: 'https://gitglow.in/images/gitglow/og-gitglow.png',
+      },
+    },
+    {
+      url: '/learn',
+      seoData: {
+        title: 'GitGlow Docs — How to Get GitHub Badges & CLI Commands (2026)',
+        description: 'Complete developer documentation for GitGlow: exact trigger rules, copyable CLI commands, OAuth scopes, and troubleshooting for all 5 achievable GitHub badges.',
+        url: 'https://gitglow.in/learn',
+        image: 'https://gitglow.in/images/gitglow/og-gitglow.png',
+      },
+    },
+    {
+      url: '/engine',
+      seoData: {
+        title: 'GitGlow Engine — 1-Click GitHub Badges Sandbox',
+        description: 'Execute official git workflows inside your isolated sandbox repository or copy CLI commands.',
+        url: 'https://gitglow.in/engine',
+        image: 'https://gitglow.in/images/gitglow/og-gitglow.png',
+        noindex: true,
+      },
+    }
+  );
+
+  const allBadgeIds = [
+    'quickdraw',
+    'pull-shark',
+    'yolo',
+    'pair-extraordinaire',
+    'galaxy-brain',
+    'starstruck',
+    'public-sponsor',
+    'heart-on-your-sleeve',
+    'open-sourcerer',
+    'arctic-code-vault',
+  ];
+  for (const bId of allBadgeIds) {
+    const meta = gitglowBadgeMeta[bId];
+    routes.push({
+      url: `/badges/${bId}`,
+      seoData: {
+        title: meta ? `How to Get GitHub ${meta.name} Badge (2026 Guide) | GitGlow` : `GitHub Badge Guide | GitGlow`,
+        description: meta
+          ? `Step-by-step CLI commands and sandbox guide to unlock the ${meta.name} GitHub badge: ${meta.rule}`
+          : 'Complete guide and requirements for GitHub profile achievements on GitGlow.',
+        url: `https://gitglow.in/badges/${bId}`,
+        image: 'https://gitglow.in/images/gitglow/og-gitglow.png',
+      },
+    });
+  }
+
   // 2. Dynamic Routes
   try {
     const projectsRes = await fetch(`https://firestore.googleapis.com/v1/projects/${projectId}/databases/${dbId}/documents/projects?key=${apiKey}`);
