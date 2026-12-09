@@ -684,6 +684,18 @@ export const GitGlowLearnPage: React.FC = () => {
               <p>
                 GitGlow&apos;s code only creates and touches <strong className="text-foreground">one</strong> isolated sandbox repository inside your account. We never read, modify, or access any of your other repositories or organizations, and we enforce rate limits to stay compatible with GitHub&apos;s Acceptable Use Policies.
               </p>
+              <div className="p-4 rounded-xl bg-white/[0.03] border border-white/10 space-y-2.5">
+                <div className="text-sm font-semibold text-foreground">Exact GitHub API actions GitGlow runs (sandbox-only):</div>
+                <ul className="space-y-1.5 text-sm text-muted-foreground font-code">
+                  <li>• <span className="text-primary">POST /user/repos</span> — create one isolated public sandbox repo (<code className="text-foreground">dev-sandbox-*</code>)</li>
+                  <li>• <span className="text-primary">POST / PATCH /repos/:owner/:sandbox/issues</span> — open &amp; close a test issue (Quickdraw)</li>
+                  <li>• <span className="text-primary">PUT /repos/:owner/:sandbox/contents/*</span> — commit a file/trailer on a feature branch</li>
+                  <li>• <span className="text-primary">POST / PUT /repos/:owner/:sandbox/pulls</span> — open &amp; merge PR (Pull Shark / YOLO / Pair Extraordinaire)</li>
+                  <li>• <span className="text-primary">PUT / DELETE /repos/:owner/:sandbox/collaborators/*</span> — add &amp; remove companion bot (when needed)</li>
+                  <li>• <span className="text-primary">GraphQL addDiscussionComment</span> — post Q&amp;A solution in <code className="text-foreground">GitGlow-Community</code> (Galaxy Brain)</li>
+                </ul>
+              </div>
+
               <div className="p-4 rounded-xl bg-white/[0.03] border border-white/10 text-sm text-foreground/90">
                 <strong>Revoke access anytime: </strong>
                 GitHub Settings → Applications → Authorized OAuth Apps → GitGlow → Revoke
@@ -694,7 +706,7 @@ export const GitGlowLearnPage: React.FC = () => {
                   to={`${base}/how-it-works`}
                   className="min-h-[44px] inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:underline"
                 >
-                  <span>See exact API actions we run</span>
+                  <span>Back to How It Works overview</span>
                   <ArrowRight size={14} aria-hidden="true" />
                 </Link>
                 <a
