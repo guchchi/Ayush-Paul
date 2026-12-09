@@ -6,6 +6,8 @@ import App from './App';
 import { db, collection, getDocs } from './firebase';
 import { SEOProvider, SEOContextType } from './contexts/SEOContext';
 import { SchemaFactory } from './utils/schemaFactory';
+import { GITHUB_BADGES } from './data/gitglow/github-badges';
+import { BADGE_GUIDE_SPECS, isAchievableBadgeId } from './data/gitglow/badge-guide-content';
 
 export function render(url: string): Promise<{ html: string; seoData: any }> {
   return new Promise((resolve, reject) => {
@@ -257,35 +259,36 @@ export async function getRoutesConfig() {
     }
   });
 
-  const gitglowBadgeMeta: Record<string, { name: string; rule: string }> = {
-    'pull-shark': { name: 'Pull Shark', rule: '2 merged pull requests in a public repository.' },
-    'quickdraw': { name: 'Quickdraw', rule: 'An issue or pull request resolved promptly after opening in a public repository.' },
-    'yolo': { name: 'YOLO', rule: 'A pull request merged without a formal code review.' },
-    'pair-extraordinaire': { name: 'Pair Extraordinaire', rule: 'A merged pull request containing a Co-authored-by commit trailer.' },
-    'galaxy-brain': { name: 'Galaxy Brain', rule: '2 accepted answers on GitHub Discussions in public repositories.' },
-  };
-  for (const [bId, meta] of Object.entries(gitglowBadgeMeta)) {
-    routes.push({
-      url: `/blueprints/gitglow/badges/${bId}`,
-      seoData: {
-        title: `How to Get the ${meta.name} Badge on GitHub Free (2026 Guide) | GitGlow`,
-        description: `Step-by-step CLI commands and 1-click sandbox guide to unlock the ${meta.name} GitHub badge: ${meta.rule}`,
-        keywords: `how to get ${meta.name.toLowerCase()} badge github, ${bId} github achievement, claim ${meta.name.toLowerCase()} free, gitglow`,
-        schema: new SchemaFactory()
-          .addWebPage({ name: `How to Get ${meta.name} on GitHub`, description: `Guide to unlock the ${meta.name} GitHub achievement.`, url: `/blueprints/gitglow/badges/${bId}` })
-          .addFAQ([
-            {
-              question: `How do I get the ${meta.name} badge on GitHub?`,
-              answer: meta.rule,
-            },
-            {
-              question: `Can I claim ${meta.name} for free?`,
-              answer: `Yes. You can run the git/gh CLI commands locally for free or use GitGlow's 1-click sandbox workflow.`,
-            },
-          ])
-          .build()
-      }
-    });
+  for (const badge of GITHUB_BADGES) {
+    const spec = BADGE_GUIDE_SPECS[badge.id];
+    const achievable = isAchievableBadgeId(badge.id);
+    const titleQuestion = achievable
+      ? `How do you get the ${badge.name} badge?`
+      : `What is the ${badge.name} badge?`;
+
+    const badgeSeo = {
+      title: `${titleQuestion} | GitGlow`,
+      description: spec?.directAnswer || badge.howToGet,
+      url: `https://gitglow.in/badges/${badge.id}`,
+      image: 'https://gitglow.in/images/gitglow/og-gitglow.png',
+      schema: {
+        '@context': 'https://schema.org',
+        '@type': 'FAQPage',
+        mainEntity: (spec?.faqs || []).map((f) => ({
+          '@type': 'Question',
+          name: f.q,
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: f.a,
+          },
+        })),
+      },
+    };
+
+    routes.push(
+      { url: `/blueprints/gitglow/badges/${badge.id}`, seoData: badgeSeo },
+      { url: `/badges/${badge.id}`, seoData: badgeSeo }
+    );
   }
 
   // Root-level GitGlow domain routes (so gitglow.in direct URLs never 404 on Vercel Edge)
@@ -354,33 +357,6 @@ export async function getRoutesConfig() {
       },
     }
   );
-
-  const allBadgeIds = [
-    'quickdraw',
-    'pull-shark',
-    'yolo',
-    'pair-extraordinaire',
-    'galaxy-brain',
-    'starstruck',
-    'public-sponsor',
-    'heart-on-your-sleeve',
-    'open-sourcerer',
-    'arctic-code-vault',
-  ];
-  for (const bId of allBadgeIds) {
-    const meta = gitglowBadgeMeta[bId];
-    routes.push({
-      url: `/badges/${bId}`,
-      seoData: {
-        title: meta ? `How to Get GitHub ${meta.name} Badge (2026 Guide) | GitGlow` : `GitHub Badge Guide | GitGlow`,
-        description: meta
-          ? `Step-by-step CLI commands and sandbox guide to unlock the ${meta.name} GitHub badge: ${meta.rule}`
-          : 'Complete guide and requirements for GitHub profile achievements on GitGlow.',
-        url: `https://gitglow.in/badges/${bId}`,
-        image: 'https://gitglow.in/images/gitglow/og-gitglow.png',
-      },
-    });
-  }
 
   // 2. Dynamic Routes
   try {

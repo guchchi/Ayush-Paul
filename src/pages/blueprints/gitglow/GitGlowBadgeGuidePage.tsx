@@ -1,413 +1,481 @@
-import React, { useState, useEffect } from 'react';
-import { useParams, Link, useNavigate } from 'react-router-dom';
-import { 
-  Trophy, 
-  Clock, 
-  ShieldCheck, 
-  AlertTriangle, 
-  ArrowLeft, 
-  ArrowRight, 
-  CheckCircle2, 
-  Terminal, 
-  Search,
-  ExternalLink,
-  ChevronRight,
-  Copy,
+import React, { useState } from 'react';
+import { useParams, Link } from 'react-router-dom';
+import {
+  ArrowRight,
   Check,
-  Zap,
-  BookOpen
+  CheckCircle2,
+  ChevronDown,
+  ChevronRight,
+  ChevronUp,
+  Clock,
+  Copy,
+  Info,
+  Sparkles,
 } from 'lucide-react';
-import { GITHUB_BADGES, GitHubBadge } from '../../../data/gitglow/github-badges';
-import { GitGlowNavbar } from '../../../components/gitglow/GitGlowNavbar';
+import { GITHUB_BADGES } from '../../../data/gitglow/github-badges';
+import {
+  ACHIEVABLE_BADGE_IDS,
+  BADGE_GUIDE_SPECS,
+  isAchievableBadgeId,
+} from '../../../data/gitglow/badge-guide-content';
 import { GitGlowFooter } from '../../../components/gitglow/GitGlowFooter';
-import { useGitGlowStore } from '../../../lib/gitglow/gitglow-store';
-import { connectGitHubForGitGlow } from '../../../lib/gitglow/gitglow-auth';
+import { Card } from '../../../components/ui/card';
 import { useSEO } from '../../../hooks/useSEO';
+import { cn } from '../../../lib/utils';
+import '../../../components/gitglow/gitglow-theme.css';
 
 export const GitGlowBadgeGuidePage: React.FC = () => {
   const { badgeId } = useParams<{ badgeId: string }>();
-  const navigate = useNavigate();
+  const [copiedCmd, setCopiedCmd] = useState(false);
+  const [openFaqIdx, setOpenFaqIdx] = useState<number | null>(0);
 
-  const {
-    connectedUser,
-    setConnectedUser,
-    runScan,
-    targetUsername,
-    setTargetUsername,
-    isScanning,
-    scanAnalysis,
-  } = useGitGlowStore();
-
-  const [scanInput, setScanInput] = useState(targetUsername || '');
-  const [copiedIndex, setCopiedIndex] = useState<number | null>(null);
+  const isGitGlowHost =
+    typeof window !== 'undefined' &&
+    (window.location.hostname === 'gitglow.in' ||
+      window.location.hostname === 'www.gitglow.in');
+  const base = isGitGlowHost ? '' : '/blueprints/gitglow';
+  const homePath = isGitGlowHost ? '/' : '/blueprints/gitglow';
 
   const badge = GITHUB_BADGES.find((b) => b.id === badgeId) || GITHUB_BADGES[0];
+  const spec = BADGE_GUIDE_SPECS[badge.id] || BADGE_GUIDE_SPECS.quickdraw;
+  const isAchievable = isAchievableBadgeId(badge.id);
+
+  const h1Text = isAchievable
+    ? `How do you get the ${badge.name} badge?`
+    : `What is the ${badge.name} badge?`;
+
+  const pageTitle = `${h1Text} | GitGlow`;
+  const canonicalUrl = `https://gitglow.in/badges/${badge.id}`;
 
   useSEO({
-    title: `How to Get GitHub ${badge.name} Badge (2026 Guide) | GitGlow`,
-    description: `${badge.howToGet} Follow the step-by-step CLI commands or isolated sandbox workflow on GitGlow to unlock ${badge.name}.`,
-    keywords: `github ${badge.name.toLowerCase()} badge, how to get ${badge.name.toLowerCase()} github, github achievements, gitglow`,
-    url: `https://gitglow.in/badges/${badge.id}`,
+    title: pageTitle,
+    description: spec.directAnswer,
+    keywords: `${badge.name.toLowerCase()} github badge, github achievements, ${badge.id}, gitglow`,
+    url: canonicalUrl,
     image: 'https://gitglow.in/images/gitglow/og-gitglow.png',
     schema: {
       '@context': 'https://schema.org',
-      '@type': 'HowTo',
-      name: `How to get the GitHub ${badge.name} badge`,
-      description: badge.howToGet || badge.tagline,
-      totalTime: 'PT2M',
-      step: [
-        {
-          '@type': 'HowToStep',
-          name: `Check ${badge.name} eligibility`,
-          text: `Scan your GitHub username on GitGlow to verify whether ${badge.name} is unlocked or missing.`,
+      '@type': 'FAQPage',
+      mainEntity: spec.faqs.map((f) => ({
+        '@type': 'Question',
+        name: f.q,
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: f.a,
         },
-        {
-          '@type': 'HowToStep',
-          name: 'Execute official git steps',
-          text: badge.blueprintStrategy || badge.howToGet,
-        },
-      ],
+      })),
     },
   });
 
-  const handleCopyCode = (code: string, idx: number) => {
-    navigator.clipboard.writeText(code);
-    setCopiedIndex(idx);
-    setTimeout(() => setCopiedIndex(null), 2000);
+  const handleCopyCommand = (cmd: string) => {
+    navigator.clipboard.writeText(cmd);
+    setCopiedCmd(true);
+    setTimeout(() => setCopiedCmd(false), 2000);
   };
 
-  const handleQuickScan = async (e: React.FormEvent) => {
-    e.preventDefault();
-    const cleaned = scanInput.trim().replace(/^@/, '').replace(/^https?:\/\/(www\.)?github\.com\//i, '');
-    if (cleaned) {
-      setTargetUsername(cleaned);
-      await runScan(cleaned);
-      navigate(`/blueprints/gitglow?badge=${badge.id}`);
-    }
-  };
-
-  // Specific CLI commands for each badge
-  const cliCommands: { title: string; cmd: string; desc: string }[] = badge.id === 'quickdraw' ? [
-    { title: 'Step 1: Create a test issue', cmd: 'gh issue create --title "quickdraw-test" --body "Temp tracking issue"', desc: 'Opens a public issue in your sandbox repository.' },
-    { title: 'Step 2: Close it quickly', cmd: 'gh issue close 1 --comment "Resolved for Quickdraw"', desc: 'Closes the issue quickly so GitHub checks the timing.' },
-    { title: 'Step 3: Verify profile email', cmd: 'gh api user/public_emails', desc: 'Ensures your active commit author email is indexed.' },
-  ] : badge.id === 'pull-shark' ? [
-    { title: 'Step 1: Switch to feature branch', cmd: 'git checkout -b feat/pull-shark-demo', desc: 'Create a non-default branch for your pull request.' },
-    { title: 'Step 2: Create verified commit', cmd: 'git commit --allow-empty -m "feat: verified pull shark commit"', desc: 'Stages an empty commit for the pull request.' },
-    { title: 'Step 3: Push branch and create PR', cmd: 'git push origin feat/pull-shark-demo && gh pr create --fill', desc: 'Pushes the branch and creates a pull request.' },
-    { title: 'Step 4: Merge PR into default branch', cmd: 'gh pr merge --auto --merge', desc: 'Merges the PR to trigger the Pull Shark achievement.' },
-  ] : badge.id === 'yolo' ? [
-    { title: 'Step 1: Create and push feature branch', cmd: 'git checkout -b feat/yolo-direct && git commit --allow-empty -m "feat: yolo" && git push origin feat/yolo-direct', desc: 'Create feature branch.' },
-    { title: 'Step 2: Open PR to default branch', cmd: 'gh pr create --title "Direct YOLO PR" --body "Testing unreviewed merge"', desc: 'Opens PR on repo with collaborators.' },
-    { title: 'Step 3: Merge without code review', cmd: 'gh pr merge --admin --merge', desc: 'Directly merges without awaiting pull request review.' },
-  ] : badge.id === 'pair-extraordinaire' ? [
-    { title: 'Step 1: Stage commit with Co-authored-by trailer', cmd: 'git commit -m "feat: pair programming\n\nCo-authored-by: GitGlow Agent <agent@gitglow.dev>"', desc: 'Adds official RFC commit trailer specifying a secondary author.' },
-    { title: 'Step 2: Open and merge PR', cmd: 'gh pr create --fill && gh pr merge --auto --merge', desc: 'Merges the commit so GitHub parses the co-author header.' },
-  ] : [
-    { title: 'Step 1: Navigate to repository discussions', cmd: 'gh browse -- discussions', desc: 'Open the Discussions tab on an enabled public repository.' },
-    { title: 'Step 2: Post helpful answer', cmd: 'gh api graphql -f query=\'mutation { addDiscussionComment(...) }\'', desc: 'Post an answer to an open developer question.' },
-    { title: 'Step 3: Author marks answer as accepted', cmd: 'gh api graphql -f query=\'mutation { markDiscussionCommentAsAnswer(...) }\'', desc: 'Author selects your response as the accepted solution.' },
-  ];
+  // Pick 4 related badges (prioritizing achievable guides first for internal linking)
+  const relatedBadges = [
+    ...GITHUB_BADGES.filter(
+      (b) => b.id !== badge.id && isAchievableBadgeId(b.id)
+    ),
+    ...GITHUB_BADGES.filter(
+      (b) => b.id !== badge.id && !isAchievableBadgeId(b.id)
+    ),
+  ].slice(0, 4);
 
   return (
-    <div className="min-h-screen bg-[#0D1117] text-[#E6EDF3] selection:bg-[#D7FF36] selection:text-[#0D1117] font-sans">
-      
-      {/* Navbar */}
-      <GitGlowNavbar
-        connectedUser={connectedUser ? { username: connectedUser.githubUsername, avatarUrl: connectedUser.avatarUrl || undefined } : null}
-        onConnectGitHub={async () => {
-          try {
-            const user = await connectGitHubForGitGlow();
-            setConnectedUser(user);
-          } catch (e: any) {
-            alert(e.message);
-          }
-        }}
-      />
+    <div className="gitglow-theme min-h-[100dvh] bg-background text-foreground selection:bg-primary selection:text-primary-foreground overflow-x-hidden font-sans">
+      <main className="max-w-4xl mx-auto px-4 sm:px-8 pt-28 pb-16 space-y-12">
+        {/* 1. Breadcrumb: Home > Badges > [Badge Name] */}
+        <nav
+          aria-label="Breadcrumb"
+          className="flex flex-wrap items-center gap-1.5 text-xs sm:text-sm text-muted-foreground"
+        >
+          <Link
+            to={homePath}
+            className="min-h-[44px] inline-flex items-center px-1 hover:text-foreground transition-colors"
+          >
+            Home
+          </Link>
+          <ChevronRight className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+          <Link
+            to={`${base}/badges`}
+            className="min-h-[44px] inline-flex items-center px-1 hover:text-foreground transition-colors"
+          >
+            Badges
+          </Link>
+          <ChevronRight className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+          <span className="text-foreground font-semibold px-1" aria-current="page">
+            {badge.name}
+          </span>
+        </nav>
 
-      {/* Breadcrumb Bar */}
-      <div className="border-b border-[#30363D] bg-[#161B22]/50">
-        <div className="max-w-[1200px] mx-auto px-4 sm:px-6 py-3 flex items-center gap-2 text-xs text-[#8B949E]">
-          <Link to="/blueprints" className="hover:text-[#E6EDF3] transition-colors">Blueprints</Link>
-          <ChevronRight className="w-3.5 h-3.5" />
-          <Link to="/blueprints/gitglow" className="hover:text-[#E6EDF3] transition-colors">GitGlow</Link>
-          <ChevronRight className="w-3.5 h-3.5" />
-          <span className="text-[#D7FF36] font-medium">{badge.name} Guide</span>
-        </div>
-      </div>
-
-      <main className="max-w-[1200px] mx-auto px-4 sm:px-6 py-12 md:py-16">
-        
-        {/* Above the Fold: Headline & Instant 1-Click Scan CTA */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center pb-12 border-b border-[#30363D]">
-          
-          <div className="lg:col-span-7 space-y-4">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#161B22] border border-[#30363D] text-xs font-bold text-[#D7FF36]">
-              <Trophy className="w-3.5 h-3.5" />
-              <span>Official GitHub Achievement Guide (2026)</span>
-            </div>
-
-            <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold font-heading text-[#E6EDF3] leading-[1.15]">
-              How to Get the <span className="text-[#D7FF36]">{badge.name}</span> Badge on GitHub
-            </h1>
-
-            <p className="text-sm sm:text-base text-[#8B949E] leading-relaxed max-w-xl">
-              {badge.tagline} Follow our verified step-by-step instructions below, or audit your username to claim it in 1-click.
-            </p>
-
-            {/* Above the Fold 1-Click Engine Card */}
-            <div className="p-4 rounded-2xl bg-[#161B22] border border-[#30363D] max-w-xl space-y-3">
-              <div className="text-xs font-bold text-[#E6EDF3] flex items-center justify-between">
-                <span>Want to claim this automatically?</span>
-                <span className="text-[#D7FF36] font-normal">~2 min runtime</span>
-              </div>
-              <form onSubmit={handleQuickScan} className="flex flex-col sm:flex-row gap-2">
-                <input
-                  type="text"
-                  value={scanInput}
-                  onChange={(e) => setScanInput(e.target.value)}
-                  placeholder="github.com/your-username"
-                  className="flex-1 px-3.5 py-2.5 rounded-xl bg-[#0D1117] border border-[#30363D] text-[#E6EDF3] text-sm focus:border-[#D7FF36] outline-none"
+        {/* 2. H1 Question Header + Official Artwork + 3. Direct Answer + 4. Quick Facts Row */}
+        <header className="space-y-6 border-b border-white/10 pb-10">
+          <div className="grid grid-cols-1 sm:grid-cols-[88px_1fr] gap-5 items-center">
+            <div className="w-20 h-20 sm:w-[88px] sm:h-[88px] rounded-2xl bg-white/[0.04] border border-white/10 flex items-center justify-center p-3 shrink-0">
+              <picture>
+                <source type="image/webp" srcSet={`/images/badges/${badge.id}.webp`} />
+                <img
+                  src={badge.image}
+                  alt={`${badge.name} GitHub achievement artwork`}
+                  className="w-14 h-14 object-contain"
                 />
-                <button
-                  type="submit"
-                  disabled={isScanning}
-                  className="px-5 py-2.5 bg-[#D7FF36] hover:bg-[#cbf42e] text-[#0D1117] font-bold text-xs uppercase tracking-wider rounded-xl transition-all flex items-center justify-center gap-1.5 shrink-0 cursor-pointer shadow-md disabled:opacity-50"
+              </picture>
+            </div>
+            <h1 className="text-3xl sm:text-4xl md:text-5xl font-extrabold font-heading text-foreground tracking-tight leading-[1.12]">
+              {h1Text}
+            </h1>
+          </div>
+
+          {/* 3. Direct Answer Block (40-60 words right under H1) */}
+          <p className="text-base sm:text-lg text-foreground/90 leading-relaxed max-w-3xl">
+            {spec.directAnswer}
+          </p>
+
+          {/* 4. Quick Facts Row */}
+          <div className="flex flex-wrap items-center gap-3 pt-1">
+            {isAchievable ? (
+              <>
+                <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-primary/15 border border-primary/30 text-primary text-xs font-bold">
+                  <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>Claimable</span>
+                </span>
+                <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/[0.04] border border-white/10 text-foreground text-xs font-medium">
+                  <Clock className="w-3.5 h-3.5 text-muted-foreground" aria-hidden="true" />
+                  <span>Time: {spec.estimatedTime}</span>
+                </span>
+                <span className="inline-flex items-center px-3.5 py-1.5 rounded-full bg-white/[0.04] border border-white/10 text-foreground text-xs font-medium">
+                  Difficulty: {badge.difficulty}
+                </span>
+              </>
+            ) : (
+              <>
+                <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/[0.05] border border-white/10 text-muted-foreground text-xs font-medium">
+                  <Info className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>Informational only</span>
+                </span>
+                {spec.availabilityLabel && (
+                  <span className="inline-flex items-center px-3.5 py-1.5 rounded-full bg-white/[0.04] border border-white/10 text-muted-foreground text-xs font-medium">
+                    Scope: {spec.availabilityLabel}
+                  </span>
+                )}
+              </>
+            )}
+          </div>
+        </header>
+
+        {/* 5. Numbered Steps + CLI (Achievable) OR Plain Explanation (Informational) */}
+        {isAchievable ? (
+          <section aria-labelledby="steps-heading" className="space-y-8">
+            <div className="space-y-2">
+              <h2
+                id="steps-heading"
+                className="text-2xl font-bold font-heading text-foreground"
+              >
+                Step-by-step requirements
+              </h2>
+              <p className="text-base text-muted-foreground leading-relaxed">
+                Follow these {spec.steps?.length || 3} steps manually via CLI, or run the full flow in an isolated sandbox on GitGlow.
+              </p>
+            </div>
+
+            <ol className="space-y-4">
+              {(spec.steps || []).map((step, index) => (
+                <li
+                  key={step.title}
+                  className="p-5 sm:p-6 rounded-2xl bg-white/[0.03] border border-white/10 grid grid-cols-[36px_1fr] gap-4 items-start"
                 >
-                  <Zap className="w-3.5 h-3.5" />
-                  <span>Claim in 1-Click →</span>
-                </button>
-              </form>
-              <div className="pt-1 flex items-center justify-between text-xs text-[#8B949E]">
-                <span>Already know your handle?</span>
-                <Link
-                  to={`/blueprints/gitglow/engine?badge=${badge.id}`}
-                  className="text-[#D7FF36] font-semibold hover:underline"
-                >
-                  Open {badge.name} in 1-Click Engine →
-                </Link>
-              </div>
-            </div>
-          </div>
+                  <span className="w-9 h-9 rounded-xl bg-primary/15 border border-primary/30 text-primary font-bold font-code text-sm flex items-center justify-center shrink-0">
+                    {index + 1}
+                  </span>
+                  <div className="space-y-1 min-w-0">
+                    <h3 className="text-base sm:text-lg font-bold font-heading text-foreground">
+                      {step.title}
+                    </h3>
+                    <p className="text-base text-muted-foreground leading-relaxed">
+                      {step.detail}
+                    </p>
+                  </div>
+                </li>
+              ))}
+            </ol>
 
-          {/* Right Badge Metadata Card */}
-          <div className="lg:col-span-5 flex justify-center">
-            <div className="w-full max-w-sm p-6 rounded-2xl bg-[#161B22] border border-[#30363D] space-y-4 text-center">
-              <div className="w-24 h-24 mx-auto rounded-2xl bg-[#0D1117] border border-[#30363D] flex items-center justify-center text-5xl shadow-inner">
-                {badge.id === 'pull-shark' && '🦈'}
-                {badge.id === 'quickdraw' && '⚡'}
-                {badge.id === 'yolo' && '🚀'}
-                {badge.id === 'pair-extraordinaire' && '👥'}
-                {badge.id === 'galaxy-brain' && '🧠'}
-                {!['pull-shark', 'quickdraw', 'yolo', 'pair-extraordinaire', 'galaxy-brain'].includes(badge.id) && '🏆'}
-              </div>
-              <div>
-                <h3 className="text-xl font-bold text-[#E6EDF3] font-heading">{badge.name}</h3>
-                <div className="text-xs text-[#8B949E] mt-1">{badge.difficulty} Difficulty • {badge.category}</div>
-              </div>
-              <div className="pt-3 border-t border-[#30363D] grid grid-cols-2 gap-2 text-xs">
-                <div className="p-2 rounded-lg bg-[#0D1117] border border-[#30363D]">
-                  <div className="text-[#8B949E] text-[10px]">Estimated Time</div>
-                  <div className="font-bold text-[#E6EDF3] mt-0.5 font-code">2–5 Mins</div>
+            {/* Copyable CLI Command (JetBrains Mono) */}
+            {spec.cliCommand && (
+              <div className="rounded-2xl bg-white/[0.03] border border-white/10 overflow-hidden">
+                <div className="px-4 sm:px-5 py-3 border-b border-white/10 flex flex-wrap items-center justify-between gap-2 bg-white/[0.02]">
+                  <span className="text-xs font-semibold text-muted-foreground">
+                    {spec.cliCaption || 'Manual CLI commands'}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => handleCopyCommand(spec.cliCommand || '')}
+                    className="min-h-[44px] px-3.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 text-xs font-bold text-primary inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+                  >
+                    {copiedCmd ? (
+                      <>
+                        <Check className="w-3.5 h-3.5" aria-hidden="true" />
+                        <span>Copied</span>
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="w-3.5 h-3.5" aria-hidden="true" />
+                        <span>Copy command</span>
+                      </>
+                    )}
+                  </button>
                 </div>
-                <div className="p-2 rounded-lg bg-[#0D1117] border border-[#30363D]">
-                  <div className="text-[#8B949E] text-[10px]">Verification</div>
-                  <div className="font-bold text-[#D7FF36] mt-0.5">Automated ✓</div>
-                </div>
+                <pre className="p-4 sm:p-5 overflow-x-auto text-sm font-code text-primary leading-relaxed whitespace-pre">
+                  <code>{spec.cliCommand}</code>
+                </pre>
               </div>
-            </div>
-          </div>
+            )}
 
-        </div>
-
-        {/* Content Section: Detailed Technical Documentation (800+ Words) */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 pt-12">
-          
-          {/* Main Article Body (8 Cols) */}
-          <div className="lg:col-span-8 space-y-10">
-            
-            {/* AI Quotable TL;DR Definition Box */}
-            <div className="p-5 rounded-2xl bg-[#161B22] border-l-4 border-l-[#D7FF36] border-[#30363D] space-y-2">
-              <div className="text-xs font-bold text-[#D7FF36] uppercase tracking-wider">
-                TL;DR Definition & Rule Summary
-              </div>
-              <p className="text-sm text-[#E6EDF3] leading-relaxed">
-                The GitHub <strong>{badge.name}</strong> achievement is awarded automatically by GitHub’s achievement indexing engine when an account satisfies verified git event criteria. {badge.howToGet} Draft pull requests, unmerged branches, and actions on private repositories without public contribution flags enabled will not qualify.
-              </p>
-            </div>
-
-            {/* Section 1: Exact Requirements */}
-            <div className="space-y-4">
-              <h2 className="text-xl sm:text-2xl font-bold font-heading text-[#E6EDF3]">
-                Exact Qualification Requirements
-              </h2>
-              <p className="text-sm text-[#8B949E] leading-relaxed">
-                GitHub does not announce an exact second-by-second webhook specification, but community reverse-engineering and empirical testing have locked down the exact qualification thresholds:
-              </p>
-              <ul className="space-y-2 text-sm text-[#8B949E]">
-                {badge.requirements.map((req, i) => (
-                  <li key={i} className="flex items-start gap-2.5 p-3 rounded-xl bg-[#161B22] border border-[#30363D]">
-                    <CheckCircle2 className="w-4 h-4 text-[#D7FF36] shrink-0 mt-0.5" />
-                    <span className="text-[#E6EDF3]">{req}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            {/* Section 2: Common Gotchas & Failure Modes */}
-            <div className="space-y-4">
-              <h2 className="text-xl sm:text-2xl font-bold font-heading text-amber-400">
-                Common Gotchas & Edge Cases to Avoid
-              </h2>
+            {/* Tier Breakdown (only if badge has tiers) */}
+            {badge.tiers && badge.tiers.length > 0 && (
               <div className="space-y-3">
-                {badge.gotchas.map((gotcha, i) => (
-                  <div key={i} className="p-4 rounded-xl bg-[#161B22] border border-amber-500/30 flex items-start gap-3">
-                    <AlertTriangle className="w-5 h-5 text-amber-400 shrink-0 mt-0.5" />
-                    <div className="text-xs sm:text-sm text-[#E6EDF3] leading-relaxed">
-                      {gotcha}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            {/* Section 3: Manual Terminal Recipes (CLI Execution) */}
-            <div className="space-y-4">
-              <h2 className="text-xl sm:text-2xl font-bold font-heading text-[#E6EDF3]">
-                Manual Terminal Recipe (Run it Yourself)
-              </h2>
-              <p className="text-sm text-[#8B949E]">
-                If you prefer not to connect your GitHub account via OAuth, you can execute the exact recipe manually using Git and the GitHub CLI (<code className="text-[#D7FF36]">gh</code>):
-              </p>
-
-              <div className="space-y-3">
-                {cliCommands.map((item, i) => (
-                  <div key={i} className="p-4 rounded-xl bg-[#161B22] border border-[#30363D] space-y-2 font-code">
-                    <div className="flex items-center justify-between text-xs text-[#8B949E]">
-                      <span className="font-bold text-[#E6EDF3] font-heading">{item.title}</span>
-                      <button
-                        type="button"
-                        onClick={() => handleCopyCode(item.cmd, i)}
-                        className="flex items-center gap-1 text-[11px] text-[#D7FF36] hover:underline cursor-pointer"
-                      >
-                        {copiedIndex === i ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
-                        <span>{copiedIndex === i ? 'Copied' : 'Copy'}</span>
-                      </button>
-                    </div>
-                    <div className="p-2.5 rounded-lg bg-[#0D1117] border border-[#30363D] text-[#D7FF36] text-xs overflow-x-auto whitespace-pre">
-                      $ {item.cmd}
-                    </div>
-                    <p className="text-[11px] text-[#8B949E] font-sans">{item.desc}</p>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            {/* Badge FAQ */}
-            <div className="space-y-3">
-              <h2 className="text-xl font-bold font-heading text-[#E6EDF3]">
-                Frequently Asked Questions
-              </h2>
-              <div className="space-y-2.5">
-                {[
-                  {
-                    q: `How long does ${badge.name} take to appear on GitHub?`,
-                    a: 'Running the steps takes ~2 minutes. GitHub updates your profile Achievements tab within a few hours to a few days.',
-                  },
-                  {
-                    q: 'Does this touch my main repositories?',
-                    a: 'No. Everything runs inside an isolated practice repository in your own account.',
-                  },
-                  {
-                    q: 'Can I earn this manually without connecting OAuth?',
-                    a: 'Yes — follow the exact Git and GitHub CLI commands listed above in your own terminal.',
-                  },
-                ].map((faq, idx) => (
-                  <div key={idx} className="p-4 rounded-xl bg-[#161B22] border border-[#30363D] space-y-1">
-                    <h3 className="text-sm font-bold text-[#E6EDF3] font-heading">{faq.q}</h3>
-                    <p className="text-xs text-[#8B949E] leading-relaxed">{faq.a}</p>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            {/* Author Attribution & Last Updated */}
-            <div className="p-5 rounded-2xl bg-[#161B22] border border-[#30363D] flex items-center gap-4">
-              <img
-                src="https://avatars.githubusercontent.com/u/104358488?v=4"
-                alt="Ayush Paul"
-                loading="lazy"
-                className="w-12 h-12 rounded-full border border-[#D7FF36]/40"
-              />
-              <div>
-                <div className="text-xs text-[#8B949E]">Written &amp; Verified by</div>
-                <div className="font-bold text-sm text-[#E6EDF3] font-heading">Ayush Paul</div>
-                <div className="text-[11px] text-[#8B949E] mt-0.5">
-                  Open Source Engineer · Last updated: December 2026
-                </div>
-              </div>
-            </div>
-
-          </div>
-
-          {/* Sidebar (4 Cols) */}
-          <div className="lg:col-span-4 space-y-6">
-            
-            {/* Quick Navigation to Other Badges */}
-            <div className="p-5 rounded-2xl bg-[#161B22] border border-[#30363D] space-y-3">
-              <h3 className="font-bold text-sm text-[#E6EDF3] font-heading uppercase tracking-wider">
-                All 5 Verified Guides
-              </h3>
-              <ul className="space-y-1.5 text-xs">
-                {GITHUB_BADGES.slice(0, 5).map((b) => (
-                  <li key={b.id}>
-                    <Link
-                      to={`/blueprints/gitglow/badges/${b.id}`}
-                      className={`p-2.5 rounded-xl flex items-center justify-between transition-colors ${
-                        b.id === badge.id
-                          ? 'bg-[#D7FF36]/10 text-[#D7FF36] border border-[#D7FF36]/30 font-bold'
-                          : 'hover:bg-[#0D1117] text-[#8B949E] hover:text-[#E6EDF3]'
-                      }`}
+                <h3 className="text-base font-bold font-heading text-foreground">
+                  Badge tiers
+                </h3>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  {badge.tiers.map((tier) => (
+                    <div
+                      key={tier.level}
+                      className="p-4 rounded-xl bg-white/[0.02] border border-white/10 flex items-center justify-between gap-3"
                     >
-                      <span>{b.name}</span>
-                      <ArrowRight className="w-3.5 h-3.5" />
-                    </Link>
-                  </li>
-                ))}
-              </ul>
+                      <span className="text-sm font-semibold text-foreground">
+                        {tier.level}
+                      </span>
+                      <span className="text-xs font-code text-muted-foreground">
+                        {tier.threshold}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+          </section>
+        ) : (
+          <section aria-labelledby="explanation-heading" className="space-y-6">
+            <h2
+              id="explanation-heading"
+              className="text-2xl font-bold font-heading text-foreground"
+            >
+              How {badge.name} works on GitHub
+            </h2>
+
+            <div className="space-y-4">
+              {(spec.explanationParagraphs || []).map((para, i) => (
+                <p
+                  key={i}
+                  className="text-base text-muted-foreground leading-relaxed"
+                >
+                  {para}
+                </p>
+              ))}
             </div>
 
-            {/* Trust Assurance Card */}
-            <div className="p-5 rounded-2xl bg-[#161B22] border border-[#30363D] space-y-3 text-xs text-[#8B949E]">
-              <div className="flex items-center gap-2 text-[#D7FF36] font-bold font-heading">
-                <ShieldCheck className="w-4 h-4" />
-                <span>Real Git Events</span>
+            {badge.requirements.length > 0 && (
+              <div className="p-5 sm:p-6 rounded-2xl bg-white/[0.03] border border-white/10 space-y-3">
+                <h3 className="text-base font-bold font-heading text-foreground">
+                  Official eligibility criteria
+                </h3>
+                <ul className="space-y-2.5 text-base text-muted-foreground leading-relaxed">
+                  {badge.requirements.map((req, idx) => (
+                    <li key={idx} className="flex items-start gap-2.5">
+                      <CheckCircle2
+                        className="w-4 h-4 text-muted-foreground shrink-0 mt-1.5"
+                        aria-hidden="true"
+                      />
+                      <span>{req}</span>
+                    </li>
+                  ))}
+                </ul>
               </div>
-              <p className="leading-relaxed">
-                GitGlow uses genuine git commits and PRs. It never fakes contribution graphs or stars.
-              </p>
-              <Link to="/blueprints/gitglow/how-it-works" className="text-[#D7FF36] hover:underline flex items-center gap-1">
-                <span>Read our Trust & Security page →</span>
+            )}
+
+            {badge.tiers && badge.tiers.length > 0 && (
+              <div className="space-y-3">
+                <h3 className="text-base font-bold font-heading text-foreground">
+                  Milestone tiers
+                </h3>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  {badge.tiers.map((tier) => (
+                    <div
+                      key={tier.level}
+                      className="p-4 rounded-xl bg-white/[0.02] border border-white/10 flex items-center justify-between gap-3"
+                    >
+                      <span className="text-sm font-semibold text-foreground">
+                        {tier.level}
+                      </span>
+                      <span className="text-xs font-code text-muted-foreground">
+                        {tier.threshold}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+          </section>
+        )}
+
+        {/* 6. CTA Block */}
+        <section aria-label="Next action" className="gitglow-glass-panel rounded-3xl p-6 sm:p-8 border border-white/10">
+          {isAchievable ? (
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-5">
+              <div className="space-y-1.5">
+                <h2 className="text-xl font-bold font-heading text-foreground">
+                  Ready to unlock {badge.name}?
+                </h2>
+                <p className="text-base text-muted-foreground leading-relaxed">
+                  Scan your GitHub profile and launch the guided workflow inside an isolated sandbox repo.
+                </p>
+              </div>
+              <Link
+                to={`${base}/engine?badge=${badge.id}`}
+                className="w-full sm:w-auto min-h-[44px] px-6 py-3 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground text-sm font-bold inline-flex items-center justify-center gap-2 shrink-0 transition-colors"
+              >
+                <Sparkles className="w-4 h-4" aria-hidden="true" />
+                <span>Claim on GitGlow</span>
+                <ArrowRight className="w-4 h-4" aria-hidden="true" />
               </Link>
             </div>
+          ) : (
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-5">
+              <div className="space-y-1.5">
+                <h2 className="text-xl font-bold font-heading text-foreground">
+                  Looking for badges you can earn today?
+                </h2>
+                <p className="text-base text-muted-foreground leading-relaxed">
+                  {badge.name} cannot be automated, but 5 official GitHub achievements are active right now.
+                </p>
+              </div>
+              <Link
+                to={`${base}/badges`}
+                className="w-full sm:w-auto min-h-[44px] px-5 py-3 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/15 text-foreground text-sm font-semibold inline-flex items-center justify-center gap-2 shrink-0 transition-colors"
+              >
+                <span>See the 5 badges you can claim on GitGlow</span>
+                <ArrowRight className="w-4 h-4 text-primary" aria-hidden="true" />
+              </Link>
+            </div>
+          )}
+        </section>
 
-          </div>
+        {/* 7. Common Issues & FAQ (4 questions, accordion) */}
+        <section aria-labelledby="badge-faq-heading" className="space-y-5">
+          <h2
+            id="badge-faq-heading"
+            className="text-2xl font-bold font-heading text-foreground"
+          >
+            Frequently asked questions
+          </h2>
 
+          <Card className="py-0 gap-0 rounded-2xl bg-transparent gitglow-glass-panel divide-y divide-white/10 overflow-hidden">
+            {spec.faqs.map((faq, index) => {
+              const isOpen = openFaqIdx === index;
+              return (
+                <div key={faq.q}>
+                  <button
+                    type="button"
+                    aria-expanded={isOpen}
+                    onClick={() => setOpenFaqIdx(isOpen ? null : index)}
+                    className="w-full px-5 py-4 min-h-[52px] text-left flex items-center justify-between gap-4 cursor-pointer hover:bg-white/[0.03] transition-colors"
+                  >
+                    <span className="font-semibold text-base text-foreground font-heading">
+                      {faq.q}
+                    </span>
+                    <span className="p-1.5 rounded-md bg-white/[0.05] text-muted-foreground shrink-0">
+                      {isOpen ? (
+                        <ChevronUp className="w-4 h-4" aria-hidden="true" />
+                      ) : (
+                        <ChevronDown className="w-4 h-4" aria-hidden="true" />
+                      )}
+                    </span>
+                  </button>
+                  {isOpen && (
+                    <div className="px-5 pb-5 pt-1 text-base text-muted-foreground leading-relaxed">
+                      {faq.a}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </Card>
+        </section>
+
+        {/* 8. Last Updated */}
+        <div className="text-xs text-muted-foreground border-t border-white/10 pt-6">
+          Last updated: December 9, 2026
         </div>
 
+        {/* 9. Related Badges (4 mini cards) */}
+        <section aria-labelledby="related-badges-heading" className="space-y-5 pt-2">
+          <div className="flex items-center justify-between gap-4">
+            <h2
+              id="related-badges-heading"
+              className="text-xl font-bold font-heading text-foreground"
+            >
+              Related GitHub badges
+            </h2>
+            <Link
+              to={`${base}/badges`}
+              className="min-h-[44px] inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline"
+            >
+              <span>All {ACHIEVABLE_BADGE_IDS.length} claimable badges</span>
+              <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+            </Link>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            {relatedBadges.map((rel) => {
+              const relAchievable = isAchievableBadgeId(rel.id);
+              return (
+                <Link
+                  key={rel.id}
+                  to={`${base}/badges/${rel.id}`}
+                  className="p-4 rounded-2xl bg-white/[0.03] hover:bg-white/[0.06] border border-white/10 hover:border-white/25 transition-colors grid grid-cols-[44px_1fr_auto] items-center gap-3.5 min-h-[76px]"
+                >
+                  <div className="w-11 h-11 rounded-xl bg-white/[0.04] border border-white/10 flex items-center justify-center p-1.5 shrink-0">
+                    <picture>
+                      <source type="image/webp" srcSet={`/images/badges/${rel.id}.webp`} />
+                      <img
+                        src={rel.image}
+                        alt={`${rel.name} GitHub badge`}
+                        className="w-8 h-8 object-contain"
+                        loading="lazy"
+                      />
+                    </picture>
+                  </div>
+                  <div className="min-w-0 space-y-0.5">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="text-sm font-bold font-heading text-foreground">
+                        {rel.name}
+                      </span>
+                      <span
+                        className={cn(
+                          'px-2 py-0.5 rounded-full text-[11px] font-medium border',
+                          relAchievable
+                            ? 'bg-primary/15 text-primary border-primary/25'
+                            : 'bg-white/[0.04] text-muted-foreground border-white/10'
+                        )}
+                      >
+                        {relAchievable ? 'Claimable' : 'Informational'}
+                      </span>
+                    </div>
+                    <p className="text-xs text-muted-foreground line-clamp-1">
+                      {rel.tagline}
+                    </p>
+                  </div>
+                  <ArrowRight className="w-4 h-4 text-muted-foreground shrink-0" aria-hidden="true" />
+                </Link>
+              );
+            })}
+          </div>
+        </section>
       </main>
 
-      {/* Footer */}
-      <GitGlowFooter
-        onScan={async (user) => {
-          setTargetUsername(user);
-          await runScan(user);
-          navigate(`/blueprints/gitglow?badge=${badge.id}`);
-        }}
-        isScanning={isScanning}
-      />
-
+      <GitGlowFooter onScan={() => {}} isScanning={false} />
     </div>
   );
 };
-export default GitGlowBadgeGuidePage;
