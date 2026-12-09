@@ -754,7 +754,7 @@ export const GitGlowLearnPage: React.FC = () => {
         </main>
       </div>
 
-      <GitGlowFooter onScan={() => {}} isScanning={false} />
+      <GitGlowFooter />
     </div>
   );
 };

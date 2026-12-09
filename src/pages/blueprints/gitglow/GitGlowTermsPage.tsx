@@ -98,7 +98,7 @@ export const GitGlowTermsPage: React.FC = () => {
         </section>
       </main>
 
-      <GitGlowFooter onScan={() => {}} isScanning={false} />
+      <GitGlowFooter />
     </div>
   );
 };

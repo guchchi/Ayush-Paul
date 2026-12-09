@@ -115,7 +115,7 @@ export const GitGlowPrivacyPage: React.FC = () => {
         </section>
       </main>
 
-      <GitGlowFooter onScan={() => {}} isScanning={false} />
+      <GitGlowFooter />
     </div>
   );
 };

@@ -1,16 +1,25 @@
-import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
+import React, { useRef, useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import { ArrowRight, ShieldCheck } from 'lucide-react';
 import { GitGlowLogo } from './GitGlowLogo';
 import { Card } from '../ui/card';
+import { useGitGlowStore } from '../../lib/gitglow/gitglow-store';
 
 interface GitGlowFooterProps {
-  onScan: (username: string) => void;
-  isScanning: boolean;
+  onScan?: (username: string) => void;
+  isScanning?: boolean;
   hideCta?: boolean;
 }
 
-export const GitGlowFooter: React.FC<GitGlowFooterProps> = ({ onScan, isScanning, hideCta = false }) => {
+export const GitGlowFooter: React.FC<GitGlowFooterProps> = ({
+  onScan,
+  isScanning: isScanningProp,
+  hideCta = false,
+}) => {
+  const navigate = useNavigate();
+  const inputRef = useRef<HTMLInputElement>(null);
+  const { setTargetUsername, runScan, isScanning: storeIsScanning } = useGitGlowStore();
+  const isScanning = isScanningProp ?? storeIsScanning;
   const [footerUsername, setFooterUsername] = useState('');
   const isGitGlowHost =
     typeof window !== 'undefined' &&
@@ -21,8 +30,23 @@ export const GitGlowFooter: React.FC<GitGlowFooterProps> = ({ onScan, isScanning
 
   const handleBottomScan = (e: React.FormEvent) => {
     e.preventDefault();
-    const cleaned = footerUsername.trim().replace(/^@/, '').replace(/^https?:\/\/(www\.)?github\.com\//i, '');
-    if (cleaned) onScan(cleaned);
+    const cleaned = footerUsername
+      .trim()
+      .replace(/^@/, '')
+      .replace(/^https?:\/\/(www\.)?github\.com\//i, '')
+      .split('/')[0]
+      .trim();
+    if (!cleaned) {
+      inputRef.current?.focus();
+      return;
+    }
+    if (onScan) {
+      onScan(cleaned);
+      return;
+    }
+    setTargetUsername(cleaned);
+    void runScan(cleaned);
+    navigate(`${homePath}#cabinet`);
   };
 
   return (
@@ -59,6 +83,7 @@ export const GitGlowFooter: React.FC<GitGlowFooterProps> = ({ onScan, isScanning
                 GitHub username or profile URL
               </label>
               <input
+                ref={inputRef}
                 id="footer-github-handle"
                 type="text"
                 value={footerUsername}

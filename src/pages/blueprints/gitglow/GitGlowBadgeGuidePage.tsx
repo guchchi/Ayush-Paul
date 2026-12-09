@@ -67,9 +67,9 @@ export const GitGlowBadgeGuidePage: React.FC = () => {
     },
   });
 
-  const handleCopyCommand = (cmd: string) => {
+  const handleCopyCommand = async (cmd: string) => {
     try {
-      navigator.clipboard?.writeText(cmd)?.catch(() => {});
+      await navigator.clipboard?.writeText(cmd);
     } catch {
       // Ignore restricted clipboard contexts
     }
@@ -479,7 +479,7 @@ export const GitGlowBadgeGuidePage: React.FC = () => {
         </section>
       </main>
 
-      <GitGlowFooter onScan={() => {}} isScanning={false} />
+      <GitGlowFooter />
     </div>
   );
 };

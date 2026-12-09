@@ -280,7 +280,7 @@ export const GitGlowBadgesIndexPage: React.FC = () => {
         </section>
       </main>
 
-      <GitGlowFooter onScan={() => {}} isScanning={false} />
+      <GitGlowFooter />
     </div>
   );
 };
