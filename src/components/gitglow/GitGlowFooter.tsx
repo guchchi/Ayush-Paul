@@ -96,12 +96,17 @@ export const GitGlowFooter: React.FC<GitGlowFooterProps> = ({ onScan, isScanning
             </p>
           </div>
 
-          {/* Column 1: Badges */}
+          {/* Column 1: Badges (SEO Guide Pages) */}
           <div className="flex flex-col gap-2.5">
             <h4 className="text-xs font-semibold uppercase tracking-wider text-foreground font-heading">
-              Achievements
+              Badges
             </h4>
             <ul className="flex flex-col gap-2 text-xs text-muted-foreground">
+              <li>
+                <Link to={`${base}/badges`} className="hover:text-primary transition-colors font-medium text-foreground/90">
+                  All Badges Directory
+                </Link>
+              </li>
               {[
                 { id: 'pull-shark', label: 'Pull Shark' },
                 { id: 'quickdraw', label: 'Quickdraw' },
@@ -111,7 +116,7 @@ export const GitGlowFooter: React.FC<GitGlowFooterProps> = ({ onScan, isScanning
               ].map((badge) => (
                 <li key={badge.id}>
                   <Link
-                    to={`${base}/engine?badge=${badge.id}`}
+                    to={`${base}/badges/${badge.id}`}
                     className="inline-flex items-center gap-2 hover:text-primary transition-colors"
                   >
                     <picture>
@@ -140,8 +145,9 @@ export const GitGlowFooter: React.FC<GitGlowFooterProps> = ({ onScan, isScanning
             </h4>
             <ul className="flex flex-col gap-2 text-xs text-muted-foreground">
               <li><Link to={homePath} className="hover:text-primary transition-colors">Home</Link></li>
-              <li><Link to={`${base}/engine`} className="hover:text-primary transition-colors">1-Click Engine</Link></li>
+              <li><Link to={`${base}/how-it-works`} className="hover:text-primary transition-colors">How It Works</Link></li>
               <li><Link to={`${base}/learn`} className="hover:text-primary transition-colors">Docs &amp; CLI</Link></li>
+              <li><Link to={`${base}/engine`} className="hover:text-primary transition-colors">1-Click Engine</Link></li>
               <li><Link to={`${base}/learn#permissions`} className="hover:text-primary transition-colors">Permissions &amp; Safety</Link></li>
               <li><a href={`${homePath}#faq`} className="hover:text-primary transition-colors">Common FAQs</a></li>
             </ul>
