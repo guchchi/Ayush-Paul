@@ -22,9 +22,10 @@ gitglowGithubProvider.addScope('read:user');
 // Removed allow_signup parameter to ensure clean standard OAuth flow
 
 /**
- * Connect GitHub account specifically for GitGlow missions
+ * Connect GitHub account specifically for GitGlow missions.
+ * Returns null if the user intentionally closed/cancelled the OAuth popup.
  */
-export async function connectGitHubForGitGlow(): Promise<GitGlowConnectedUser> {
+export async function connectGitHubForGitGlow(): Promise<GitGlowConnectedUser | null> {
   try {
     const result = await signInWithPopup(auth, gitglowGithubProvider);
     const credential = GithubAuthProvider.credentialFromResult(result);
@@ -61,13 +62,17 @@ export async function connectGitHubForGitGlow(): Promise<GitGlowConnectedUser> {
 
     return connectedUser;
   } catch (error: any) {
-    console.error('GitGlow GitHub Connect Error:', error);
-    if (error.code === 'auth/popup-closed-by-user') {
-      throw new Error('GitHub connection popup was closed before completion.');
-    } else if (error.code === 'auth/cancelled-popup-request') {
-      throw new Error('Connection request was cancelled.');
+    if (
+      error?.code === 'auth/popup-closed-by-user' ||
+      error?.code === 'auth/cancelled-popup-request'
+    ) {
+      return null;
     }
-    throw new Error(error.message || 'Failed to connect with GitHub.');
+    console.error('GitGlow GitHub Connect Error:', error);
+    if (error?.code === 'auth/popup-blocked') {
+      throw new Error('Your browser blocked the GitHub sign-in popup. Please allow popups for this site and try again.');
+    }
+    throw new Error(error?.message || 'Failed to connect with GitHub.');
   }
 }
 

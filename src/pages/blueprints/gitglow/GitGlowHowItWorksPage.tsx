@@ -40,6 +40,7 @@ export const GitGlowHowItWorksPage: React.FC = () => {
         onConnectGitHub={async () => {
           try {
             const user = await connectGitHubForGitGlow();
+            if (!user) return;
             setConnectedUser(user);
           } catch (e: any) {
             alert(e.message);

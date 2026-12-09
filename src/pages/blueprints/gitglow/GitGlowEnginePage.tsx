@@ -154,6 +154,7 @@ export const GitGlowEnginePage: React.FC = () => {
     setIsConnectingGitHub(true);
     try {
       const user = await connectGitHubForGitGlow();
+      if (!user) return;
       setConnectedUser(user);
     } catch (err: any) {
       console.error('[GitGlow Auth Error]', err);
@@ -174,6 +175,7 @@ export const GitGlowEnginePage: React.FC = () => {
       await disconnectGitGlowSession();
       logoutGitHub();
       const user = await connectGitHubForGitGlow();
+      if (!user) return;
       setConnectedUser(user);
     } catch (err: any) {
       console.error('[GitGlow Auth Error]', err);

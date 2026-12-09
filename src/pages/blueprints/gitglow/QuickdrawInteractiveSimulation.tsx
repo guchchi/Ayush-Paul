@@ -131,6 +131,7 @@ export const QuickdrawInteractiveSimulation: React.FC<QuickdrawInteractiveSimula
     setAuthError(null);
     try {
       const user = await connectGitHubForGitGlow();
+      if (!user) return;
       setConnectedUser(user);
       setLogs((prev) => [
         ...prev,

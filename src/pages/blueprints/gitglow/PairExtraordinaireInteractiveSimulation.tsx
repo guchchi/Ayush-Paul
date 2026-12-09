@@ -214,6 +214,7 @@ export const PairExtraordinaireInteractiveSimulation: React.FC<PairExtraordinair
     setAuthError(null);
     try {
       const user = await connectGitHubForGitGlow();
+      if (!user) return;
       setConnectedUser(user);
       setLogs((prev) => [
         ...prev,

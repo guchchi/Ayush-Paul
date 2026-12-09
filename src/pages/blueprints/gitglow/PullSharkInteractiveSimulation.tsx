@@ -94,6 +94,7 @@ export const PullSharkInteractiveSimulation: React.FC<PullSharkInteractiveSimula
     setAuthError(null);
     try {
       const user = await connectGitHubForGitGlow();
+      if (!user) return;
       setConnectedUser(user);
       setLogs((prev) => [
         ...prev,

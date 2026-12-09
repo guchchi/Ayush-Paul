@@ -120,6 +120,7 @@ export const GalaxyBrainInteractiveSimulation: React.FC<GalaxyBrainInteractiveSi
     setAuthError(null);
     try {
       const user = await connectGitHubForGitGlow();
+      if (!user) return;
       setConnectedUser(user);
       setLogs((prev) => [
         ...prev,

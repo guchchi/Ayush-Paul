@@ -217,6 +217,7 @@ export const GitGlowHomePage: React.FC = () => {
   const handleConnectGitHub = useCallback(async (redirectBadgeId?: unknown) => {
     try {
       const user = await connectGitHubForGitGlow();
+      if (!user) return;
       setConnectedUser(user);
       if (user?.githubUsername) {
         setTargetUsername(user.githubUsername);
