@@ -4,7 +4,7 @@ import {
   CheckCircle2,
   XCircle,
   ExternalLink,
-  ChevronRight,
+  ArrowLeft,
   ArrowRight,
   Bot,
   Clock,
@@ -74,38 +74,17 @@ export const GitGlowHowItWorksPage: React.FC = () => {
   const learnPath = isGitGlowHost ? '/learn' : '/blueprints/gitglow/learn';
 
   return (
-    <div className="gitglow-theme min-h-screen bg-background text-foreground selection:bg-primary selection:text-primary-foreground overflow-x-hidden font-sans pt-20 sm:pt-24">
-      {/* Breadcrumb */}
-      <nav
-        aria-label="Breadcrumb"
-        className="border-b border-white/10 bg-white/[0.02]"
-      >
-        <div className="max-w-3xl mx-auto px-4 sm:px-6 min-h-[44px] flex items-center gap-2 text-sm text-muted-foreground">
-          {!isGitGlowHost && (
-            <>
-              <Link
-                to="/blueprints"
-                className="min-h-[44px] inline-flex items-center hover:text-foreground transition-colors"
-              >
-                Blueprints
-              </Link>
-              <ChevronRight className="w-4 h-4 shrink-0" />
-            </>
-          )}
+    <div className="gitglow-theme min-h-screen bg-background text-foreground selection:bg-primary selection:text-primary-foreground overflow-x-hidden font-sans">
+      <main className="max-w-3xl mx-auto px-4 sm:px-6 pt-28 pb-16 space-y-10">
+        {/* 1. Back link + H1 + short intro (2-3 lines) */}
+        <header className="space-y-4">
           <Link
             to={homePath}
-            className="min-h-[44px] inline-flex items-center hover:text-foreground transition-colors"
+            className="min-h-[44px] self-start inline-flex items-center gap-1.5 text-xs font-semibold text-muted-foreground hover:text-primary transition-colors"
           >
-            GitGlow
+            <ArrowLeft size={14} />
+            <span>Back to GitGlow</span>
           </Link>
-          <ChevronRight className="w-4 h-4 shrink-0" />
-          <span className="text-primary font-medium">How It Works</span>
-        </div>
-      </nav>
-
-      <main className="max-w-3xl mx-auto px-4 sm:px-6 py-10 sm:py-14 space-y-10">
-        {/* 1. H1 + short intro (2-3 lines) */}
-        <header className="space-y-4">
           <h1 className="text-3xl sm:text-4xl font-bold font-heading text-foreground tracking-tight leading-[1.15]">
             How GitGlow Works
           </h1>
