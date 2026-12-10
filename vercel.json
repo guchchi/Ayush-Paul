@@ -94,12 +94,32 @@
     { "source": "/api/gitglow/bot/process-pending", "destination": "/api/gitglow/bot?action=process-pending" },
     {
       "source": "/:path+",
-      "has": [{ "type": "host", "value": "(www\\.)?(ayushpaul\\.in|ayushpaul\\.vercel\\.app)" }],
+      "has": [{ "type": "host", "value": "ayushpaul.in" }],
+      "destination": "/_ayushpaul/:path+.html"
+    },
+    {
+      "source": "/:path+",
+      "has": [{ "type": "host", "value": "www.ayushpaul.in" }],
+      "destination": "/_ayushpaul/:path+.html"
+    },
+    {
+      "source": "/:path+",
+      "has": [{ "type": "host", "value": "ayushpaul.vercel.app" }],
       "destination": "/_ayushpaul/:path+.html"
     },
     {
       "source": "/((?!api/|assets/).*)",
-      "has": [{ "type": "host", "value": "(www\\.)?(ayushpaul\\.in|ayushpaul\\.vercel\\.app)" }],
+      "has": [{ "type": "host", "value": "ayushpaul.in" }],
+      "destination": "/index.html"
+    },
+    {
+      "source": "/((?!api/|assets/).*)",
+      "has": [{ "type": "host", "value": "www.ayushpaul.in" }],
+      "destination": "/index.html"
+    },
+    {
+      "source": "/((?!api/|assets/).*)",
+      "has": [{ "type": "host", "value": "ayushpaul.vercel.app" }],
       "destination": "/index.html"
     }
   ],
