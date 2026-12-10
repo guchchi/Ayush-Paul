@@ -1,36 +1,43 @@
-# GitGlow (https://gitglow.in)
+# GitGlow
 
 > GitGlow helps students claim GitHub achievement badges. It scans any public GitHub profile for free and provides guided, real-action claims for 5 badges, plus documentation for manual steps.
 
-Last updated: 2026-12-09
+Canonical domain: `https://gitglow.in` | Cost: 100% Free | Last updated: `2026-12-10`
 
-## Core Facts & Links
-- **Website:** https://gitglow.in
-- **Cost:** 100% Free
-- **Badges Directory:** https://gitglow.in/badges
-- **How It Works (Architecture & Safety):** https://gitglow.in/how-it-works
-- **Docs & CLI Reference:** https://gitglow.in/learn
-- **Privacy Policy:** https://gitglow.in/privacy
-- **Terms of Service:** https://gitglow.in/terms
-- **Support Email:** support@gitglow.in
+All guided workflows execute standard Git and GitHub REST/GraphQL API events inside an isolated public sandbox repository on the user's own GitHub account (or can be executed manually with local `git` and `gh` CLI commands without OAuth).
 
-## 5 Claimable GitHub Badges (CLI + Optional Sandbox Workflows)
-1. **Quickdraw** (https://gitglow.in/badges/quickdraw) — Open an issue or pull request in a public repository and close it within 5 minutes. Single-tier badge (Difficulty: Very Easy).
-2. **Pull Shark** (https://gitglow.in/badges/pull-shark) — Merge 2+ pull requests into the default branch of public repositories. Tiers: Default (2), Bronze x2 (16), Silver x3 (128), Gold x4 (1,024).
-3. **YOLO** (https://gitglow.in/badges/yolo) — Merge a pull request into a public repository's default branch without code review approval. Single-tier badge.
-4. **Pair Extraordinaire** (https://gitglow.in/badges/pair-extraordinaire) — Merge a pull request containing at least one commit with a valid `Co-authored-by: Name <ID+username@users.noreply.github.com>` trailer. Tiers: Default (1), Bronze x2 (10), Silver x3 (24), Gold x4 (48). Supports partner bot or Friend / 2nd-Account flow.
-5. **Galaxy Brain** (https://gitglow.in/badges/galaxy-brain) — Have 2+ replies marked as Accepted Answers inside Q&A GitHub Discussions. Tiers: Default (2), Bronze x2 (8), Silver x3 (16), Gold x4 (32).
+## Core Pages
 
-## 5 Informational GitHub Badges (Cannot Be Claimed via GitGlow)
-- **Starstruck** (https://gitglow.in/badges/starstruck) — Own a single public repository with 16+ genuine community stars. Tiers: Default (16), Bronze x2 (128), Silver x3 (512), Gold x4 (4,096).
-- **Public Sponsor** (https://gitglow.in/badges/public-sponsor) — Publicly sponsor an open-source contributor or organization via GitHub Sponsors ($1+).
-- **Heart On Your Sleeve** (https://gitglow.in/badges/heart-on-your-sleeve) — Limited GitHub beta rollout badge tied to heart emoji reactions; availability is controlled by GitHub.
-- **Open Sourcerer** (https://gitglow.in/badges/open-sourcerer) — Limited beta badge for merged PRs across multiple external public open-source repositories; availability is controlled by GitHub.
-- **Arctic Code Vault Contributor** (https://gitglow.in/badges/arctic-code-vault) — Retired historic badge from GitHub's February 2, 2020 Arctic World Archive snapshot. Permanently closed to new contributions.
+- [GitGlow Home & Profile Scanner](https://gitglow.in/): Scan any public GitHub username to check earned vs. missing GitHub profile achievements.
+- [All GitHub Badges Directory](https://gitglow.in/badges): Overview of all 5 achievable and 5 informational/legacy GitHub profile badges.
+- [How It Works — Architecture & Safety](https://gitglow.in/how-it-works): Explanation of OAuth permissions, sandbox repository isolation, cooldowns, and Friend Mode fallback.
+- [Documentation & CLI Reference](https://gitglow.in/learn): Manual `git` and `gh` CLI recipes for every achievable badge, OAuth scope breakdown, and troubleshooting FAQ.
+- [XML Sitemap](https://gitglow.in/sitemap.xml): Machine-readable index of all canonical public pages on `gitglow.in`.
 
-## Direct Answers (Safety, OAuth & Timing)
-- **How long until a badge appears on my profile?** GitHub's achievement indexer processes public git events asynchronously in batches; badges typically appear within a few hours to 24–72 hours. Keep the sandbox repo public until indexed.
-- **Can I earn badges without logging in to GitGlow?** Yes. Every badge guide and https://gitglow.in/learn provides manual `git` and GitHub CLI (`gh`) commands that require zero OAuth login.
-- **What OAuth permissions does GitGlow request and why?** GitHub OAuth only offers full `repo` scope (no single-repository option), alongside `read:user`. GitGlow's code creates and touches only one isolated sandbox repository on your account and never reads or modifies your other repositories. Access can be revoked anytime at https://github.com/settings/applications.
-- **Is GitGlow allowed by GitHub?** All workflows trigger real, standard Git/GitHub API events on your own account with built-in cooldowns and rate limits to align with GitHub's Acceptable Use Policies.
-- **What GitGlow does NOT do:** GitGlow never generates fake contribution graphs, fake commits, or automated stars, and cannot claim informational, paid, beta-gated, or retired badges.
+## Claimable GitHub Badge Guides
+
+- [Quickdraw Guide](https://gitglow.in/badges/quickdraw): Open an issue or pull request in a public repository and close it within 5 minutes (Single tier, Difficulty: Very Easy).
+- [Pull Shark Guide](https://gitglow.in/badges/pull-shark): Merge pull requests into a public repository's default branch. Tiers: Default (2), Bronze x2 (16), Silver x3 (128), Gold x4 (1,024).
+- [YOLO Guide](https://gitglow.in/badges/yolo): Merge a pull request into a repository's default branch without code review approval (Single tier, Difficulty: Easy).
+- [Pair Extraordinaire Guide](https://gitglow.in/badges/pair-extraordinaire): Merge a pull request containing a commit with a valid `Co-authored-by` trailer (verified collaborator email or `ID+username@users.noreply.github.com`). Tiers: Default (1), Bronze x2 (10), Silver x3 (24), Gold x4 (48). Supports companion bot or Friend / 2nd-Account flow.
+- [Galaxy Brain Guide](https://gitglow.in/badges/galaxy-brain): Earn Accepted Answers inside Q&A GitHub Discussions. Tiers: Default (2), Bronze x2 (8), Silver x3 (16), Gold x4 (32).
+
+## Informational & Legacy Badge Guides
+
+- [Starstruck Guide](https://gitglow.in/badges/starstruck): Own a single public repository reaching community star milestones (Default: 16, Bronze x2: 128, Silver x3: 512, Gold x4: 4,096). Not claimable via GitGlow automation.
+- [Public Sponsor Guide](https://gitglow.in/badges/public-sponsor): Publicly sponsor an open-source contributor or organization through GitHub Sponsors ($1+). Not claimable via GitGlow automation.
+- [Heart On Your Sleeve Guide](https://gitglow.in/badges/heart-on-your-sleeve): Limited beta achievement tied to heart emoji reactions on GitHub; availability controlled by GitHub.
+- [Open Sourcerer Guide](https://gitglow.in/badges/open-sourcerer): Limited beta achievement for merged pull requests across multiple external public repositories; availability controlled by GitHub.
+- [Arctic Code Vault Contributor Guide](https://gitglow.in/badges/arctic-code-vault): Retired historic badge from GitHub's February 2, 2020 Arctic World Archive snapshot. Permanently closed to new contributions.
+
+## Safety, OAuth & Timing Facts
+
+- **Profile Indexing Delay:** GitHub processes public achievement events asynchronously in batch queues; badges typically appear on a profile within a few hours to 24-72 hours as long as the sandbox repository stays public.
+- **No-Login CLI Option:** Every badge guide and the [Documentation page](https://gitglow.in/learn) include standalone `git` and GitHub CLI (`gh`) commands requiring no GitGlow OAuth login.
+- **OAuth Scope Details:** GitHub OAuth requires the `repo` scope alongside `read:user` because GitHub does not offer a single-repository OAuth scope; GitGlow's client/API code operates only inside the user's isolated sandbox repository (`dev-sandbox-*`) and can be revoked anytime via GitHub Application Settings.
+- **Non-Goals:** GitGlow does not generate fake contribution graphs, fake commits, or automated stars, and does not bypass GitHub Sponsors payments or retired archive rules.
+
+## Optional
+
+- [Privacy Policy](https://gitglow.in/privacy): Data handling for GitHub OAuth sessions, public scans, Pair Extraordinaire attribution, and deletion requests (`support@gitglow.in`).
+- [Terms of Service](https://gitglow.in/terms): Usage rules, GitHub Acceptable Use Policies alignment, and contact details (`support@gitglow.in`).

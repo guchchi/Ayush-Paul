@@ -106,18 +106,27 @@ import { BetaFeedbackButton } from "./components/ui/BetaFeedbackButton";
 const CookieConsent = lazy(() => import("./components/ui/CookieConsent").then(m => ({ default: m.CookieConsent })));
 
 import { getFirebaseStatus } from "./config/firebase-config";
+import { useIsGitGlowHost } from "./contexts/SEOContext";
 
 const RedirectWithSlug = () => {
   const { slug } = useParams();
   return <Navigate to={`/blueprints/${slug}`} replace />;
 };
 
+const RedirectPreserveSearch = ({ to }: { to: string }) => {
+  const { search, hash } = useLocation();
+  return <Navigate to={`${to}${search}${hash}`} replace />;
+};
+
+const RedirectGitGlowBadge = () => {
+  const { badgeId } = useParams<{ badgeId: string }>();
+  const { search, hash } = useLocation();
+  return <Navigate to={`/badges/${badgeId}${search}${hash}`} replace />;
+};
+
 export default function App() {
   const location = useLocation();
-  const isGitGlowHost =
-    typeof window !== 'undefined' &&
-    (window.location.hostname === 'gitglow.in' ||
-      window.location.hostname === 'www.gitglow.in');
+  const isGitGlowHost = useIsGitGlowHost();
   const isGitGlowRoute = isGitGlowHost || location.pathname.startsWith('/blueprints/gitglow');
   const [showConfigWarning, setShowConfigWarning] = useState(true);
   const [isIdle, setIsIdle] = useState(false);
@@ -184,9 +193,7 @@ export default function App() {
           )}
           
           <Suspense fallback={isGitGlowRoute ? <GitGlowPageSkeleton /> : <PageLoading />}>
-            {typeof window !== 'undefined' &&
-            (window.location.hostname === 'gitglow.in' ||
-              window.location.hostname === 'www.gitglow.in') ? (
+            {isGitGlowHost ? (
               <Routes>
                 <Route path="/" element={wrapInLayout(<GitGlowHomePage />)} />
                 <Route path="/learn" element={wrapInLayout(<GitGlowLearnPage />)} />
@@ -196,11 +203,14 @@ export default function App() {
                 <Route path="/how-it-works" element={wrapInLayout(<GitGlowHowItWorksPage />)} />
                 <Route path="/privacy" element={wrapInLayout(<GitGlowPrivacyPage />)} />
                 <Route path="/terms" element={wrapInLayout(<GitGlowTermsPage />)} />
-                <Route path="/blueprints/gitglow" element={<Navigate to="/" replace />} />
-                <Route path="/blueprints/gitglow/learn" element={wrapInLayout(<GitGlowLearnPage />)} />
-                <Route path="/blueprints/gitglow/engine" element={<GitGlowEnginePage />} />
-                <Route path="/blueprints/gitglow/badges" element={wrapInLayout(<GitGlowBadgesIndexPage />)} />
-                <Route path="/blueprints/gitglow/badges/:badgeId" element={wrapInLayout(<GitGlowBadgeGuidePage />)} />
+                <Route path="/blueprints/gitglow" element={<RedirectPreserveSearch to="/" />} />
+                <Route path="/blueprints/gitglow/learn" element={<RedirectPreserveSearch to="/learn" />} />
+                <Route path="/blueprints/gitglow/engine" element={<RedirectPreserveSearch to="/engine" />} />
+                <Route path="/blueprints/gitglow/badges" element={<RedirectPreserveSearch to="/badges" />} />
+                <Route path="/blueprints/gitglow/badges/:badgeId" element={<RedirectGitGlowBadge />} />
+                <Route path="/blueprints/gitglow/how-it-works" element={<RedirectPreserveSearch to="/how-it-works" />} />
+                <Route path="/blueprints/gitglow/privacy" element={<RedirectPreserveSearch to="/privacy" />} />
+                <Route path="/blueprints/gitglow/terms" element={<RedirectPreserveSearch to="/terms" />} />
                 <Route path="*" element={<NotFoundPage />} />
               </Routes>
             ) : (

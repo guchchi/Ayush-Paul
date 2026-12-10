@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { ArrowRight, ShieldCheck } from 'lucide-react';
 import { GitGlowLogo } from './GitGlowLogo';
 import { Card } from '../ui/card';
+import { useIsGitGlowHost } from '../../contexts/SEOContext';
 import { useGitGlowStore } from '../../lib/gitglow/gitglow-store';
 
 interface GitGlowFooterProps {
@@ -21,10 +22,7 @@ export const GitGlowFooter: React.FC<GitGlowFooterProps> = ({
   const { setTargetUsername, runScan, isScanning: storeIsScanning } = useGitGlowStore();
   const isScanning = isScanningProp ?? storeIsScanning;
   const [footerUsername, setFooterUsername] = useState('');
-  const isGitGlowHost =
-    typeof window !== 'undefined' &&
-    (window.location.hostname === 'gitglow.in' ||
-      window.location.hostname === 'www.gitglow.in');
+  const isGitGlowHost = useIsGitGlowHost();
   const base = isGitGlowHost ? '' : '/blueprints/gitglow';
   const homePath = isGitGlowHost ? '/' : '/blueprints/gitglow';
 

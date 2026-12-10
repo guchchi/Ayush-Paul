@@ -31,6 +31,78 @@
       "permanent": true
     },
     {
+      "source": "/blueprints/gitglow",
+      "has": [{ "type": "host", "value": "gitglow.in" }],
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/blueprints/gitglow/learn",
+      "has": [{ "type": "host", "value": "gitglow.in" }],
+      "destination": "/learn",
+      "permanent": true
+    },
+    {
+      "source": "/blueprints/gitglow/badges",
+      "has": [{ "type": "host", "value": "gitglow.in" }],
+      "destination": "/badges",
+      "permanent": true
+    },
+    {
+      "source": "/blueprints/gitglow/badges/:badgeId",
+      "has": [{ "type": "host", "value": "gitglow.in" }],
+      "destination": "/badges/:badgeId",
+      "permanent": true
+    },
+    {
+      "source": "/blueprints/gitglow/how-it-works",
+      "has": [{ "type": "host", "value": "gitglow.in" }],
+      "destination": "/how-it-works",
+      "permanent": true
+    },
+    {
+      "source": "/blueprints/gitglow/privacy",
+      "has": [{ "type": "host", "value": "gitglow.in" }],
+      "destination": "/privacy",
+      "permanent": true
+    },
+    {
+      "source": "/blueprints/gitglow/terms",
+      "has": [{ "type": "host", "value": "gitglow.in" }],
+      "destination": "/terms",
+      "permanent": true
+    },
+    {
+      "source": "/blueprints/gitglow/engine",
+      "has": [{ "type": "host", "value": "gitglow.in" }],
+      "destination": "/engine",
+      "permanent": true
+    },
+    {
+      "source": "/blueprints/gitglow",
+      "has": [{ "type": "host", "value": "www.gitglow.in" }],
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/blueprints/gitglow/learn",
+      "has": [{ "type": "host", "value": "www.gitglow.in" }],
+      "destination": "/learn",
+      "permanent": true
+    },
+    {
+      "source": "/blueprints/gitglow/badges",
+      "has": [{ "type": "host", "value": "www.gitglow.in" }],
+      "destination": "/badges",
+      "permanent": true
+    },
+    {
+      "source": "/blueprints/gitglow/badges/:badgeId",
+      "has": [{ "type": "host", "value": "www.gitglow.in" }],
+      "destination": "/badges/:badgeId",
+      "permanent": true
+    },
+    {
       "source": "/:path*",
       "has": [{ "type": "host", "value": "thepaulx.in" }],
       "destination": "https://ayushpaul.in/:path*",
@@ -92,9 +164,55 @@
     { "source": "/api/gitglow/bot/create-galaxy-discussion", "destination": "/api/gitglow/bot?action=create-galaxy-discussion" },
     { "source": "/api/gitglow/bot/mark-galaxy-answer", "destination": "/api/gitglow/bot?action=mark-galaxy-answer" },
     { "source": "/api/gitglow/bot/process-pending", "destination": "/api/gitglow/bot?action=process-pending" },
-    { "source": "/((?!api/|assets/).*)", "destination": "/index.html" }
+    {
+      "source": "/",
+      "has": [{ "type": "host", "value": "gitglow.in" }],
+      "destination": "/home-gitglow.html"
+    },
+    {
+      "source": "/",
+      "has": [{ "type": "host", "value": "www.gitglow.in" }],
+      "destination": "/home-gitglow.html"
+    },
+    {
+      "source": "/",
+      "missing": [{ "type": "host", "value": "^(gitglow\\.in|www\\.gitglow\\.in)$" }],
+      "destination": "/home-portfolio.html"
+    },
+    {
+      "source": "/((?!api/|assets/).*)",
+      "missing": [{ "type": "host", "value": "^(gitglow\\.in|www\\.gitglow\\.in)$" }],
+      "destination": "/home-portfolio.html"
+    }
   ],
   "headers": [
+    {
+      "source": "/engine",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow, noarchive"
+        }
+      ]
+    },
+    {
+      "source": "/blueprints/gitglow/engine",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow, noarchive"
+        }
+      ]
+    },
+    {
+      "source": "/admin",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow, noarchive"
+        }
+      ]
+    },
     {
       "source": "/(.*)",
       "headers": [

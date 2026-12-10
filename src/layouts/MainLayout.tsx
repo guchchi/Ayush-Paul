@@ -1,5 +1,6 @@
 import React, { useEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
+import { useIsGitGlowHost } from '../contexts/SEOContext';
 import { motion, AnimatePresence } from 'motion/react';
 import { Navbar } from './Navbar';
 import { Footer } from './Footer';
@@ -60,10 +61,7 @@ export const MainLayout = ({ children }: MainLayoutProps) => {
     return () => document.removeEventListener('click', handleGlobalClick, true);
   }, [navigate, location.pathname]);
 
-  const isGitGlowHost =
-    typeof window !== 'undefined' &&
-    (window.location.hostname === 'gitglow.in' ||
-      window.location.hostname === 'www.gitglow.in');
+  const isGitGlowHost = useIsGitGlowHost();
   const isGitGlowPage = isGitGlowHost || location.pathname.startsWith('/blueprints/gitglow');
 
   return (

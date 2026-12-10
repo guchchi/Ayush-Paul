@@ -2,6 +2,7 @@ import React, { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { GitGlowLogo } from './GitGlowLogo';
 import { OAuthConnectPopover } from './OAuthConnectPopover';
+import { useIsGitGlowHost } from '../../contexts/SEOContext';
 import { Github, Menu, X, ArrowRight, User } from 'lucide-react';
 
 interface GitGlowNavbarProps {
@@ -19,10 +20,7 @@ export const GitGlowNavbar: React.FC<GitGlowNavbarProps> = ({
   const desktopConnectRef = useRef<HTMLDivElement>(null);
   const mobileConnectRef = useRef<HTMLDivElement>(null);
 
-  const isGitGlowHost =
-    typeof window !== 'undefined' &&
-    (window.location.hostname === 'gitglow.in' ||
-      window.location.hostname === 'www.gitglow.in');
+  const isGitGlowHost = useIsGitGlowHost();
   const base = isGitGlowHost ? '' : '/blueprints/gitglow';
   const homePath = isGitGlowHost ? '/' : '/blueprints/gitglow';
 

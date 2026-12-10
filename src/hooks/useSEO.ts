@@ -1,6 +1,6 @@
 import { useEffect, useContext } from 'react';
 import { defaultSEO } from '../config/seo';
-import { getCanonicalUrl } from '../lib/domain';
+import { DOMAINS, getCanonicalUrl, isPrimaryDomain } from '../lib/domain';
 import { SEOContext } from '../contexts/SEOContext';
 
 interface SEOProps {
@@ -48,19 +48,28 @@ export const useSEO = ({
     setMetaTag('name', 'description', description);
     setMetaTag('name', 'keywords', keywords);
 
+    const isGitGlowSite = isPrimaryDomain();
+    const resolvedBaseUrl = isGitGlowSite ? DOMAINS.PRIMARY : DOMAINS.LEGACY;
+    const resolveForHost = (targetUrl: string) => {
+      if (targetUrl.startsWith('http')) return targetUrl;
+      const cleanPath = targetUrl.startsWith('/') ? targetUrl : `/${targetUrl}`;
+      return `${resolvedBaseUrl}${cleanPath}`;
+    };
+
     // 3. Open Graph Tags
     setMetaTag('property', 'og:title', title);
     setMetaTag('property', 'og:description', description);
-    setMetaTag('property', 'og:image', image.startsWith('http') ? image : getCanonicalUrl(image));
-    setMetaTag('property', 'og:url', url.startsWith('http') ? url : getCanonicalUrl(url));
+    setMetaTag('property', 'og:image', resolveForHost(image));
+    setMetaTag('property', 'og:url', resolveForHost(url));
     setMetaTag('property', 'og:type', 'website');
-    setMetaTag('property', 'og:site_name', defaultSEO.siteName);
+    setMetaTag('property', 'og:site_name', isGitGlowSite ? 'GitGlow' : defaultSEO.siteName);
 
     // 4. Twitter Card Tags
     setMetaTag('name', 'twitter:card', 'summary_large_image');
+    setMetaTag('name', 'twitter:url', resolveForHost(url));
     setMetaTag('name', 'twitter:title', title);
     setMetaTag('name', 'twitter:description', description);
-    setMetaTag('name', 'twitter:image', image.startsWith('http') ? image : getCanonicalUrl(image));
+    setMetaTag('name', 'twitter:image', resolveForHost(image));
 
     // 5. Canonical URL
     let canonical = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
@@ -69,7 +78,7 @@ export const useSEO = ({
       canonical.setAttribute('rel', 'canonical');
       document.head.appendChild(canonical);
     }
-    canonical.setAttribute('href', url.startsWith('http') ? url : getCanonicalUrl(url));
+    canonical.setAttribute('href', resolveForHost(url));
 
     // 6. Robots / Indexing
     if (noindex) {
@@ -87,45 +96,66 @@ export const useSEO = ({
       document.head.appendChild(scriptEntry);
     }
 
-    const baseUrl = getCanonicalUrl();
-    const currentUrl = url.startsWith('http') ? url : getCanonicalUrl(url);
+    const baseUrl = resolvedBaseUrl;
+    const currentUrl = resolveForHost(url);
 
-    const organizationSchema = {
-      "@type": "Organization",
-      "@id": `${baseUrl}/#organization`,
-      "name": "PaulX",
-      "url": baseUrl,
-      "logo": {
-        "@type": "ImageObject",
-        "url": `${baseUrl}/og-image.png`
-      },
-      "sameAs": [
-        "https://github.com/guchchi",
-        "https://www.linkedin.com/in/paulayush/",
-        "https://www.youtube.com/@ALX-17",
-        "https://www.fiverr.com/ayushpaulx",
-        "https://www.instagram.com/ayushpaul_/",
-        "https://twitter.com/ayushpaul_"
-      ]
-    };
+    const organizationSchema = isGitGlowSite
+      ? {
+          "@type": "Organization",
+          "@id": `${baseUrl}/#organization`,
+          "name": "GitGlow",
+          "url": baseUrl,
+          "logo": {
+            "@type": "ImageObject",
+            "url": `${baseUrl}/images/gitglow/og-gitglow.png`
+          }
+        }
+      : {
+          "@type": "Organization",
+          "@id": `${baseUrl}/#organization`,
+          "name": "PaulX",
+          "url": baseUrl,
+          "logo": {
+            "@type": "ImageObject",
+            "url": `${baseUrl}/og-image.png`
+          },
+          "sameAs": [
+            "https://github.com/guchchi",
+            "https://www.linkedin.com/in/paulayush/",
+            "https://www.youtube.com/@ALX-17",
+            "https://www.fiverr.com/ayushpaulx",
+            "https://www.instagram.com/ayushpaul_/",
+            "https://twitter.com/ayushpaul_"
+          ]
+        };
 
-    const websiteSchema = {
-      "@type": "WebSite",
-      "@id": `${baseUrl}/#website`,
-      "url": baseUrl,
-      "name": "PaulX",
-      "publisher": {
-        "@id": `${baseUrl}/#organization`
-      },
-      "potentialAction": {
-        "@type": "SearchAction",
-        "target": {
-          "@type": "EntryPoint",
-          "urlTemplate": `${baseUrl}/blog?q={search_term_string}`
-        },
-        "query-input": "required name=search_term_string"
-      }
-    };
+    const websiteSchema = isGitGlowSite
+      ? {
+          "@type": "WebSite",
+          "@id": `${baseUrl}/#website`,
+          "url": baseUrl,
+          "name": "GitGlow",
+          "publisher": {
+            "@id": `${baseUrl}/#organization`
+          }
+        }
+      : {
+          "@type": "WebSite",
+          "@id": `${baseUrl}/#website`,
+          "url": baseUrl,
+          "name": "PaulX",
+          "publisher": {
+            "@id": `${baseUrl}/#organization`
+          },
+          "potentialAction": {
+            "@type": "SearchAction",
+            "target": {
+              "@type": "EntryPoint",
+              "urlTemplate": `${baseUrl}/blog?q={search_term_string}`
+            },
+            "query-input": "required name=search_term_string"
+          }
+        };
 
     const webpageSchema = {
       "@type": "WebPage",
