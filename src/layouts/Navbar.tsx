@@ -33,7 +33,6 @@ import { OAuthConnectPopover } from "../components/gitglow/OAuthConnectPopover";
 import { SupportModal } from "../components/ui/SupportButton";
 import { AuthModal } from "../components/ui/AuthModal";
 import { auth, onAuthStateChanged } from "../firebase";
-import { useIsGitGlowHost } from '../contexts/SEOContext';
 import { useGitGlowStore } from '../lib/gitglow/gitglow-store';
 import { connectGitHubForGitGlow, disconnectGitGlowSession, getSavedGitGlowSession } from '../lib/gitglow/gitglow-auth';
 
@@ -160,7 +159,10 @@ export const Navbar = () => {
 
   const isHomePage = location.pathname === '/';
   const isBCyber = location.pathname.startsWith('/blueprints/b-cyber');
-  const isGitGlowHost = useIsGitGlowHost();
+  const isGitGlowHost =
+    typeof window !== 'undefined' &&
+    (window.location.hostname === 'gitglow.in' ||
+      window.location.hostname === 'www.gitglow.in');
   const isGitGlow = isGitGlowHost || location.pathname.startsWith('/blueprints/gitglow');
   const isNavLightText = !isHomePage;
   const isDrawerLight = false;

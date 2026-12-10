@@ -4,21 +4,20 @@ import { Transform } from 'node:stream';
 import { StaticRouter } from 'react-router';
 import App from './App';
 import { db, collection, getDocs } from './firebase';
-import { SEOProvider, SEOContextType, SSRHostType } from './contexts/SEOContext';
+import { SEOProvider, SEOContextType } from './contexts/SEOContext';
 import { SchemaFactory } from './utils/schemaFactory';
 import { GITHUB_BADGES } from './data/gitglow/github-badges';
 import { BADGE_GUIDE_SPECS, isAchievableBadgeId } from './data/gitglow/badge-guide-content';
 
-export function render(url: string, options: { ssrHost?: SSRHostType } = {}): Promise<{ html: string; seoData: any }> {
+export function render(url: string): Promise<{ html: string; seoData: any }> {
   return new Promise((resolve, reject) => {
-    const ssrHost = options.ssrHost;
-    const seoContext: SEOContextType = { isClient: false, seoData: null, ssrHost };
+    const seoContext: SEOContextType = { isClient: false, seoData: null };
     let html = '';
 
     const { pipe } = renderToPipeableStream(
       <React.StrictMode>
         <StaticRouter location={url}>
-          <SEOProvider isClient={false} contextData={seoContext} ssrHost={ssrHost}>
+          <SEOProvider isClient={false} contextData={seoContext}>
             <App />
           </SEOProvider>
         </StaticRouter>
@@ -53,109 +52,18 @@ export async function getRoutesConfig() {
   const dbId = import.meta.env.VITE_FIREBASE_FIRESTORE_DB_ID || '(default)';
   const apiKey = import.meta.env.VITE_FIREBASE_API_KEY;
 
-  // 1. Static Routes (Portfolio root -> dist/home-portfolio.html)
+  // 1. Static Routes
   routes.push({ 
     url: '/', 
-    ssrHost: 'portfolio',
-    outputFile: '/home-portfolio.html',
     seoData: { 
       title: "Ayush Paul | AI Developer, Systems Builder & Digital Creator", 
       description: "Premium blueprints, AI automation workflows, and engineering systems for builders who ship.",
-      image: "https://ayushpaul.in/og-image.png",
-      url: "https://ayushpaul.in/",
       schema: new SchemaFactory()
         .addOrganization({ name: "Ayush Paul", url: "https://ayushpaul.in" })
         .addWebSite({ name: "Ayush Paul", url: "https://ayushpaul.in" })
         .addWebPage({ name: "Ayush Paul | AI Developer", description: "Premium blueprints and AI workflows.", url: "/" })
         .build()
     }
-  });
-
-  // GitGlow root homepage -> dist/home-gitglow.html (served for https://gitglow.in/)
-  routes.push({
-    url: '/',
-    ssrHost: 'gitglow',
-    outputFile: '/home-gitglow.html',
-    seoData: {
-      title: 'GitGlow — Free GitHub Badges Scanner & How to Claim Achievements (2026)',
-      description:
-        'GitGlow helps students claim GitHub achievement badges. Scan any public GitHub profile in 3 seconds, see missing badges, and claim 5 achievements free via CLI or guided sandbox workflows.',
-      keywords:
-        'gitglow, github badges, how to get github badges, claim github badges free, github achievements, pull shark, quickdraw, yolo, pair extraordinaire, galaxy brain',
-      url: 'https://gitglow.in/',
-      image: 'https://gitglow.in/images/gitglow/og-gitglow.png',
-      schema: {
-        '@context': 'https://schema.org',
-        '@graph': [
-          {
-            '@type': 'WebSite',
-            name: 'GitGlow',
-            url: 'https://gitglow.in/',
-            description:
-              'Free GitHub Achievements Scanner and step-by-step guide for Quickdraw, Pull Shark, YOLO, Pair Extraordinaire, and Galaxy Brain.',
-          },
-          {
-            '@type': 'SoftwareApplication',
-            name: 'GitGlow',
-            applicationCategory: 'DeveloperApplication',
-            operatingSystem: 'Web',
-            url: 'https://gitglow.in/',
-            offers: {
-              '@type': 'Offer',
-              price: '0',
-              priceCurrency: 'USD',
-            },
-            description:
-              'Scan any GitHub profile in 3 seconds to discover missing official GitHub badges and unlock achievable badges via CLI recipes or isolated sandbox workflows.',
-          },
-          {
-            '@type': 'FAQPage',
-            mainEntity: [
-              {
-                '@type': 'Question',
-                name: 'Is GitGlow allowed by GitHub?',
-                acceptedAnswer: {
-                  '@type': 'Answer',
-                  text: 'GitGlow uses GitHub’s official REST API with your explicit OAuth authorization to run standard git actions inside your own isolated public sandbox repository, and also provides manual CLI steps for zero automation.',
-                },
-              },
-              {
-                '@type': 'Question',
-                name: 'Could my GitHub account get flagged or banned?',
-                acceptedAnswer: {
-                  '@type': 'Answer',
-                  text: 'Standard single-account git actions inside your own personal sandbox repository are normal API usage. GitGlow never touches your other repositories or organizations and enforces rate limits and cooldowns.',
-                },
-              },
-              {
-                '@type': 'Question',
-                name: 'How long until a GitHub badge appears on my profile?',
-                acceptedAnswer: {
-                  '@type': 'Answer',
-                  text: 'While git operations finish in ~2 minutes, GitHub’s achievement indexer usually renders the badge on your profile within a few hours to 2–3 business days.',
-                },
-              },
-              {
-                '@type': 'Question',
-                name: 'What GitHub OAuth permissions does GitGlow ask for?',
-                acceptedAnswer: {
-                  '@type': 'Answer',
-                  text: 'GitGlow requests only the minimal public repository scope needed to create and manage your isolated sandbox repository. Access can be revoked anytime in GitHub Settings.',
-                },
-              },
-              {
-                '@type': 'Question',
-                name: 'Can I unlock GitHub achievements manually without the bot?',
-                acceptedAnswer: {
-                  '@type': 'Answer',
-                  text: 'Yes. Every badge page on GitGlow includes exact git and gh CLI commands so you can unlock achievements manually in your own terminal.',
-                },
-              },
-            ],
-          },
-        ],
-      },
-    },
   });
 
   routes.push({ 
@@ -378,8 +286,8 @@ export async function getRoutesConfig() {
     };
 
     routes.push(
-      { url: `/blueprints/gitglow/badges/${badge.id}`, ssrHost: 'portfolio', seoData: badgeSeo },
-      { url: `/badges/${badge.id}`, ssrHost: 'gitglow', seoData: badgeSeo }
+      { url: `/blueprints/gitglow/badges/${badge.id}`, seoData: badgeSeo },
+      { url: `/badges/${badge.id}`, seoData: badgeSeo }
     );
   }
 
@@ -387,7 +295,6 @@ export async function getRoutesConfig() {
   routes.push(
     {
       url: '/badges',
-      ssrHost: 'gitglow',
       seoData: {
         title: 'All GitHub Profile Badges & How to Unlock Them (2026) | GitGlow',
         description: 'Complete directory of the 5 achievable GitHub profile badges — Quickdraw, Pull Shark, YOLO, Pair Extraordinaire, and Galaxy Brain — with CLI commands and sandbox guides.',
@@ -397,7 +304,6 @@ export async function getRoutesConfig() {
     },
     {
       url: '/privacy',
-      ssrHost: 'gitglow',
       seoData: {
         title: 'Privacy Policy — GitGlow',
         description: 'How GitGlow handles your GitHub OAuth session, public profile scans, sandbox repository actions, and waitlist emails.',
@@ -407,7 +313,6 @@ export async function getRoutesConfig() {
     },
     {
       url: '/terms',
-      ssrHost: 'gitglow',
       seoData: {
         title: 'Terms of Service — GitGlow',
         description: 'Terms of service, user responsibilities, GitHub policy disclaimers, and liability terms for GitGlow.',
@@ -417,7 +322,6 @@ export async function getRoutesConfig() {
     },
     {
       url: '/how-it-works',
-      ssrHost: 'gitglow',
       seoData: {
         title: 'How GitGlow Works — Security, OAuth Scope & Sandbox Architecture',
         description: 'Learn how GitGlow scans public GitHub achievements, why it uses an isolated public sandbox repository, and how CLI vs 1-click OAuth workflows stay safe.',
@@ -427,7 +331,6 @@ export async function getRoutesConfig() {
     },
     {
       url: '/learn',
-      ssrHost: 'gitglow',
       seoData: {
         title: 'GitGlow Docs — CLI Commands, OAuth Scopes & Troubleshooting',
         description: 'Technical reference for GitGlow: manual git and gh CLI commands for Quickdraw, Pull Shark, YOLO, Pair Extraordinaire, and Galaxy Brain, OAuth scope details, troubleshooting, and FAQ.',
@@ -437,11 +340,9 @@ export async function getRoutesConfig() {
     },
     {
       url: '/engine',
-      ssrHost: 'gitglow',
-      skipSsrBody: true,
       seoData: {
-        title: 'GitGlow Engine — Sign In Required',
-        description: 'Private GitGlow workspace. Connect your GitHub account to continue.',
+        title: 'GitGlow Engine — 1-Click GitHub Badges Sandbox',
+        description: 'Execute official git workflows inside your isolated sandbox repository or copy CLI commands.',
         url: 'https://gitglow.in/engine',
         image: 'https://gitglow.in/images/gitglow/og-gitglow.png',
         noindex: true,
@@ -449,11 +350,9 @@ export async function getRoutesConfig() {
     },
     {
       url: '/404',
-      ssrHost: 'gitglow',
       seoData: {
         title: '404 — Page Not Found | GitGlow',
         description: 'The page you are looking for does not exist on GitGlow.',
-        url: 'https://gitglow.in/404',
         noindex: true,
       },
     }

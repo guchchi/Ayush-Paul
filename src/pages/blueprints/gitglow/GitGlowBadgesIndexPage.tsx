@@ -4,7 +4,6 @@ import { ArrowRight, CheckCircle2, Clock, ShieldCheck, Sparkles, Terminal, Troph
 import { GITHUB_BADGES } from '../../../data/gitglow/github-badges';
 import { GitGlowFooter } from '../../../components/gitglow/GitGlowFooter';
 import { useSEO } from '../../../hooks/useSEO';
-import { useIsGitGlowHost } from '../../../contexts/SEOContext';
 import { cn } from '../../../lib/utils';
 import '../../../components/gitglow/gitglow-theme.css';
 
@@ -17,7 +16,10 @@ const CORE_FIVE_IDS = [
 ] as const;
 
 export const GitGlowBadgesIndexPage: React.FC = () => {
-  const isGitGlowHost = useIsGitGlowHost();
+  const isGitGlowHost =
+    typeof window !== 'undefined' &&
+    (window.location.hostname === 'gitglow.in' ||
+      window.location.hostname === 'www.gitglow.in');
   const base = isGitGlowHost ? '' : '/blueprints/gitglow';
   const homePath = isGitGlowHost ? '/' : '/blueprints/gitglow';
 

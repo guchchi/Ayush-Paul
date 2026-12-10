@@ -1,19 +1,17 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { cn } from '../../lib/utils';
-import { useIsGitGlowHost } from '../../contexts/SEOContext';
 
 interface OAuthInlineNoticeProps {
   className?: string;
   onLinkClick?: () => void;
 }
 
-export function getGitGlowLegalPaths(hostOverride?: boolean) {
+export function getGitGlowLegalPaths() {
   const isGitGlowHost =
-    hostOverride ??
-    (typeof window !== 'undefined' &&
-      (window.location.hostname === 'gitglow.in' ||
-        window.location.hostname === 'www.gitglow.in'));
+    typeof window !== 'undefined' &&
+    (window.location.hostname === 'gitglow.in' ||
+      window.location.hostname === 'www.gitglow.in');
 
   return {
     isGitGlowHost,
@@ -26,8 +24,7 @@ export const OAuthInlineNotice: React.FC<OAuthInlineNoticeProps> = ({
   className,
   onLinkClick,
 }) => {
-  const isGitGlowHost = useIsGitGlowHost();
-  const { privacyPath, learnPath } = getGitGlowLegalPaths(isGitGlowHost);
+  const { privacyPath, learnPath } = getGitGlowLegalPaths();
 
   return (
     <div

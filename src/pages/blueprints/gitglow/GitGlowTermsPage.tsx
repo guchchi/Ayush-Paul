@@ -2,12 +2,14 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { AlertTriangle, ArrowLeft, FileText } from 'lucide-react';
 import { useSEO } from '../../../hooks/useSEO';
-import { useIsGitGlowHost } from '../../../contexts/SEOContext';
 import { GitGlowFooter } from '../../../components/gitglow/GitGlowFooter';
 import '../../../components/gitglow/gitglow-theme.css';
 
 export const GitGlowTermsPage: React.FC = () => {
-  const isGitGlowHost = useIsGitGlowHost();
+  const isGitGlowHost =
+    typeof window !== 'undefined' &&
+    (window.location.hostname === 'gitglow.in' ||
+      window.location.hostname === 'www.gitglow.in');
   const homePath = isGitGlowHost ? '/' : '/blueprints/gitglow';
 
   useSEO({

@@ -10,43 +10,23 @@ export interface SEOData {
   schema?: Record<string, any>;
 }
 
-export type SSRHostType = 'gitglow' | 'portfolio';
-
 export interface SEOContextType {
   isClient: boolean;
   seoData: SEOData | null;
-  ssrHost?: SSRHostType;
 }
 
 export const SEOContext = createContext<SEOContextType | null>(null);
 
-export const SEOProvider: React.FC<{
-  children: React.ReactNode;
-  isClient?: boolean;
-  contextData?: SEOContextType;
-  ssrHost?: SSRHostType;
-}> = ({
-  children,
+export const SEOProvider: React.FC<{ children: React.ReactNode; isClient?: boolean; contextData?: SEOContextType }> = ({ 
+  children, 
   isClient = true,
-  contextData,
-  ssrHost,
+  contextData
 }) => {
   // If contextData is provided (SSR), use it. Otherwise create a dummy one for client
-  const value = contextData || { isClient, seoData: null, ssrHost };
+  const value = contextData || { isClient, seoData: null };
   return (
     <SEOContext.Provider value={value}>
       {children}
     </SEOContext.Provider>
   );
-};
-
-export const useIsGitGlowHost = (): boolean => {
-  const context = useContext(SEOContext);
-  if (typeof window !== 'undefined') {
-    return (
-      window.location.hostname === 'gitglow.in' ||
-      window.location.hostname === 'www.gitglow.in'
-    );
-  }
-  return context?.ssrHost === 'gitglow';
 };

@@ -21,7 +21,6 @@ import {
 import { GitGlowFooter } from '../../../components/gitglow/GitGlowFooter';
 import { Card } from '../../../components/ui/card';
 import { useSEO } from '../../../hooks/useSEO';
-import { useIsGitGlowHost } from '../../../contexts/SEOContext';
 import { cn } from '../../../lib/utils';
 import '../../../components/gitglow/gitglow-theme.css';
 
@@ -30,7 +29,10 @@ export const GitGlowBadgeGuidePage: React.FC = () => {
   const [copiedCmd, setCopiedCmd] = useState(false);
   const [openFaqIdx, setOpenFaqIdx] = useState<number | null>(0);
 
-  const isGitGlowHost = useIsGitGlowHost();
+  const isGitGlowHost =
+    typeof window !== 'undefined' &&
+    (window.location.hostname === 'gitglow.in' ||
+      window.location.hostname === 'www.gitglow.in');
   const base = isGitGlowHost ? '' : '/blueprints/gitglow';
   const homePath = isGitGlowHost ? '/' : '/blueprints/gitglow';
 
