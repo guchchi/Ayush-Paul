@@ -12,6 +12,12 @@ Disallow: /admin
 Disallow: /api/
 Disallow: /engine
 Disallow: /blueprints/gitglow/engine
+Disallow: /*?username=
+Disallow: /*?*username=
+Disallow: /*?scan=
+Disallow: /*?*scan=
+Disallow: /*?badge=
+Disallow: /*?*badge=
 
 User-agent: *
 Allow: /
@@ -19,5 +25,11 @@ Disallow: /admin
 Disallow: /api/
 Disallow: /engine
 Disallow: /blueprints/gitglow/engine
+Disallow: /*?username=
+Disallow: /*?*username=
+Disallow: /*?scan=
+Disallow: /*?*scan=
+Disallow: /*?badge=
+Disallow: /*?*badge=
 
 Sitemap: https://gitglow.in/sitemap.xml
