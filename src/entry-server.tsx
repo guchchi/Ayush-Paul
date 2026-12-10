@@ -8,6 +8,7 @@ import { SEOProvider, SEOContextType } from './contexts/SEOContext';
 import { SchemaFactory } from './utils/schemaFactory';
 import { GITHUB_BADGES } from './data/gitglow/github-badges';
 import { BADGE_GUIDE_SPECS, isAchievableBadgeId } from './data/gitglow/badge-guide-content';
+import { GITGLOW_HOME_FAQS } from './data/gitglow/home-faqs';
 
 export function render(url: string): Promise<{ html: string; seoData: any }> {
   return new Promise((resolve, reject) => {
@@ -86,6 +87,17 @@ export async function getRoutesConfig() {
             },
             "description":
               "Scan any GitHub profile in 3 seconds to discover missing official GitHub badges and unlock achievable badges via CLI recipes or isolated sandbox workflows."
+          },
+          {
+            "@type": "FAQPage",
+            "mainEntity": GITGLOW_HOME_FAQS.map((item) => ({
+              "@type": "Question",
+              "name": item.question,
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": item.answer
+              }
+            }))
           }
         ]
       }
@@ -226,7 +238,7 @@ export async function getRoutesConfig() {
       title: "GitGlow — Free GitHub Badges Scanner & How to Claim Achievements (2026)", 
       description: "GitGlow helps students claim GitHub achievement badges. Scan any public GitHub profile in 3 seconds, see missing badges, and claim 5 achievements free via CLI or guided sandbox workflows.",
       keywords: "gitglow, github badges, how to get github badges, claim github badges free, github achievements guide, pull shark, quickdraw, yolo, pair extraordinaire, galaxy brain",
-      schema: new SchemaFactory()
+      schema: new SchemaFactory('https://gitglow.in')
         .addWebPage({
           name: "GitGlow — Free GitHub Badges Scanner & Guide",
           description: "Scan your GitHub profile, check missing achievements, and unlock all 5 achievable GitHub badges.",
@@ -256,7 +268,7 @@ export async function getRoutesConfig() {
       title: "GitGlow Docs — CLI Commands, OAuth Scopes & Troubleshooting",
       description: "Technical reference for GitGlow: manual git and gh CLI commands for Quickdraw, Pull Shark, YOLO, Pair Extraordinaire, and Galaxy Brain, OAuth scope details, troubleshooting, and FAQ.",
       keywords: "gitglow docs, github badges cli, gh cli commands, pull shark cli, pair extraordinaire trailer, github achievements troubleshooting",
-      schema: new SchemaFactory()
+      schema: new SchemaFactory('https://gitglow.in')
         .addWebPage({
           name: "GitGlow Documentation — Technical Reference",
           description: "Manual git and gh CLI commands, OAuth scope details, and troubleshooting.",
@@ -281,7 +293,7 @@ export async function getRoutesConfig() {
     seoData: {
       title: "How GitGlow Works — Security, Scopes & Sandbox Architecture",
       description: "Everything you need to know about what GitGlow does, exact OAuth permissions, and why your other repositories are never touched.",
-      schema: new SchemaFactory().addWebPage({ name: "How GitGlow Works", description: "GitGlow security and architecture guide.", url: "/blueprints/gitglow/how-it-works" }).build()
+      schema: new SchemaFactory('https://gitglow.in').addWebPage({ name: "How GitGlow Works", description: "GitGlow security and architecture guide.", url: "/blueprints/gitglow/how-it-works" }).build()
     }
   });
 

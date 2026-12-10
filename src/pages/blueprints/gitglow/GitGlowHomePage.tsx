@@ -1,6 +1,7 @@
 import React, { Suspense, lazy, useState, useEffect, useMemo, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useSEO } from '../../../hooks/useSEO';
+import { GITGLOW_HOME_FAQS } from '../../../data/gitglow/home-faqs';
 import { useGitGlowStore } from '../../../lib/gitglow/gitglow-store';
 import { connectGitHubForGitGlow } from '../../../lib/gitglow/gitglow-auth';
 import {
@@ -75,48 +76,14 @@ export const GitGlowHomePage: React.FC = () => {
         },
         {
           '@type': 'FAQPage',
-          mainEntity: [
-            {
-              '@type': 'Question',
-              name: 'Is GitGlow allowed by GitHub?',
-              acceptedAnswer: {
-                '@type': 'Answer',
-                text: 'GitGlow uses GitHub’s official REST API with your explicit OAuth authorization to run standard git actions inside your own isolated public sandbox repository, and also provides manual CLI steps for zero automation.',
-              },
+          mainEntity: GITGLOW_HOME_FAQS.map((item) => ({
+            '@type': 'Question',
+            name: item.question,
+            acceptedAnswer: {
+              '@type': 'Answer',
+              text: item.answer,
             },
-            {
-              '@type': 'Question',
-              name: 'Could my GitHub account get flagged or banned?',
-              acceptedAnswer: {
-                '@type': 'Answer',
-                text: 'Standard single-account git actions inside your own personal sandbox repository are normal API usage. GitGlow never touches your other repositories or organizations and enforces rate limits and cooldowns.',
-              },
-            },
-            {
-              '@type': 'Question',
-              name: 'How long until a GitHub badge appears on my profile?',
-              acceptedAnswer: {
-                '@type': 'Answer',
-                text: 'While git operations finish in ~2 minutes, GitHub’s achievement indexer usually renders the badge on your profile within a few hours to 2–3 business days.',
-              },
-            },
-            {
-              '@type': 'Question',
-              name: 'What GitHub OAuth permissions does GitGlow ask for?',
-              acceptedAnswer: {
-                '@type': 'Answer',
-                text: 'GitGlow requests only the minimal public repository scope needed to create and manage your isolated sandbox repository. Access can be revoked anytime in GitHub Settings.',
-              },
-            },
-            {
-              '@type': 'Question',
-              name: 'Can I unlock GitHub achievements manually without the bot?',
-              acceptedAnswer: {
-                '@type': 'Answer',
-                text: 'Yes. Every badge page on GitGlow includes exact git and gh CLI commands so you can unlock achievements manually in your own terminal.',
-              },
-            },
-          ],
+          })),
         },
       ],
     },
@@ -181,27 +148,7 @@ export const GitGlowHomePage: React.FC = () => {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  // Handle Scan action
-  useEffect(() => {
-    if (!scanAnalysis) return;
-    let meta = document.querySelector('meta[name="robots"]') as HTMLMetaElement | null;
-    const prevContent = meta?.content;
-    if (!meta) {
-      meta = document.createElement('meta');
-      meta.name = 'robots';
-      document.head.appendChild(meta);
-    }
-    meta.content = 'noindex, nofollow';
-    return () => {
-      if (meta) {
-        if (prevContent) {
-          meta.content = prevContent;
-        } else {
-          meta.remove();
-        }
-      }
-    };
-  }, [scanAnalysis]);
+  // Keep homepage indexable (index, follow) even after client-side profile scans
 
   const handleScan = useCallback(async (username: string) => {
     setTargetUsername(username);

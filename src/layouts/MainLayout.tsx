@@ -60,17 +60,29 @@ export const MainLayout = ({ children }: MainLayoutProps) => {
     return () => document.removeEventListener('click', handleGlobalClick, true);
   }, [navigate, location.pathname]);
 
+  const isGitGlowPath =
+    location.pathname === '/' ||
+    location.pathname === '/404' ||
+    location.pathname === '/badges' ||
+    location.pathname.startsWith('/badges/') ||
+    location.pathname === '/how-it-works' ||
+    location.pathname === '/learn' ||
+    location.pathname === '/privacy' ||
+    location.pathname === '/terms' ||
+    location.pathname === '/engine' ||
+    location.pathname.startsWith('/blueprints/gitglow');
+
   const isGitGlowHost =
     typeof window !== 'undefined' &&
-    (window.location.hostname === 'gitglow.in' ||
-      window.location.hostname === 'www.gitglow.in');
-  const isGitGlowPage = isGitGlowHost || location.pathname.startsWith('/blueprints/gitglow');
+    !window.location.hostname.includes('ayushpaul.in');
+  const isGitGlowPage =
+    typeof window === 'undefined' ? isGitGlowPath : isGitGlowHost || isGitGlowPath;
 
   return (
     <SmoothScrollProvider>
-      <CommandPalette />
-      {import.meta.env.VITE_FEATURE_FLAG_SOCIAL_PROOF === 'true' && <SocialProofTicker />}
-      <Navbar />
+      {!isGitGlowPage && <CommandPalette />}
+      {!isGitGlowPage && import.meta.env.VITE_FEATURE_FLAG_SOCIAL_PROOF === 'true' && <SocialProofTicker />}
+      {!isGitGlowPage && <Navbar />}
       
       <main className="w-full relative z-[10]">
         <AnimatePresence mode="wait">

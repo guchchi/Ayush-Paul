@@ -195,7 +195,7 @@ export const GitGlowFooter: React.FC<GitGlowFooterProps> = ({
                   support@gitglow.in
                 </a>
               </li>
-              <li><a href="https://github.com/guchchi" target="_blank" rel="noopener noreferrer" className="hover:text-primary transition-colors">Ayush Paul on GitHub</a></li>
+              <li><a href="https://github.com/guchchi" target="_blank" rel="noopener noreferrer" className="hover:text-primary transition-colors">Creator on GitHub</a></li>
               <li><Link to={`${base}/privacy`} className="hover:text-primary transition-colors">Privacy Policy</Link></li>
               <li><Link to={`${base}/terms`} className="hover:text-primary transition-colors">Terms of Service</Link></li>
             </ul>
@@ -205,7 +205,7 @@ export const GitGlowFooter: React.FC<GitGlowFooterProps> = ({
 
         {/* Bottom Legal Disclaimer */}
         <div className="pt-8 border-t border-border flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-muted-foreground">
-          <p className="text-xs text-muted-foreground font-normal">© 2026 GitGlow. An independent open-source blueprint project by Ayush Paul.</p>
+          <p className="text-xs text-muted-foreground font-normal">© 2026 GitGlow. An independent open-source GitHub achievements scanner and guide.</p>
           <p className="text-xs text-muted-foreground font-normal">
             GitHub and the GitHub logo are registered trademarks of GitHub, Inc. GitGlow is not affiliated with GitHub, Inc.
           </p>

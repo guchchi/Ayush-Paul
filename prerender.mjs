@@ -44,8 +44,17 @@ async function prerender() {
 
   console.log(`Prerendering ${routes.length} routes...`);
   
-  const sitemapUrls = [];
-  const currentDate = new Date().toISOString().split('T')[0];
+  const isGitGlowRouteUrl = (routeUrl) =>
+    routeUrl === '/' ||
+    routeUrl === '/404' ||
+    routeUrl === '/badges' ||
+    routeUrl.startsWith('/badges/') ||
+    routeUrl === '/how-it-works' ||
+    routeUrl === '/learn' ||
+    routeUrl === '/privacy' ||
+    routeUrl === '/terms' ||
+    routeUrl === '/engine' ||
+    routeUrl.startsWith('/blueprints/gitglow');
 
   for (const route of routes) {
     const url = route.url;
@@ -89,19 +98,14 @@ async function prerender() {
         }
       }
 
-      const filePath = path.resolve(__dirname, `dist${url === '/' ? '/index' : url}.html`);
+      // Isolate non-GitGlow prerendered HTML into dist/_ayushpaul/ so gitglow.in never serves them as static files
+      const relativeOutput = isGitGlowRouteUrl(url)
+        ? `dist${url === '/' ? '/index' : url}.html`
+        : `dist/_ayushpaul${url}.html`;
+      const filePath = path.resolve(__dirname, relativeOutput);
       await fsAsync.mkdir(path.dirname(filePath), { recursive: true });
       await fsAsync.writeFile(filePath, html);
-      console.log(`✅ Prerendered ${url}`);
-      
-      // Add to sitemap
-      sitemapUrls.push(`
-  <url>
-    <loc>https://ayushpaul.in${url}</loc>
-    <lastmod>${currentDate}</lastmod>
-    <changefreq>${url === '/' ? 'daily' : 'weekly'}</changefreq>
-    <priority>${url === '/' ? '1.0' : '0.8'}</priority>
-  </url>`);
+      console.log(`✅ Prerendered ${url} -> ${relativeOutput}`);
     } catch (e) {
       console.error(`❌ Error prerendering ${url}:`, e);
       // Fail on error policy

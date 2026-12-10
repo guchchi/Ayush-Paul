@@ -1,5 +1,5 @@
 import { useEffect, useContext } from 'react';
-import { defaultSEO } from '../config/seo';
+import { defaultSEO, gitglowDefaultSEO } from '../config/seo';
 import { getCanonicalUrl } from '../lib/domain';
 import { SEOContext } from '../contexts/SEOContext';
 
@@ -30,6 +30,17 @@ export const useSEO = ({
   }
 
   useEffect(() => {
+    const isGitGlow =
+      url.startsWith('https://gitglow.in') ||
+      (typeof window !== 'undefined' &&
+        (window.location.hostname === 'gitglow.in' ||
+          window.location.hostname === 'www.gitglow.in' ||
+          window.location.pathname.startsWith('/blueprints/gitglow')));
+
+    const activeDefaults = isGitGlow ? gitglowDefaultSEO : defaultSEO;
+    const resolvedImage =
+      image === defaultSEO.image ? activeDefaults.image : image;
+
     // 1. Title
     document.title = title;
 
@@ -51,16 +62,16 @@ export const useSEO = ({
     // 3. Open Graph Tags
     setMetaTag('property', 'og:title', title);
     setMetaTag('property', 'og:description', description);
-    setMetaTag('property', 'og:image', image.startsWith('http') ? image : getCanonicalUrl(image));
+    setMetaTag('property', 'og:image', resolvedImage.startsWith('http') ? resolvedImage : getCanonicalUrl(resolvedImage));
     setMetaTag('property', 'og:url', url.startsWith('http') ? url : getCanonicalUrl(url));
     setMetaTag('property', 'og:type', 'website');
-    setMetaTag('property', 'og:site_name', defaultSEO.siteName);
+    setMetaTag('property', 'og:site_name', activeDefaults.siteName);
 
     // 4. Twitter Card Tags
     setMetaTag('name', 'twitter:card', 'summary_large_image');
     setMetaTag('name', 'twitter:title', title);
     setMetaTag('name', 'twitter:description', description);
-    setMetaTag('name', 'twitter:image', image.startsWith('http') ? image : getCanonicalUrl(image));
+    setMetaTag('name', 'twitter:image', resolvedImage.startsWith('http') ? resolvedImage : getCanonicalUrl(resolvedImage));
 
     // 5. Canonical URL
     let canonical = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
@@ -78,7 +89,10 @@ export const useSEO = ({
       setMetaTag('name', 'robots', 'index, follow');
     }
 
-    // 7. Structured Data (JSON-LD)
+    // 7. Structured Data (JSON-LD) — remove prerendered duplicates so only 1 graph exists
+    document.querySelectorAll('script[type="application/ld+json"]:not(#seo-json-ld)').forEach((el) => {
+      el.remove();
+    });
     let scriptEntry = document.getElementById('seo-json-ld');
     if (!scriptEntry) {
       scriptEntry = document.createElement('script');
@@ -87,8 +101,72 @@ export const useSEO = ({
       document.head.appendChild(scriptEntry);
     }
 
-    const baseUrl = getCanonicalUrl();
+    const baseUrl = isGitGlow ? 'https://gitglow.in' : getCanonicalUrl();
     const currentUrl = url.startsWith('http') ? url : getCanonicalUrl(url);
+
+    let customSchemas: any[] = [];
+    if (schema) {
+      if (Array.isArray(schema)) {
+        customSchemas = schema;
+      } else if (schema['@graph']) {
+        customSchemas = schema['@graph'];
+      } else {
+        // Strip @context if it exists in the custom schema since we wrap it in @graph
+        const { '@context': _, ...cleanSchema } = schema;
+        customSchemas = [cleanSchema];
+      }
+    }
+
+    if (isGitGlow) {
+      const orgSchema = {
+        "@type": "Organization",
+        "@id": "https://gitglow.in/#organization",
+        "name": "GitGlow",
+        "url": "https://gitglow.in/",
+        "logo": {
+          "@type": "ImageObject",
+          "url": "https://gitglow.in/images/gitglow/og-gitglow.png"
+        }
+      };
+
+      const hasCustomWebSite = customSchemas.some((s) => s && s['@type'] === 'WebSite');
+      const siteSchema = {
+        "@type": "WebSite",
+        "@id": "https://gitglow.in/#website",
+        "url": "https://gitglow.in/",
+        "name": "GitGlow",
+        "publisher": {
+          "@id": "https://gitglow.in/#organization"
+        }
+      };
+
+      const pageSchema = {
+        "@type": "WebPage",
+        "@id": `${currentUrl}#webpage`,
+        "url": currentUrl,
+        "name": title,
+        "description": description,
+        "isPartOf": {
+          "@id": "https://gitglow.in/#website"
+        },
+        "about": {
+          "@id": "https://gitglow.in/#organization"
+        }
+      };
+
+      const graph = [
+        orgSchema,
+        ...(hasCustomWebSite ? [] : [siteSchema]),
+        pageSchema,
+        ...customSchemas
+      ];
+
+      scriptEntry.textContent = JSON.stringify({
+        "@context": "https://schema.org",
+        "@graph": graph
+      });
+      return;
+    }
 
     const organizationSchema = {
       "@type": "Organization",
@@ -155,19 +233,6 @@ export const useSEO = ({
         "@id": `${baseUrl}/#organization`
       }
     };
-
-    let customSchemas: any[] = [];
-    if (schema) {
-      if (Array.isArray(schema)) {
-        customSchemas = schema;
-      } else if (schema['@graph']) {
-        customSchemas = schema['@graph'];
-      } else {
-        // Strip @context if it exists in the custom schema since we wrap it in @graph
-        const { '@context': _, ...cleanSchema } = schema;
-        customSchemas = [cleanSchema];
-      }
-    }
 
     const finalSchema = {
       "@context": "https://schema.org",
