@@ -1,13 +1,14 @@
-/**
- * Domain handling utility for production environment.
- * Primary Canonical Domain: gitglow.in
- * Backup/Preview Domain: ayushpaul.vercel.app
- */
+import { IS_GITGLOW_SITE, SITE_URL } from '../config/site';
 
+/**
+ * Domain handling utility isolated per deployment target (SITE_TARGET).
+ * Project A (SITE_TARGET=gitglow):   https://gitglow.in
+ * Project B (SITE_TARGET=portfolio): https://ayushpaul.vercel.app (or SITE_URL override)
+ */
 export const DOMAINS = {
-  PRIMARY: 'https://gitglow.in',
-  LEGACY: 'https://ayushpaul.in',
-  VERCEL: 'https://ayushpaul.vercel.app',
+  PRIMARY: SITE_URL,
+  GITGLOW: 'https://gitglow.in',
+  PORTFOLIO: 'https://ayushpaul.vercel.app',
 };
 
 /**
@@ -15,28 +16,24 @@ export const DOMAINS = {
  * Use this for dynamic logic that needs the current origin.
  */
 export const getCurrentOrigin = () => {
-  if (typeof window === 'undefined') return DOMAINS.PRIMARY;
+  if (typeof window === 'undefined') return SITE_URL;
   return window.location.origin;
 };
 
 /**
- * Normalizes a path to an absolute URL on the PRIMARY domain for SEO purposes.
- * This ensures that canonical tags, OG tags, and structured data always point to the brand domain.
+ * Normalizes a path to an absolute URL on the active project's canonical domain.
  */
 export const getCanonicalUrl = (path: string = '') => {
+  if (!path) return `${SITE_URL}/`;
   const cleanPath = path.startsWith('/') ? path : `/${path}`;
-  return `${DOMAINS.PRIMARY}${cleanPath}`;
+  return `${SITE_URL}${cleanPath}`;
 };
 
 /**
- * Checks if the current environment is the primary domain.
+ * Returns true when running under the GitGlow deployment target.
  */
 export const isPrimaryDomain = () => {
-  if (typeof window === 'undefined') return true;
-  return (
-    window.location.hostname === 'gitglow.in' ||
-    window.location.hostname === 'www.gitglow.in'
-  );
+  return IS_GITGLOW_SITE;
 };
 
 /**

@@ -8,8 +8,16 @@ import { BlueprintsGrid } from '../components/sections/BlueprintsGrid';
 import { BlueprintsWhy } from '../components/sections/BlueprintsWhy';
 import { BlueprintsFAQ } from '../components/sections/BlueprintsFAQ';
 import { BlueprintsFinalCTA } from '../components/sections/BlueprintsFinalCTA';
+import { useSEO } from '../hooks/useSEO';
+import { getCanonicalUrl } from '../lib/domain';
 
 export const BlueprintsPage = () => {
+  useSEO({
+    title: "Blueprints | The Paul Syndicate",
+    description: "Production-ready engineering blueprints, automation templates, and system architectures.",
+    url: getCanonicalUrl("/blueprints"),
+    image: "/og-image.png",
+  });
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);

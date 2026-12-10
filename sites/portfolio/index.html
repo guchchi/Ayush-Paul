@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Ayush Paul | AI Developer, Systems Builder &amp; Digital Creator</title>
+    <meta name="description" content="Premium blueprints, AI automation workflows, and engineering systems for builders who ship." />
+    <meta name="keywords" content="Ayush Paul, PaulX, Blueprint OS, AI Developer, Systems Builder, Full Stack Engineer, Automation Workflows" />
+    <meta name="robots" content="index, follow" />
+    <link rel="canonical" href="https://ayushpaul.vercel.app/" />
+    <link rel="manifest" href="/manifest.json" />
+    <meta name="theme-color" content="#0A0A0A" />
+    <meta name="color-scheme" content="dark" />
+    <!-- Open Graph / Facebook -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="PaulX" />
+    <meta property="og:url" content="https://ayushpaul.vercel.app/" />
+    <meta property="og:title" content="Ayush Paul | AI Developer, Systems Builder &amp; Digital Creator" />
+    <meta property="og:description" content="Premium blueprints, AI automation workflows, and engineering systems for builders who ship." />
+    <meta property="og:image" content="https://ayushpaul.vercel.app/og-image.png" />
+
+    <!-- Twitter -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:url" content="https://ayushpaul.vercel.app/" />
+    <meta name="twitter:title" content="Ayush Paul | AI Developer, Systems Builder &amp; Digital Creator" />
+    <meta name="twitter:description" content="Premium blueprints, AI automation workflows, and engineering systems for builders who ship." />
+    <meta name="twitter:image" content="https://ayushpaul.vercel.app/og-image.png" />
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="apple-touch-icon" href="/favicon.png" />
+
+    <!-- Google Analytics (GA4) — loads only if VITE_GA_ID is set -->
+    <script>
+      (function() {
+        var gaId = '%VITE_GA_ID%';
+        if (gaId && gaId !== '%VITE_GA_ID%' && gaId.startsWith('G-')) {
+          var script = document.createElement('script');
+          script.async = true;
+          script.src = 'https://www.googletagmanager.com/gtag/js?id=' + gaId;
+          document.head.appendChild(script);
+          window.dataLayer = window.dataLayer || [];
+          function gtag(){dataLayer.push(arguments);}
+          gtag('js', new Date());
+          gtag('config', gaId);
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"><!--app-html--></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

@@ -21,6 +21,7 @@ import {
 import { GitGlowFooter } from '../../../components/gitglow/GitGlowFooter';
 import { Card } from '../../../components/ui/card';
 import { useSEO } from '../../../hooks/useSEO';
+import { getCanonicalUrl } from '../../../lib/domain';
 import { useIsGitGlowHost } from '../../../contexts/SEOContext';
 import { cn } from '../../../lib/utils';
 import '../../../components/gitglow/gitglow-theme.css';
@@ -43,14 +44,14 @@ export const GitGlowBadgeGuidePage: React.FC = () => {
     : `What is the ${badge.name} badge?`;
 
   const pageTitle = `${h1Text} | GitGlow`;
-  const canonicalUrl = `https://gitglow.in/badges/${badge.id}`;
+  const canonicalUrl = getCanonicalUrl(`/badges/${badge.id}`);
 
   useSEO({
     title: pageTitle,
     description: spec.directAnswer,
     keywords: `${badge.name.toLowerCase()} github badge, github achievements, ${badge.id}, gitglow`,
     url: canonicalUrl,
-    image: 'https://gitglow.in/images/gitglow/og-gitglow.png',
+    image: getCanonicalUrl('/images/gitglow/og-gitglow.png'),
     schema: {
       '@context': 'https://schema.org',
       '@type': 'FAQPage',

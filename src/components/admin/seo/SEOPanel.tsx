@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import { AlertCircle, CheckCircle2, ImageIcon, Cpu, Terminal } from "lucide-react";
 import { Block, SEOData } from "../../../types";
 import { cn } from "../../../lib/utils";
+import { SITE_URL } from "../../../config/site";
 import { ImageUploadField } from "../shared/ImageUploadField";
 
 interface SEOPanelProps {
@@ -251,7 +252,7 @@ export const SEOPanel: React.FC<SEOPanelProps> = ({
               </div>
               <div className="p-6 space-y-2">
                 <div className="text-[9px] font-bold text-brand-primary uppercase tracking-[0.2em]">
-                  ayushpaul.in
+                  {SITE_URL.replace(/^https?:\/\//, '')}
                 </div>
                 <div className="text-base font-bold text-white/90 line-clamp-1">
                   {data.ogTitle || data.title || "Innovation Narrative Title"}

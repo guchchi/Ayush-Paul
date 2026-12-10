@@ -1,6 +1,7 @@
 import { IGraphRepository } from '../repositories/interface';
 import { GraphQueryApi } from '../services/query';
 import { GraphCache } from '../services/cache';
+import { SITE_URL } from '../../../config/site';
 
 export interface StudioAssetViewModel {
   nodeId: string;
@@ -61,7 +62,7 @@ export class StudioProjection {
         category,
         isInteractive: Boolean(node.properties?.isInteractive),
         format: node.properties?.format as string | undefined,
-        canonicalUrl: `https://ayushpaul.in/studio/${node.slug[locale] || node.slug.en}`,
+        canonicalUrl: `${SITE_URL}/studio/${node.slug[locale] || node.slug.en}`,
         seoTitle: `${node.title[locale] || node.title.en} | Studio | Ayush Paul`
       };
     });

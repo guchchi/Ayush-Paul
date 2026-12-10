@@ -1,12 +1,10 @@
-import { getCanonicalUrl } from '../lib/domain';
+import { SITE_BRAND, SITE_URL } from './site';
 
 export const defaultSEO = {
-  siteName: "PaulX",
-  title: "PaulX | AI Ecosystem & Engineering Blueprint OS",
-  description:
-    "PaulX is a venture-scale AI ecosystem and the creator of Blueprint OS. We engineer intelligent automation systems and high-performance digital platforms.",
-  keywords:
-    "PaulX, Ayush Paul, PaulX OS, Blueprint OS, AI Startup India, AI Ecosystem, Full Stack AI Developer",
-  image: "/og-image.png",
-  url: getCanonicalUrl()
+  siteName: SITE_BRAND.name,
+  title: SITE_BRAND.defaultTitle,
+  description: SITE_BRAND.defaultDescription,
+  keywords: SITE_BRAND.defaultKeywords,
+  image: SITE_BRAND.defaultImage,
+  url: `${SITE_URL}/`,
 };

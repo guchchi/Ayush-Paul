@@ -3,12 +3,15 @@ import { motion } from 'motion/react';
 import { Section } from '../components/ui/Section';
 import { VARIANTS } from '../lib/motion-presets';
 import { useSEO } from '../hooks/useSEO';
+import { getCanonicalUrl } from '../lib/domain';
 import { MagneticButton } from '../components/ui/MagneticButton';
 
 export const PrivacyPage = () => {
   useSEO({
     title: "Privacy Policy | Ayush Paul",
-    description: "Privacy policy and data protection information for Ayush Paul's digital headquarters."
+    description: "Privacy policy and data protection information for Ayush Paul's digital headquarters.",
+    url: getCanonicalUrl('/privacy'),
+    image: '/og-image.png',
   });
 
   const date = new Date().toLocaleDateString('en-US', { 

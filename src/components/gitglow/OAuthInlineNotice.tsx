@@ -2,6 +2,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { cn } from '../../lib/utils';
 import { useIsGitGlowHost } from '../../contexts/SEOContext';
+import { IS_GITGLOW_SITE } from '../../config/site';
 
 interface OAuthInlineNoticeProps {
   className?: string;
@@ -11,9 +12,10 @@ interface OAuthInlineNoticeProps {
 export function getGitGlowLegalPaths(hostOverride?: boolean) {
   const isGitGlowHost =
     hostOverride ??
-    (typeof window !== 'undefined' &&
-      (window.location.hostname === 'gitglow.in' ||
-        window.location.hostname === 'www.gitglow.in'));
+    (IS_GITGLOW_SITE ||
+      (typeof window !== 'undefined' &&
+        (window.location.hostname === 'gitglow.in' ||
+          window.location.hostname === 'www.gitglow.in')));
 
   return {
     isGitGlowHost,

@@ -1,3 +1,5 @@
+import { SITE_URL } from '../config/site';
+
 export type SchemaType = 'Organization' | 'WebSite' | 'WebPage' | 'Product' | 'Course' | 'Article' | 'FAQPage' | 'BreadcrumbList';
 
 export interface SchemaConfig {
@@ -11,7 +13,7 @@ export interface SchemaConfig {
 export class SchemaFactory {
   private schemas: any[] = [];
 
-  constructor(private baseUrl: string = 'https://ayushpaul.in') {}
+  constructor(private baseUrl: string = SITE_URL) {}
 
   /**
    * Generates Organization schema (Brand Knowledge Panel signals)

@@ -4,6 +4,7 @@ import { motion } from "motion/react";
 import { auth, db, collection, getDocs, query, where, orderBy, addDoc, serverTimestamp } from "../firebase";
 import { useSEO } from "../hooks/useSEO";
 import { getCanonicalUrl } from "../lib/domain";
+import { SITE_URL } from "../config/site";
 import { AuthModal } from "../components/ui/AuthModal";
 
 // Modular Sections
@@ -94,7 +95,7 @@ export const AcademyPage = () => {
   }, []);
 
   useSEO({
-    title: "Academy & Courses | AyushPaul.in",
+    title: `Academy & Courses | ${SITE_URL.replace(/^https?:\/\//, '')}`,
     description: "Master AI workflows, web development foundations, SEO engines, and operations automation through structured, project-driven learning tracks.",
     keywords: "Ayush Paul Academy, AI for Builders, Web Development, Next.js, SEO, Automation, Make.com Courses",
     url: getCanonicalUrl("/academy"),

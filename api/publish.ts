@@ -16,6 +16,9 @@ if (!admin.apps.length) {
 const db = getFirestore(admin.app(), process.env.VITE_FIREBASE_FIRESTORE_DB_ID || "ai-studio-6f7a6913-c65e-47b5-b8e9-f7f028d7591a");
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
+  if (process.env.SITE_TARGET && process.env.SITE_TARGET !== 'portfolio') {
+    return res.status(404).json({ error: 'Not Found' });
+  }
   // Only allow POST
   if (req.method !== 'POST') {
     return res.status(405).json({ error: 'Method not allowed' });

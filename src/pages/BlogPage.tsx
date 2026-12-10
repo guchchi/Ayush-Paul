@@ -6,8 +6,16 @@ import { cn } from "../lib/utils";
 import { formatDate } from "../lib/firebase-utils";
 import { SystemEmptyState } from "../components/ui/SystemEmptyState";
 import { getKnowledgeGraph } from "../lib/knowledge-graph/instance";
+import { useSEO } from "../hooks/useSEO";
+import { getCanonicalUrl } from "../lib/domain";
 
 export const BlogPage = () => {
+  useSEO({
+    title: "Insights & Engineering Logs | Ayush Paul",
+    description: "Deep dives into system architecture, AI workflows, and digital product engineering.",
+    url: getCanonicalUrl("/blog"),
+    image: "/og-image.png",
+  });
   const [posts, setPosts] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");

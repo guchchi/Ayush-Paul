@@ -7,6 +7,7 @@ import {
 } from "lucide-react";
 import { db, doc, updateDoc, serverTimestamp } from "../../../firebase";
 import { cn } from "../../../lib/utils";
+import { SITE_URL } from "../../../config/site";
 
 interface CreatorData {
   id?: string;
@@ -66,8 +67,8 @@ export const CreatorDetailModal: React.FC<Props> = ({
   const pendingCommission = creator.payoutStatus === 'pending' ? totalCommission : 0;
   const paidCommission = creator.payoutStatus === 'paid' ? totalCommission : sales.filter(s => s.commission).reduce((sum, s) => sum + (s.commission || 0), 0);
 
-  const referralLink = `https://ayushpaul.in?ref=${creator.code}`;
-  const creatorParamLink = `https://ayushpaul.in?creator=${creator.code}`;
+  const referralLink = `${SITE_URL}?ref=${creator.code}`;
+  const creatorParamLink = `${SITE_URL}?creator=${creator.code}`;
 
   const [copied, setCopied] = useState<'ref' | 'creator' | null>(null);
   const [copiedRef, setCopiedRef] = useState(false);

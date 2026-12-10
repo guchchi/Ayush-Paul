@@ -2,6 +2,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { AlertTriangle, ArrowLeft, FileText } from 'lucide-react';
 import { useSEO } from '../../../hooks/useSEO';
+import { getCanonicalUrl } from '../../../lib/domain';
 import { useIsGitGlowHost } from '../../../contexts/SEOContext';
 import { GitGlowFooter } from '../../../components/gitglow/GitGlowFooter';
 import '../../../components/gitglow/gitglow-theme.css';
@@ -14,8 +15,8 @@ export const GitGlowTermsPage: React.FC = () => {
     title: 'Terms of Service — GitGlow',
     description:
       'Terms of service, user responsibilities, GitHub policy disclaimers, and liability terms for GitGlow.',
-    url: 'https://gitglow.in/terms',
-    image: 'https://gitglow.in/images/gitglow/og-gitglow.png',
+    url: getCanonicalUrl('/terms'),
+    image: getCanonicalUrl('/images/gitglow/og-gitglow.png'),
   });
 
   const sections = [

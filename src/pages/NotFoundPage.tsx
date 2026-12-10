@@ -3,12 +3,19 @@ import { motion } from 'motion/react';
 import { Link } from 'react-router-dom';
 import { Home, ArrowLeft, Ghost } from 'lucide-react';
 import { useSEO } from '../hooks/useSEO';
+import { IS_GITGLOW_SITE } from '../config/site';
+import { getCanonicalUrl } from '../lib/domain';
 import { MagneticButton } from '../components/ui/MagneticButton';
 
 export const NotFoundPage = () => {
   useSEO({
-    title: "404 — Page Not Found | GitGlow",
-    description: "The page you are looking for does not exist or has been moved. Return to GitGlow to scan your GitHub profile.",
+    title: IS_GITGLOW_SITE
+      ? "404 — Page Not Found | GitGlow"
+      : "404 — Page Not Found | Ayush Paul",
+    description: IS_GITGLOW_SITE
+      ? "The page you are looking for does not exist or has been moved. Return to GitGlow to scan your GitHub profile."
+      : "The page you are looking for does not exist or has been moved. Return to Ayush Paul's portfolio.",
+    url: getCanonicalUrl('/404'),
     noindex: true,
   });
   return (
@@ -56,7 +63,9 @@ export const NotFoundPage = () => {
             transition={{ delay: 0.3 }}
             className="text-[#8B949E] text-base md:text-lg font-medium max-w-md mx-auto"
           >
-            The URL you entered does not exist or has been moved. Return to GitGlow to scan your GitHub achievements.
+            {IS_GITGLOW_SITE
+              ? 'The URL you entered does not exist or has been moved. Return to GitGlow to scan your GitHub achievements.'
+              : 'The URL you entered does not exist or has been moved. Return to the home page to explore blueprints and engineering systems.'}
           </motion.p>
         </div>
 

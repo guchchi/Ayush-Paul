@@ -16,6 +16,7 @@ import {
 import { GITHUB_BADGES } from '../../../data/gitglow/github-badges';
 import { GitGlowFooter } from '../../../components/gitglow/GitGlowFooter';
 import { useSEO } from '../../../hooks/useSEO';
+import { getCanonicalUrl } from '../../../lib/domain';
 import { useIsGitGlowHost } from '../../../contexts/SEOContext';
 import { cn } from '../../../lib/utils';
 import '../../../components/gitglow/gitglow-theme.css';
@@ -189,8 +190,8 @@ export const GitGlowLearnPage: React.FC = () => {
       'Technical reference for GitGlow: manual git and gh CLI commands for Quickdraw, Pull Shark, YOLO, Pair Extraordinaire, and Galaxy Brain, OAuth scope details, troubleshooting, and FAQ.',
     keywords:
       'gitglow docs, github badges cli, gh cli commands, pull shark cli, pair extraordinaire trailer, github achievements troubleshooting',
-    url: 'https://gitglow.in/learn',
-    image: 'https://gitglow.in/images/gitglow/og-gitglow.png',
+    url: getCanonicalUrl('/learn'),
+    image: getCanonicalUrl('/images/gitglow/og-gitglow.png'),
     schema: {
       '@context': 'https://schema.org',
       '@type': 'FAQPage',

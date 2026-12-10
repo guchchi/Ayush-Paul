@@ -1,5 +1,8 @@
 import jsPDF from 'jspdf';
 import type { OfferBlueprint } from '../../types/offer-engineering';
+import { SITE_URL } from '../../config/site';
+
+const SITE_HOST = SITE_URL.replace(/^https?:\/\//, '');
 
 /* ── Layout Constants ── */
 const PW = 210;
@@ -349,7 +352,7 @@ function drawHeader(doc: jsPDF, y: number, bp: OfferBlueprint, sid?: string | nu
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(5.5);
   doc.setTextColor('#9ca3af');
-  doc.text('· AyushPaul.in', M + doc.getTextWidth('CLIENT ACQUISITION SYSTEM') + 1.5, y);
+  doc.text(`· ${SITE_HOST}`, M + doc.getTextWidth('CLIENT ACQUISITION SYSTEM') + 1.5, y);
   y += 8;
 
   // Prepared Proposal label
@@ -404,7 +407,7 @@ function footer(doc: jsPDF, page: number) {
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(6);
   doc.setTextColor('#9ca3af');
-  doc.text('Client Acquisition System · AyushPaul.in · PDF TEMPLATE v4', M, y + 4);
+  doc.text(`Client Acquisition System · ${SITE_HOST} · PDF TEMPLATE v4`, M, y + 4);
   doc.text(`${new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}`, PW - M, y + 4, { align: 'right' });
 }
 

@@ -1,6 +1,7 @@
 import { useEffect, useContext } from 'react';
 import { defaultSEO } from '../config/seo';
-import { DOMAINS, getCanonicalUrl, isPrimaryDomain } from '../lib/domain';
+import { IS_GITGLOW_SITE, SITE_URL } from '../config/site';
+import { getCanonicalUrl } from '../lib/domain';
 import { SEOContext } from '../contexts/SEOContext';
 
 interface SEOProps {
@@ -23,7 +24,7 @@ export const useSEO = ({
   schema = null,
 }: SEOProps = {}) => {
   const context = useContext(SEOContext);
-  
+
   if (context && !context.isClient) {
     // Record SEO data during SSR execution (renderToString is synchronous)
     context.seoData = { title, description, keywords, image, url, noindex, schema };
@@ -48,28 +49,30 @@ export const useSEO = ({
     setMetaTag('name', 'description', description);
     setMetaTag('name', 'keywords', keywords);
 
-    const isGitGlowSite = isPrimaryDomain();
-    const resolvedBaseUrl = isGitGlowSite ? DOMAINS.PRIMARY : DOMAINS.LEGACY;
-    const resolveForHost = (targetUrl: string) => {
-      if (targetUrl.startsWith('http')) return targetUrl;
-      const cleanPath = targetUrl.startsWith('/') ? targetUrl : `/${targetUrl}`;
-      return `${resolvedBaseUrl}${cleanPath}`;
+    const resolveUrl = (targetUrl: string) => {
+      if (targetUrl.startsWith('http://') || targetUrl.startsWith('https://')) {
+        return targetUrl;
+      }
+      return getCanonicalUrl(targetUrl);
     };
+
+    const resolvedUrl = resolveUrl(url);
+    const resolvedImage = resolveUrl(image);
 
     // 3. Open Graph Tags
     setMetaTag('property', 'og:title', title);
     setMetaTag('property', 'og:description', description);
-    setMetaTag('property', 'og:image', resolveForHost(image));
-    setMetaTag('property', 'og:url', resolveForHost(url));
+    setMetaTag('property', 'og:image', resolvedImage);
+    setMetaTag('property', 'og:url', resolvedUrl);
     setMetaTag('property', 'og:type', 'website');
-    setMetaTag('property', 'og:site_name', isGitGlowSite ? 'GitGlow' : defaultSEO.siteName);
+    setMetaTag('property', 'og:site_name', defaultSEO.siteName);
 
     // 4. Twitter Card Tags
     setMetaTag('name', 'twitter:card', 'summary_large_image');
-    setMetaTag('name', 'twitter:url', resolveForHost(url));
+    setMetaTag('name', 'twitter:url', resolvedUrl);
     setMetaTag('name', 'twitter:title', title);
     setMetaTag('name', 'twitter:description', description);
-    setMetaTag('name', 'twitter:image', resolveForHost(image));
+    setMetaTag('name', 'twitter:image', resolvedImage);
 
     // 5. Canonical URL
     let canonical = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
@@ -78,7 +81,7 @@ export const useSEO = ({
       canonical.setAttribute('rel', 'canonical');
       document.head.appendChild(canonical);
     }
-    canonical.setAttribute('href', resolveForHost(url));
+    canonical.setAttribute('href', resolvedUrl);
 
     // 6. Robots / Indexing
     if (noindex) {
@@ -96,95 +99,96 @@ export const useSEO = ({
       document.head.appendChild(scriptEntry);
     }
 
-    const baseUrl = resolvedBaseUrl;
-    const currentUrl = resolveForHost(url);
+    const baseUrl = SITE_URL;
 
-    const organizationSchema = isGitGlowSite
+    const organizationSchema = IS_GITGLOW_SITE
       ? {
-          "@type": "Organization",
-          "@id": `${baseUrl}/#organization`,
-          "name": "GitGlow",
-          "url": baseUrl,
-          "logo": {
-            "@type": "ImageObject",
-            "url": `${baseUrl}/images/gitglow/og-gitglow.png`
-          }
+          '@type': 'Organization',
+          '@id': `${baseUrl}/#organization`,
+          name: 'GitGlow',
+          url: baseUrl,
+          logo: {
+            '@type': 'ImageObject',
+            url: `${baseUrl}/images/gitglow/og-gitglow.png`,
+          },
         }
       : {
-          "@type": "Organization",
-          "@id": `${baseUrl}/#organization`,
-          "name": "PaulX",
-          "url": baseUrl,
-          "logo": {
-            "@type": "ImageObject",
-            "url": `${baseUrl}/og-image.png`
+          '@type': 'Organization',
+          '@id': `${baseUrl}/#organization`,
+          name: 'PaulX',
+          url: baseUrl,
+          logo: {
+            '@type': 'ImageObject',
+            url: `${baseUrl}/og-image.png`,
           },
-          "sameAs": [
-            "https://github.com/guchchi",
-            "https://www.linkedin.com/in/paulayush/",
-            "https://www.youtube.com/@ALX-17",
-            "https://www.fiverr.com/ayushpaulx",
-            "https://www.instagram.com/ayushpaul_/",
-            "https://twitter.com/ayushpaul_"
-          ]
+          sameAs: [
+            'https://github.com/guchchi',
+            'https://www.linkedin.com/in/paulayush/',
+            'https://www.youtube.com/@ALX-17',
+            'https://www.fiverr.com/ayushpaulx',
+            'https://www.instagram.com/ayushpaul_/',
+            'https://twitter.com/ayushpaul_',
+          ],
         };
 
-    const websiteSchema = isGitGlowSite
+    const websiteSchema = IS_GITGLOW_SITE
       ? {
-          "@type": "WebSite",
-          "@id": `${baseUrl}/#website`,
-          "url": baseUrl,
-          "name": "GitGlow",
-          "publisher": {
-            "@id": `${baseUrl}/#organization`
-          }
+          '@type': 'WebSite',
+          '@id': `${baseUrl}/#website`,
+          url: baseUrl,
+          name: 'GitGlow',
+          publisher: {
+            '@id': `${baseUrl}/#organization`,
+          },
         }
       : {
-          "@type": "WebSite",
-          "@id": `${baseUrl}/#website`,
-          "url": baseUrl,
-          "name": "PaulX",
-          "publisher": {
-            "@id": `${baseUrl}/#organization`
+          '@type': 'WebSite',
+          '@id': `${baseUrl}/#website`,
+          url: baseUrl,
+          name: 'PaulX',
+          publisher: {
+            '@id': `${baseUrl}/#organization`,
           },
-          "potentialAction": {
-            "@type": "SearchAction",
-            "target": {
-              "@type": "EntryPoint",
-              "urlTemplate": `${baseUrl}/blog?q={search_term_string}`
+          potentialAction: {
+            '@type': 'SearchAction',
+            target: {
+              '@type': 'EntryPoint',
+              urlTemplate: `${baseUrl}/blog?q={search_term_string}`,
             },
-            "query-input": "required name=search_term_string"
-          }
+            'query-input': 'required name=search_term_string',
+          },
         };
 
     const webpageSchema = {
-      "@type": "WebPage",
-      "@id": `${currentUrl}#webpage`,
-      "url": currentUrl,
-      "name": title,
-      "description": description,
-      "isPartOf": {
-        "@id": `${baseUrl}/#website`
+      '@type': 'WebPage',
+      '@id': `${resolvedUrl}#webpage`,
+      url: resolvedUrl,
+      name: title,
+      description: description,
+      isPartOf: {
+        '@id': `${baseUrl}/#website`,
       },
-      "about": {
-        "@id": `${baseUrl}/#organization`
-      }
+      about: {
+        '@id': `${baseUrl}/#organization`,
+      },
     };
 
-    const personSchema = {
-      "@type": "Person",
-      "@id": `${baseUrl}/#person`,
-      "name": "Ayush Paul",
-      "jobTitle": "AI Developer & Full Stack Engineer",
-      "url": baseUrl,
-      "image": {
-        "@type": "ImageObject",
-        "url": `${baseUrl}/founder.png`
-      },
-      "worksFor": {
-        "@id": `${baseUrl}/#organization`
-      }
-    };
+    const personSchema = IS_GITGLOW_SITE
+      ? null
+      : {
+          '@type': 'Person',
+          '@id': `${baseUrl}/#person`,
+          name: 'Ayush Paul',
+          jobTitle: 'AI Developer & Full Stack Engineer',
+          url: baseUrl,
+          image: {
+            '@type': 'ImageObject',
+            url: `${baseUrl}/founder.png`,
+          },
+          worksFor: {
+            '@id': `${baseUrl}/#organization`,
+          },
+        };
 
     let customSchemas: any[] = [];
     if (schema) {
@@ -193,26 +197,18 @@ export const useSEO = ({
       } else if (schema['@graph']) {
         customSchemas = schema['@graph'];
       } else {
-        // Strip @context if it exists in the custom schema since we wrap it in @graph
         const { '@context': _, ...cleanSchema } = schema;
         customSchemas = [cleanSchema];
       }
     }
 
-    const finalSchema = {
-      "@context": "https://schema.org",
-      "@graph": [
-        organizationSchema,
-        websiteSchema,
-        webpageSchema,
-        personSchema,
-        ...customSchemas
-      ]
-    };
+    const graphNodes: any[] = [organizationSchema, websiteSchema, webpageSchema];
+    if (personSchema) graphNodes.push(personSchema);
+    graphNodes.push(...customSchemas);
 
-    scriptEntry.textContent = JSON.stringify(finalSchema);
-
-    // Cleanup: In an SPA, we usually leave the tags as is until overridden by the next page.
-    // So there is no explicit cleanup of the meta tags because the next call of useSEO automatically replaces them.
+    scriptEntry.textContent = JSON.stringify({
+      '@context': 'https://schema.org',
+      '@graph': graphNodes,
+    });
   }, [title, description, keywords, image, url, noindex, schema]);
 };

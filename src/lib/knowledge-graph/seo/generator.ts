@@ -2,6 +2,7 @@ import { BaseNode } from '../core/types';
 import { IGraphRepository } from '../repositories/interface';
 import { GraphQueryApi } from '../services/query';
 import { GraphCache } from '../services/cache';
+import { SITE_URL } from '../../../config/site';
 
 export interface SeoMetadataViewModel {
   title: string;
@@ -20,7 +21,7 @@ export class SeoProjectionService {
   private query: GraphQueryApi;
   private cache: GraphCache;
 
-  constructor(private repo: IGraphRepository, private baseUrl: string = 'https://ayushpaul.in') {
+  constructor(private repo: IGraphRepository, private baseUrl: string = SITE_URL) {
     this.query = new GraphQueryApi(repo);
     this.cache = GraphCache.getInstance();
   }

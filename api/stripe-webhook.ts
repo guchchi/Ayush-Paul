@@ -112,6 +112,9 @@ async function buffer(readable: NodeJS.ReadableStream) {
 }
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
+  if (process.env.SITE_TARGET && process.env.SITE_TARGET !== "portfolio") {
+    return res.status(404).json({ error: "Not Found" });
+  }
   if (req.method !== "POST") {
     res.setHeader("Allow", "POST");
     return res.status(405).end("Method Not Allowed");
