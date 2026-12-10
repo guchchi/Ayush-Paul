@@ -17,11 +17,13 @@ import {
   ACHIEVABLE_BADGE_IDS,
   BADGE_GUIDE_SPECS,
   isAchievableBadgeId,
+  buildBadgeGuideSchema,
 } from '../../../data/gitglow/badge-guide-content';
 import { GitGlowFooter } from '../../../components/gitglow/GitGlowFooter';
 import { Card } from '../../../components/ui/card';
 import { useSEO } from '../../../hooks/useSEO';
 import { cn } from '../../../lib/utils';
+import { isGitGlowHost as checkGitGlowHost } from '../../../lib/domain';
 import '../../../components/gitglow/gitglow-theme.css';
 
 export const GitGlowBadgeGuidePage: React.FC = () => {
@@ -29,10 +31,7 @@ export const GitGlowBadgeGuidePage: React.FC = () => {
   const [copiedCmd, setCopiedCmd] = useState(false);
   const [openFaqIdx, setOpenFaqIdx] = useState<number | null>(0);
 
-  const isGitGlowHost =
-    typeof window !== 'undefined' &&
-    (window.location.hostname === 'gitglow.in' ||
-      window.location.hostname === 'www.gitglow.in');
+  const isGitGlowHost = checkGitGlowHost();
   const base = isGitGlowHost ? '' : '/blueprints/gitglow';
   const homePath = isGitGlowHost ? '/' : '/blueprints/gitglow';
 
@@ -53,18 +52,7 @@ export const GitGlowBadgeGuidePage: React.FC = () => {
     keywords: `${badge.name.toLowerCase()} github badge, github achievements, ${badge.id}, gitglow`,
     url: canonicalUrl,
     image: 'https://gitglow.in/images/gitglow/og-gitglow.png',
-    schema: {
-      '@context': 'https://schema.org',
-      '@type': 'FAQPage',
-      mainEntity: spec.faqs.map((f) => ({
-        '@type': 'Question',
-        name: f.q,
-        acceptedAnswer: {
-          '@type': 'Answer',
-          text: f.a,
-        },
-      })),
-    },
+    schema: buildBadgeGuideSchema(badge, spec),
   });
 
   const handleCopyCommand = async (cmd: string) => {

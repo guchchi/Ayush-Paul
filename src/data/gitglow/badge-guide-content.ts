@@ -32,6 +32,62 @@ export function isAchievableBadgeId(badgeId: string): boolean {
   return (ACHIEVABLE_BADGE_IDS as readonly string[]).includes(badgeId);
 }
 
+/**
+ * Builds the canonical Schema.org @graph (BreadcrumbList + optional HowTo + FAQPage)
+ * for a GitGlow badge guide page so SSR prerendering and client hydration match.
+ */
+export function buildBadgeGuideSchema(
+  badge: { id: string; name: string; howToGet?: string },
+  spec?: BadgeGuideSpec
+) {
+  const canonicalUrl = `https://gitglow.in/badges/${badge.id}`;
+  const achievable = isAchievableBadgeId(badge.id);
+  const graph: Record<string, any>[] = [
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://gitglow.in/' },
+        { '@type': 'ListItem', position: 2, name: 'Badges', item: 'https://gitglow.in/badges' },
+        { '@type': 'ListItem', position: 3, name: badge.name, item: canonicalUrl },
+      ],
+    },
+  ];
+
+  if (achievable && spec?.steps?.length) {
+    graph.push({
+      '@type': 'HowTo',
+      name: `How to get the ${badge.name} GitHub badge`,
+      description: spec.directAnswer || badge.howToGet,
+      totalTime: 'PT3M',
+      step: spec.steps.map((step, index) => ({
+        '@type': 'HowToStep',
+        position: index + 1,
+        name: step.title,
+        text: step.detail,
+      })),
+    });
+  }
+
+  if (spec?.faqs?.length) {
+    graph.push({
+      '@type': 'FAQPage',
+      mainEntity: spec.faqs.map((f) => ({
+        '@type': 'Question',
+        name: f.q,
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: f.a,
+        },
+      })),
+    });
+  }
+
+  return {
+    '@context': 'https://schema.org',
+    '@graph': graph,
+  };
+}
+
 export const BADGE_GUIDE_SPECS: Record<string, BadgeGuideSpec> = {
   quickdraw: {
     isAchievable: true,

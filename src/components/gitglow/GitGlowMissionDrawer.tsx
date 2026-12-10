@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { GITHUB_BADGES } from '../../data/gitglow/github-badges';
+import { isGitGlowHost } from '../../lib/domain';
 import { OAuthConnectPopover } from './OAuthConnectPopover';
 import { Badge } from '../ui/badge';
 
@@ -270,7 +271,7 @@ export const GitGlowMissionDrawer: React.FC<GitGlowMissionDrawerProps> = ({
             {/* Link to Dedicated SEO Guide Page */}
             <div className="pt-1">
               <Link
-                to={`/blueprints/gitglow/engine?badge=${badge.id}`}
+                to={`${isGitGlowHost() ? '' : '/blueprints/gitglow'}/engine?badge=${badge.id}`}
                 className="inline-flex items-center gap-1.5 text-xs text-primary hover:underline font-medium"
               >
                 <span>Open in Engine workspace</span>
@@ -335,7 +336,7 @@ export const GitGlowMissionDrawer: React.FC<GitGlowMissionDrawerProps> = ({
               </div>
             ) : (
               <Link
-                to={`/blueprints/gitglow/engine?badge=${badge.id}`}
+                to={`${isGitGlowHost() ? '' : '/blueprints/gitglow'}/engine?badge=${badge.id}`}
                 onClick={onClose}
                 className="w-full py-3.5 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground font-semibold text-sm transition-colors flex items-center justify-center gap-2 cursor-pointer shadow-xs"
               >
@@ -347,7 +348,7 @@ export const GitGlowMissionDrawer: React.FC<GitGlowMissionDrawerProps> = ({
             {/* CLI Manual Fallback Link */}
             <div className="text-center">
               <Link
-                to={`/blueprints/gitglow/engine?badge=${badge.id}`}
+                to={`${isGitGlowHost() ? '' : '/blueprints/gitglow'}/engine?badge=${badge.id}`}
                 onClick={onClose}
                 className="text-[11px] text-muted-foreground hover:text-foreground transition-colors"
               >

@@ -7,7 +7,7 @@ import { db, collection, getDocs } from './firebase';
 import { SEOProvider, SEOContextType } from './contexts/SEOContext';
 import { SchemaFactory } from './utils/schemaFactory';
 import { GITHUB_BADGES } from './data/gitglow/github-badges';
-import { BADGE_GUIDE_SPECS, isAchievableBadgeId } from './data/gitglow/badge-guide-content';
+import { BADGE_GUIDE_SPECS, isAchievableBadgeId, buildBadgeGuideSchema } from './data/gitglow/badge-guide-content';
 import { GITGLOW_HOME_FAQS } from './data/gitglow/home-faqs';
 
 export function render(url: string): Promise<{ html: string; seoData: any }> {
@@ -309,18 +309,7 @@ export async function getRoutesConfig() {
       description: spec?.directAnswer || badge.howToGet,
       url: `https://gitglow.in/badges/${badge.id}`,
       image: 'https://gitglow.in/images/gitglow/og-gitglow.png',
-      schema: {
-        '@context': 'https://schema.org',
-        '@type': 'FAQPage',
-        mainEntity: (spec?.faqs || []).map((f) => ({
-          '@type': 'Question',
-          name: f.q,
-          acceptedAnswer: {
-            '@type': 'Answer',
-            text: f.a,
-          },
-        })),
-      },
+      schema: buildBadgeGuideSchema(badge, spec),
     };
 
     routes.push(
@@ -334,10 +323,38 @@ export async function getRoutesConfig() {
     {
       url: '/badges',
       seoData: {
-        title: 'All GitHub Profile Badges & How to Unlock Them (2026) | GitGlow',
-        description: 'Complete directory of the 5 achievable GitHub profile badges — Quickdraw, Pull Shark, YOLO, Pair Extraordinaire, and Galaxy Brain — with CLI commands and sandbox guides.',
+        title: 'All GitHub Profile Badges & Unlock Guides (2026) | GitGlow',
+        description: 'Explore all 5 achievable GitHub badges — Quickdraw, Pull Shark, YOLO, Pair Extraordinaire & Galaxy Brain — with CLI commands and guides. Scan free.',
         url: 'https://gitglow.in/badges',
         image: 'https://gitglow.in/images/gitglow/og-gitglow.png',
+        schema: {
+          '@context': 'https://schema.org',
+          '@graph': [
+            {
+              '@type': 'BreadcrumbList',
+              itemListElement: [
+                { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://gitglow.in/' },
+                { '@type': 'ListItem', position: 2, name: 'Badges', item: 'https://gitglow.in/badges' },
+              ],
+            },
+            {
+              '@type': 'CollectionPage',
+              name: 'All GitHub Profile Badges & Guides (2026)',
+              url: 'https://gitglow.in/badges',
+              description: 'Index of achievable and legacy GitHub profile badges with exact requirements, CLI steps, and interactive sandbox workflows.',
+              mainEntity: {
+                '@type': 'ItemList',
+                itemListElement: GITHUB_BADGES.map((b, index) => ({
+                  '@type': 'ListItem',
+                  position: index + 1,
+                  name: b.name,
+                  url: `https://gitglow.in/badges/${b.id}`,
+                  description: b.howToGet,
+                })),
+              },
+            },
+          ],
+        },
       },
     },
     {

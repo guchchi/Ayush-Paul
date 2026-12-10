@@ -56,6 +56,12 @@
     },
     {
       "source": "/:path*",
+      "has": [{ "type": "host", "value": "www.gitglow.in" }],
+      "destination": "https://gitglow.in/:path*",
+      "permanent": true
+    },
+    {
+      "source": "/:path*",
       "has": [{ "type": "host", "value": "www.ayushpaul.in" }],
       "destination": "https://ayushpaul.in/:path*",
       "permanent": true
@@ -124,6 +130,15 @@
     }
   ],
   "headers": [
+    {
+      "source": "/engine",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
+    },
     {
       "source": "/(.*)",
       "headers": [

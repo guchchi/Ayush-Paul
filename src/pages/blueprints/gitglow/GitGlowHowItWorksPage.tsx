@@ -15,6 +15,7 @@ import {
 import { GitGlowFooter } from '../../../components/gitglow/GitGlowFooter';
 import { useGitGlowStore } from '../../../lib/gitglow/gitglow-store';
 import { useSEO } from '../../../hooks/useSEO';
+import { isGitGlowHost as checkGitGlowHost } from '../../../lib/domain';
 import '../../../components/gitglow/gitglow-theme.css';
 
 const HOW_IT_WORKS_FAQS = [
@@ -66,10 +67,7 @@ export const GitGlowHowItWorksPage: React.FC = () => {
   const { isScanning, setTargetUsername, runScan } =
     useGitGlowStore();
 
-  const isGitGlowHost =
-    typeof window !== 'undefined' &&
-    (window.location.hostname === 'gitglow.in' ||
-      window.location.hostname === 'www.gitglow.in');
+  const isGitGlowHost = checkGitGlowHost();
   const homePath = isGitGlowHost ? '/' : '/blueprints/gitglow';
   const learnPath = isGitGlowHost ? '/learn' : '/blueprints/gitglow/learn';
 

@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { cn } from '../../lib/utils';
+import { isGitGlowHost as checkGitGlowHost } from '../../lib/domain';
 
 interface OAuthInlineNoticeProps {
   className?: string;
@@ -8,10 +9,7 @@ interface OAuthInlineNoticeProps {
 }
 
 export function getGitGlowLegalPaths() {
-  const isGitGlowHost =
-    typeof window !== 'undefined' &&
-    (window.location.hostname === 'gitglow.in' ||
-      window.location.hostname === 'www.gitglow.in');
+  const isGitGlowHost = checkGitGlowHost();
 
   return {
     isGitGlowHost,

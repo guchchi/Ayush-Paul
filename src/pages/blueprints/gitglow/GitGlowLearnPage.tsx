@@ -17,6 +17,7 @@ import { GITHUB_BADGES } from '../../../data/gitglow/github-badges';
 import { GitGlowFooter } from '../../../components/gitglow/GitGlowFooter';
 import { useSEO } from '../../../hooks/useSEO';
 import { cn } from '../../../lib/utils';
+import { isGitGlowHost as checkGitGlowHost } from '../../../lib/domain';
 import '../../../components/gitglow/gitglow-theme.css';
 
 interface DocSection {
@@ -178,10 +179,7 @@ const DOCS_FAQS = [
 ];
 
 export const GitGlowLearnPage: React.FC = () => {
-  const isGitGlowHost =
-    typeof window !== 'undefined' &&
-    (window.location.hostname === 'gitglow.in' ||
-      window.location.hostname === 'www.gitglow.in');
+  const isGitGlowHost = checkGitGlowHost();
   const base = isGitGlowHost ? '' : '/blueprints/gitglow';
   const homePath = isGitGlowHost ? '/' : '/blueprints/gitglow';
 

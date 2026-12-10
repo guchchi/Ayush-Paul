@@ -40,6 +40,11 @@ export const isPrimaryDomain = () => {
 };
 
 /**
+ * Checks if the app is running on gitglow.in (or SSR, which prerenders gitglow.in root routes).
+ */
+export const isGitGlowHost = () => isPrimaryDomain();
+
+/**
  * Detects if the current domain is a Vercel preview or backup domain.
  */
 export const isVercelDomain = () => {

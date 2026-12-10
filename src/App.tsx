@@ -68,6 +68,11 @@ const PageLoading = () => (
   </div>
 );
 
+const GitGlowBadgeRedirect: React.FC = () => {
+  const { badgeId } = useParams<{ badgeId: string }>();
+  return <Navigate to={badgeId ? `/badges/${badgeId}` : '/badges'} replace />;
+};
+
 const GitGlowPageSkeleton = () => (
   <div className="min-h-screen bg-[#0a0e14] text-[#eef2f7] px-4 sm:px-6 pt-6 pb-16">
     <div className="max-w-[860px] mx-auto h-12 rounded-full bg-white/[0.04] border border-white/10 animate-pulse mb-12" />
@@ -194,10 +199,13 @@ export default function App() {
                 <Route path="/privacy" element={wrapInLayout(<GitGlowPrivacyPage />)} />
                 <Route path="/terms" element={wrapInLayout(<GitGlowTermsPage />)} />
                 <Route path="/blueprints/gitglow" element={<Navigate to="/" replace />} />
-                <Route path="/blueprints/gitglow/learn" element={wrapInLayout(<GitGlowLearnPage />)} />
-                <Route path="/blueprints/gitglow/engine" element={<GitGlowEnginePage />} />
-                <Route path="/blueprints/gitglow/badges" element={wrapInLayout(<GitGlowBadgesIndexPage />)} />
-                <Route path="/blueprints/gitglow/badges/:badgeId" element={wrapInLayout(<GitGlowBadgeGuidePage />)} />
+                <Route path="/blueprints/gitglow/learn" element={<Navigate to="/learn" replace />} />
+                <Route path="/blueprints/gitglow/engine" element={<Navigate to="/engine" replace />} />
+                <Route path="/blueprints/gitglow/badges" element={<Navigate to="/badges" replace />} />
+                <Route path="/blueprints/gitglow/badges/:badgeId" element={<GitGlowBadgeRedirect />} />
+                <Route path="/blueprints/gitglow/how-it-works" element={<Navigate to="/how-it-works" replace />} />
+                <Route path="/blueprints/gitglow/privacy" element={<Navigate to="/privacy" replace />} />
+                <Route path="/blueprints/gitglow/terms" element={<Navigate to="/terms" replace />} />
                 <Route path="*" element={<NotFoundPage />} />
               </Routes>
             ) : (

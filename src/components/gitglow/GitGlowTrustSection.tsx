@@ -18,6 +18,7 @@ import {
 import { Link } from 'react-router-dom';
 import { Card } from '../ui/card';
 import { EASING } from '../../lib/motion-presets';
+import { isGitGlowHost } from '../../lib/domain';
 
 interface SleekStep {
   id: number;
@@ -552,7 +553,7 @@ export const GitGlowTrustSection: React.FC = () => {
                       : 'Claimed & verified'}
               </span>
               <Link
-                to="/blueprints/gitglow/how-it-works"
+                to={isGitGlowHost() ? '/how-it-works' : '/blueprints/gitglow/how-it-works'}
                 className="text-primary hover:underline inline-flex items-center gap-1 font-semibold"
               >
                 <span>Security Deep Dive</span>

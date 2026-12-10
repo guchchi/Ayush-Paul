@@ -4,6 +4,7 @@ import { ArrowRight, ShieldCheck } from 'lucide-react';
 import { GitGlowLogo } from './GitGlowLogo';
 import { Card } from '../ui/card';
 import { useGitGlowStore } from '../../lib/gitglow/gitglow-store';
+import { isGitGlowHost as checkGitGlowHost } from '../../lib/domain';
 
 interface GitGlowFooterProps {
   onScan?: (username: string) => void;
@@ -21,10 +22,7 @@ export const GitGlowFooter: React.FC<GitGlowFooterProps> = ({
   const { setTargetUsername, runScan, isScanning: storeIsScanning } = useGitGlowStore();
   const isScanning = isScanningProp ?? storeIsScanning;
   const [footerUsername, setFooterUsername] = useState('');
-  const isGitGlowHost =
-    typeof window !== 'undefined' &&
-    (window.location.hostname === 'gitglow.in' ||
-      window.location.hostname === 'www.gitglow.in');
+  const isGitGlowHost = checkGitGlowHost();
   const base = isGitGlowHost ? '' : '/blueprints/gitglow';
   const homePath = isGitGlowHost ? '/' : '/blueprints/gitglow';
 
@@ -205,7 +203,7 @@ export const GitGlowFooter: React.FC<GitGlowFooterProps> = ({
 
         {/* Bottom Legal Disclaimer */}
         <div className="pt-8 border-t border-border flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-muted-foreground">
-          <p className="text-xs text-muted-foreground font-normal">© 2026 GitGlow. An independent open-source GitHub achievements scanner and guide.</p>
+          <p className="text-xs text-muted-foreground font-normal">© 2026 GitGlow. An independent open-source blueprint project by Ayush Paul.</p>
           <p className="text-xs text-muted-foreground font-normal">
             GitHub and the GitHub logo are registered trademarks of GitHub, Inc. GitGlow is not affiliated with GitHub, Inc.
           </p>
