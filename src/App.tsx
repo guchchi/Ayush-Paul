@@ -115,9 +115,8 @@ const RedirectWithSlug = () => {
 export default function App() {
   const location = useLocation();
   const isGitGlowHost =
-    typeof window !== 'undefined' &&
-    (window.location.hostname === 'gitglow.in' ||
-      window.location.hostname === 'www.gitglow.in');
+    typeof window === 'undefined' ||
+    !window.location.hostname.includes('ayushpaul.in');
   const isGitGlowRoute = isGitGlowHost || location.pathname.startsWith('/blueprints/gitglow');
   const [showConfigWarning, setShowConfigWarning] = useState(true);
   const [isIdle, setIsIdle] = useState(false);
@@ -184,9 +183,7 @@ export default function App() {
           )}
           
           <Suspense fallback={isGitGlowRoute ? <GitGlowPageSkeleton /> : <PageLoading />}>
-            {typeof window !== 'undefined' &&
-            (window.location.hostname === 'gitglow.in' ||
-              window.location.hostname === 'www.gitglow.in') ? (
+            {isGitGlowHost ? (
               <Routes>
                 <Route path="/" element={wrapInLayout(<GitGlowHomePage />)} />
                 <Route path="/learn" element={wrapInLayout(<GitGlowLearnPage />)} />

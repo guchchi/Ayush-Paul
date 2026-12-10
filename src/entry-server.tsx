@@ -52,17 +52,43 @@ export async function getRoutesConfig() {
   const dbId = import.meta.env.VITE_FIREBASE_FIRESTORE_DB_ID || '(default)';
   const apiKey = import.meta.env.VITE_FIREBASE_API_KEY;
 
-  // 1. Static Routes
-  routes.push({ 
-    url: '/', 
-    seoData: { 
-      title: "Ayush Paul | AI Developer, Systems Builder & Digital Creator", 
-      description: "Premium blueprints, AI automation workflows, and engineering systems for builders who ship.",
-      schema: new SchemaFactory()
-        .addOrganization({ name: "Ayush Paul", url: "https://ayushpaul.in" })
-        .addWebSite({ name: "Ayush Paul", url: "https://ayushpaul.in" })
-        .addWebPage({ name: "Ayush Paul | AI Developer", description: "Premium blueprints and AI workflows.", url: "/" })
-        .build()
+  // 1. Static Routes (Primary domain: gitglow.in)
+  routes.push({
+    url: '/',
+    seoData: {
+      title: "GitGlow — Free GitHub Badges Scanner & How to Claim Achievements (2026)",
+      description:
+        "Scan any GitHub profile in 3 seconds, see which of the 5 achievable GitHub badges are missing, and claim Pull Shark, Quickdraw, YOLO, Pair Extraordinaire, and Galaxy Brain free.",
+      keywords:
+        "gitglow, github badges, how to get github badges, claim github badges free, github achievements, pull shark, quickdraw, yolo, pair extraordinaire, galaxy brain",
+      url: "https://gitglow.in/",
+      image: "https://gitglow.in/images/gitglow/og-gitglow.png",
+      schema: {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "WebSite",
+            "name": "GitGlow",
+            "url": "https://gitglow.in/",
+            "description":
+              "Free GitHub Achievements Scanner and step-by-step guide for Quickdraw, Pull Shark, YOLO, Pair Extraordinaire, and Galaxy Brain."
+          },
+          {
+            "@type": "SoftwareApplication",
+            "name": "GitGlow",
+            "applicationCategory": "DeveloperApplication",
+            "operatingSystem": "Web",
+            "url": "https://gitglow.in/",
+            "offers": {
+              "@type": "Offer",
+              "price": "0",
+              "priceCurrency": "USD"
+            },
+            "description":
+              "Scan any GitHub profile in 3 seconds to discover missing official GitHub badges and unlock achievable badges via CLI recipes or isolated sandbox workflows."
+          }
+        ]
+      }
     }
   });
 

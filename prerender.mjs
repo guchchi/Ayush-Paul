@@ -63,19 +63,19 @@ async function prerender() {
         if (seoData.title) {
           html = html.replace(/<title>.*?<\/title>/, `<title>${seoData.title}</title>`);
           html = html.replace(/<meta property="og:title" content="[^"]*"/, `<meta property="og:title" content="${seoData.title}"`);
-          html = html.replace(/<meta name="twitter:title" content="[^"]*"/, `<meta name="twitter:title" content="${seoData.title}"`);
+          html = html.replace(/<meta (?:name|property)="twitter:title" content="[^"]*"/, `<meta property="twitter:title" content="${seoData.title}"`);
         }
         if (seoData.description) {
           html = html.replace(/<meta name="description" content="[^"]*"/, `<meta name="description" content="${seoData.description}"`);
           html = html.replace(/<meta property="og:description" content="[^"]*"/, `<meta property="og:description" content="${seoData.description}"`);
-          html = html.replace(/<meta name="twitter:description" content="[^"]*"/, `<meta name="twitter:description" content="${seoData.description}"`);
+          html = html.replace(/<meta (?:name|property)="twitter:description" content="[^"]*"/, `<meta property="twitter:description" content="${seoData.description}"`);
         }
         if (seoData.keywords) {
           html = html.replace(/<meta name="keywords" content="[^"]*"/, `<meta name="keywords" content="${seoData.keywords}"`);
         }
         if (seoData.image) {
           html = html.replace(/<meta property="og:image" content="[^"]*"/, `<meta property="og:image" content="${seoData.image}"`);
-          html = html.replace(/<meta name="twitter:image" content="[^"]*"/, `<meta name="twitter:image" content="${seoData.image}"`);
+          html = html.replace(/<meta (?:name|property)="twitter:image" content="[^"]*"/, `<meta property="twitter:image" content="${seoData.image}"`);
         }
         if (seoData.url) {
           html = html.replace(/<link rel="canonical" href="[^"]*"/, `<link rel="canonical" href="${seoData.url}"`);
