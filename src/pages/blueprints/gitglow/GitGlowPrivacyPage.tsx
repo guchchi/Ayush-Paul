@@ -13,7 +13,7 @@ export const GitGlowPrivacyPage: React.FC = () => {
   const homePath = isGitGlowHost ? '/' : '/blueprints/gitglow';
 
   useSEO({
-    title: 'Privacy Policy — GitGlow',
+    title: 'GitGlow Privacy Policy',
     description:
       'How GitGlow handles your GitHub OAuth session, public profile scans, sandbox repository actions, and waitlist emails.',
     url: 'https://gitglow.in/privacy',

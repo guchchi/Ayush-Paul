@@ -45,7 +45,7 @@ export const GitGlowHomePage: React.FC = () => {
   useSEO({
     title: 'GitGlow — Free GitHub Badges Scanner & Guide (2026)',
     description:
-      'Scan any GitHub profile in 3 seconds, see missing GitHub badges, and unlock Pull Shark, Quickdraw, YOLO, Pair Extraordinaire & Galaxy Brain free ✓',
+      'Scan any GitHub profile in 3 seconds, see missing GitHub badges, and unlock Pull Shark, Quickdraw, YOLO, Pair Extraordinaire & Galaxy Brain free.',
     keywords:
       'gitglow, github badges, how to get github badges, claim github badges free, github achievements, pull shark, quickdraw, yolo, pair extraordinaire, galaxy brain',
     url: 'https://gitglow.in/',

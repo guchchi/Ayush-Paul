@@ -34,7 +34,7 @@ export const GitGlowBadgesIndexPage: React.FC = () => {
   useSEO({
     title: 'All GitHub Profile Badges & Unlock Guides (2026) | GitGlow',
     description:
-      'Explore all 5 achievable GitHub badges — Quickdraw, Pull Shark, YOLO, Pair Extraordinaire & Galaxy Brain — with CLI commands and guides. Scan free ✓',
+      'Explore all 5 achievable GitHub badges — Quickdraw, Pull Shark, YOLO, Pair Extraordinaire & Galaxy Brain — with CLI commands and guides. Scan free.',
     keywords:
       'github badges list, all github achievements, quickdraw, pull shark, yolo, pair extraordinaire, galaxy brain, starstruck, gitglow',
     url: 'https://gitglow.in/badges',

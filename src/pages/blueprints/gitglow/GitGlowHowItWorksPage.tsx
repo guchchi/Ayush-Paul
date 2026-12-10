@@ -42,9 +42,9 @@ const HOW_IT_WORKS_FAQS = [
 
 export const GitGlowHowItWorksPage: React.FC = () => {
   useSEO({
-    title: 'How GitGlow Works — Permissions, Agent Account & Safety',
+    title: 'How GitGlow Works: Permissions & Safety',
     description:
-      'See how GitGlow uses real GitHub actions in one isolated sandbox repo — OAuth scopes, bot safety rules, and how to revoke access anytime. Read safely ✓',
+      'See how GitGlow uses real GitHub actions in one isolated sandbox repo, what OAuth scopes it requests, and how to revoke access anytime.',
     keywords:
       'how gitglow works, github badges safe, github oauth scope, gitglow agent account, revoke github oauth',
     url: 'https://gitglow.in/how-it-works',

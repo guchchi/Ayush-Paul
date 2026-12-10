@@ -186,9 +186,9 @@ export const GitGlowLearnPage: React.FC = () => {
   const homePath = isGitGlowHost ? '/' : '/blueprints/gitglow';
 
   useSEO({
-    title: 'GitGlow Docs — CLI Commands, OAuth Scopes & Troubleshooting',
+    title: 'GitGlow Docs: CLI Commands & Troubleshooting (2026)',
     description:
-      'Manual git & gh CLI commands for Quickdraw, Pull Shark, YOLO, Pair Extraordinaire & Galaxy Brain, plus OAuth scopes, troubleshooting & FAQs. Start now →',
+      'Manual git and gh CLI commands for Quickdraw, Pull Shark, YOLO, Pair Extraordinaire, and Galaxy Brain, plus OAuth scopes and troubleshooting.',
     keywords:
       'gitglow docs, github badges cli, gh cli commands, pull shark cli, pair extraordinaire trailer, github achievements troubleshooting',
     url: 'https://gitglow.in/learn',

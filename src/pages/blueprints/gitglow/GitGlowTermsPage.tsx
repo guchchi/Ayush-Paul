@@ -13,7 +13,7 @@ export const GitGlowTermsPage: React.FC = () => {
   const homePath = isGitGlowHost ? '/' : '/blueprints/gitglow';
 
   useSEO({
-    title: 'Terms of Service — GitGlow',
+    title: 'GitGlow Terms of Service',
     description:
       'Terms of service, user responsibilities, GitHub policy disclaimers, and liability terms for GitGlow.',
     url: 'https://gitglow.in/terms',
