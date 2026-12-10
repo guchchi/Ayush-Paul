@@ -1,6 +1,6 @@
 # GitGlow (https://gitglow.in)
 
-> GitGlow is a free GitHub Profile Achievements scanner and developer documentation site. It scans any public GitHub profile to show which official GitHub profile badges are earned or missing, provides standalone git/gh CLI commands without login, and offers optional OAuth-authorized sandbox workflows for the 5 actively claimable achievements.
+> GitGlow helps students claim GitHub achievement badges. It scans any public GitHub profile for free and provides guided, real-action claims for 5 badges, plus documentation for manual steps.
 
 Last updated: 2026-12-09
 

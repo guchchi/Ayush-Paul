@@ -74,7 +74,7 @@ export const GitGlowBadgesIndexPage: React.FC = () => {
               <span className="text-primary">Step by Step</span>
             </h1>
             <p className="text-base text-muted-foreground max-w-2xl leading-relaxed">
-              Every official GitHub badge you can actively unlock in 2026 — choose any badge below for the full trigger checklist, copyable CLI commands, or 1-click sandbox workflow.
+              GitGlow helps students claim GitHub achievement badges. Explore all 5 actionable badges below for the full trigger checklist, copyable CLI commands, or 1-click sandbox workflow.
             </p>
           </div>
 

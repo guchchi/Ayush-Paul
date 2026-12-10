@@ -89,7 +89,7 @@ export const GitGlowHowItWorksPage: React.FC = () => {
             How GitGlow Works
           </h1>
           <p className="text-base sm:text-lg text-muted-foreground leading-relaxed">
-            GitGlow uses real GitHub actions on your own account to earn real badges. Everything happens inside one isolated public sandbox repository—or via plain CLI commands you run yourself.
+            GitGlow helps students claim GitHub achievement badges using real GitHub actions on your own account. Everything happens inside one isolated public sandbox repository—or via plain CLI commands you run yourself.
           </p>
         </header>
 

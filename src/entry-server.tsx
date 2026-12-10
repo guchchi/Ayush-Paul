@@ -198,7 +198,7 @@ export async function getRoutesConfig() {
     url: '/blueprints/gitglow', 
     seoData: { 
       title: "GitGlow — Free GitHub Badges Scanner & How to Claim Achievements (2026)", 
-      description: "Scan any GitHub profile in 3 seconds, see which of the 5 achievable GitHub badges are missing, and claim them free via CLI or 1-click sandbox workflows.",
+      description: "GitGlow helps students claim GitHub achievement badges. Scan any public GitHub profile in 3 seconds, see missing badges, and claim 5 achievements free via CLI or guided sandbox workflows.",
       keywords: "gitglow, github badges, how to get github badges, claim github badges free, github achievements guide, pull shark, quickdraw, yolo, pair extraordinaire, galaxy brain",
       schema: new SchemaFactory()
         .addWebPage({
