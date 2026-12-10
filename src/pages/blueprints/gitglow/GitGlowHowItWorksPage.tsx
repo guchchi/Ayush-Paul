@@ -44,7 +44,7 @@ export const GitGlowHowItWorksPage: React.FC = () => {
   useSEO({
     title: 'How GitGlow Works — Permissions, Agent Account & Safety',
     description:
-      'See how GitGlow uses real GitHub actions in one isolated sandbox repository to earn real badges—what permissions we request, how the bot works, and how to revoke access anytime.',
+      'See how GitGlow uses real GitHub actions in one isolated sandbox repo — OAuth scopes, bot safety rules, and how to revoke access anytime. Read safely ✓',
     keywords:
       'how gitglow works, github badges safe, github oauth scope, gitglow agent account, revoke github oauth',
     url: 'https://gitglow.in/how-it-works',

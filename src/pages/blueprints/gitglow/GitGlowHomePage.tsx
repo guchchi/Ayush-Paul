@@ -43,9 +43,9 @@ import { Sparkles, ArrowUp } from 'lucide-react';
 export const GitGlowHomePage: React.FC = () => {
   const navigate = useNavigate();
   useSEO({
-    title: 'GitGlow — Free GitHub Badges Scanner & How to Claim Achievements (2026)',
+    title: 'GitGlow — Free GitHub Badges Scanner & Guide (2026)',
     description:
-      'GitGlow helps students claim GitHub achievement badges. Scan any public GitHub profile in 3 seconds, see missing badges, and claim 5 achievements free via CLI or guided sandbox workflows.',
+      'Scan any GitHub profile in 3 seconds, see missing GitHub badges, and unlock Pull Shark, Quickdraw, YOLO, Pair Extraordinaire & Galaxy Brain free ✓',
     keywords:
       'gitglow, github badges, how to get github badges, claim github badges free, github achievements, pull shark, quickdraw, yolo, pair extraordinaire, galaxy brain',
     url: 'https://gitglow.in/',
