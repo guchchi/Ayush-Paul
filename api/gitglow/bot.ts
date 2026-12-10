@@ -2095,9 +2095,6 @@ async function handleReservePairCoauthor(req: VercelRequest, res: VercelResponse
  * Consolidated Vercel Serverless Function for all /api/gitglow/bot/* and waitlist routes.
  */
 export default async function handler(req: VercelRequest, res: VercelResponse) {
-  if (process.env.SITE_TARGET && process.env.SITE_TARGET !== 'gitglow') {
-    return res.status(404).json({ error: 'Not Found' });
-  }
   const action = Array.isArray(req.query.action) ? req.query.action[0] : req.query.action;
 
   try {

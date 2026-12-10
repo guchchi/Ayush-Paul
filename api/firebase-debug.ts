@@ -31,10 +31,6 @@ function getDb() {
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   res.setHeader("Content-Type", "application/json");
 
-  if (process.env.SITE_TARGET && process.env.SITE_TARGET !== "portfolio") {
-    return res.status(404).json({ error: "Not Found" });
-  }
-
   // Disable completely in production
   if (process.env.NODE_ENV === "production") {
     return res.status(404).json({ error: "Not Found" });

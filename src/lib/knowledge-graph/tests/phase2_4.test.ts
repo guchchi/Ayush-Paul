@@ -1,7 +1,6 @@
 import { generateInitialGraph } from '../seed/initial-seed';
 import { SeoProjectionService } from '../seo/generator';
 import { UnifiedSearchEngine } from '../services/search';
-import { SITE_URL } from '../../../config/site';
 
 async function runPhase24TestSuite() {
   console.log('=== Starting Phase 2.4 SEO & Unified Search Test Suite ===\n');
@@ -11,7 +10,7 @@ async function runPhase24TestSuite() {
 
   // 2. Test SeoProjectionService
   console.log('--- Testing SeoProjectionService ---');
-  const seoService = new SeoProjectionService(repository, SITE_URL);
+  const seoService = new SeoProjectionService(repository, 'https://ayushpaul.in');
 
   const prodSeo = await seoService.generateSeoMetadata('prod_first_3_clients', 'en');
   if (!prodSeo) throw new Error('SeoProjectionService returned null for product!');

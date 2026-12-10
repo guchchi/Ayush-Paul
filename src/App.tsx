@@ -106,7 +106,6 @@ import { BetaFeedbackButton } from "./components/ui/BetaFeedbackButton";
 const CookieConsent = lazy(() => import("./components/ui/CookieConsent").then(m => ({ default: m.CookieConsent })));
 
 import { getFirebaseStatus } from "./config/firebase-config";
-import { IS_GITGLOW_SITE } from "./config/site";
 import { useIsGitGlowHost } from "./contexts/SEOContext";
 
 const RedirectWithSlug = () => {
@@ -128,10 +127,7 @@ const RedirectGitGlowBadge = () => {
 export default function App() {
   const location = useLocation();
   const isGitGlowHost = useIsGitGlowHost();
-  const isGitGlowRoute =
-    IS_GITGLOW_SITE ||
-    isGitGlowHost ||
-    (!IS_GITGLOW_SITE && location.pathname.startsWith('/blueprints/gitglow'));
+  const isGitGlowRoute = isGitGlowHost || location.pathname.startsWith('/blueprints/gitglow');
   const [showConfigWarning, setShowConfigWarning] = useState(true);
   const [isIdle, setIsIdle] = useState(false);
   const { isConfigured, projectId, databaseId } = getFirebaseStatus();
@@ -252,7 +248,15 @@ export default function App() {
               <Route path="/blueprints/b-cyber/2026-process" element={wrapInLayout(<BCyber2026PrecedentPage />)} />
               <Route path="/blueprints/b-cyber/updates" element={wrapInLayout(<BCyberOfficialUpdatesPage />)} />
               <Route path="/blueprints/b-cyber/evidence-of-work" element={wrapInLayout(<BCyberEvidenceGuidePage />)} />
-              {/* Portfolio Blueprint Detail & Legacy Routes */}
+              {/* GitGlow Routes (Declared before :slug) */}
+              <Route path="/blueprints/gitglow" element={wrapInLayout(<GitGlowHomePage />)} />
+              <Route path="/blueprints/gitglow/badges" element={wrapInLayout(<GitGlowBadgesIndexPage />)} />
+              <Route path="/blueprints/gitglow/badges/:badgeId" element={wrapInLayout(<GitGlowBadgeGuidePage />)} />
+              <Route path="/blueprints/gitglow/how-it-works" element={wrapInLayout(<GitGlowHowItWorksPage />)} />
+              <Route path="/blueprints/gitglow/privacy" element={wrapInLayout(<GitGlowPrivacyPage />)} />
+              <Route path="/blueprints/gitglow/terms" element={wrapInLayout(<GitGlowTermsPage />)} />
+              <Route path="/blueprints/gitglow/engine" element={<GitGlowEnginePage />} />
+              <Route path="/blueprints/gitglow/learn" element={wrapInLayout(<GitGlowLearnPage />)} />
               <Route path="/blueprints/:slug" element={wrapInLayout(<BlueprintDetailPage />)} />
               <Route path="/blueprints/:slug/engine" element={<BlueprintEnginePage />} />
               <Route path="/academy" element={<Navigate to="/mastery" replace />} />

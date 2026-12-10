@@ -1,144 +1,29 @@
 {
   "cleanUrls": true,
   "redirects": [
-    {
-      "source": "/now",
-      "missing": [{ "type": "host", "value": "^(gitglow\\.in|www\\.gitglow\\.in)$" }],
-      "destination": "/building",
-      "permanent": true
-    },
-    {
-      "source": "/projects",
-      "missing": [{ "type": "host", "value": "^(gitglow\\.in|www\\.gitglow\\.in)$" }],
-      "destination": "/blueprints",
-      "permanent": true
-    },
-    {
-      "source": "/projects/:slug",
-      "missing": [{ "type": "host", "value": "^(gitglow\\.in|www\\.gitglow\\.in)$" }],
-      "destination": "/blueprints/:slug",
-      "permanent": true
-    },
-    {
-      "source": "/experiments",
-      "missing": [{ "type": "host", "value": "^(gitglow\\.in|www\\.gitglow\\.in)$" }],
-      "destination": "/blueprints",
-      "permanent": true
-    },
-    {
-      "source": "/experiments/:slug",
-      "missing": [{ "type": "host", "value": "^(gitglow\\.in|www\\.gitglow\\.in)$" }],
-      "destination": "/blueprints/:slug",
-      "permanent": true
-    },
-    {
-      "source": "/contact",
-      "missing": [{ "type": "host", "value": "^(gitglow\\.in|www\\.gitglow\\.in)$" }],
-      "destination": "/collaborate",
-      "permanent": true
-    },
-    {
-      "source": "/products",
-      "missing": [{ "type": "host", "value": "^(gitglow\\.in|www\\.gitglow\\.in)$" }],
-      "destination": "/blueprints",
-      "permanent": true
-    },
-    {
-      "source": "/products/:slug",
-      "missing": [{ "type": "host", "value": "^(gitglow\\.in|www\\.gitglow\\.in)$" }],
-      "destination": "/blueprints/:slug",
-      "permanent": true
-    },
-    {
-      "source": "/ebooks",
-      "missing": [{ "type": "host", "value": "^(gitglow\\.in|www\\.gitglow\\.in)$" }],
-      "destination": "/blueprints",
-      "permanent": true
-    },
-    {
-      "source": "/ebooks/:slug",
-      "missing": [{ "type": "host", "value": "^(gitglow\\.in|www\\.gitglow\\.in)$" }],
-      "destination": "/blueprints/:slug",
-      "permanent": true
-    },
-    {
-      "source": "/systems",
-      "missing": [{ "type": "host", "value": "^(gitglow\\.in|www\\.gitglow\\.in)$" }],
-      "destination": "/blueprints",
-      "permanent": true
-    },
-    {
-      "source": "/systems/:slug",
-      "missing": [{ "type": "host", "value": "^(gitglow\\.in|www\\.gitglow\\.in)$" }],
-      "destination": "/blueprints/:slug",
-      "permanent": true
-    },
-    {
-      "source": "/academy",
-      "missing": [{ "type": "host", "value": "^(gitglow\\.in|www\\.gitglow\\.in)$" }],
-      "destination": "/mastery",
-      "permanent": true
-    },
-    {
-      "source": "/academy/courses/:courseId",
-      "missing": [{ "type": "host", "value": "^(gitglow\\.in|www\\.gitglow\\.in)$" }],
-      "destination": "/mastery/courses/:courseId",
-      "permanent": true
-    },
-    {
-      "source": "/academy/courses/:courseId/lessons/:lessonId",
-      "missing": [{ "type": "host", "value": "^(gitglow\\.in|www\\.gitglow\\.in)$" }],
-      "destination": "/mastery/courses/:courseId/lessons/:lessonId",
-      "permanent": true
-    },
-    {
-      "source": "/labs",
-      "missing": [{ "type": "host", "value": "^(gitglow\\.in|www\\.gitglow\\.in)$" }],
-      "destination": "/blueprints",
-      "permanent": true
-    },
-    {
-      "source": "/labs/:slug",
-      "missing": [{ "type": "host", "value": "^(gitglow\\.in|www\\.gitglow\\.in)$" }],
-      "destination": "/blueprints/:slug",
-      "permanent": true
-    },
-    {
-      "source": "/lab/dashboard",
-      "missing": [{ "type": "host", "value": "^(gitglow\\.in|www\\.gitglow\\.in)$" }],
-      "destination": "/vault",
-      "permanent": true
-    },
-    {
-      "source": "/blogs",
-      "missing": [{ "type": "host", "value": "^(gitglow\\.in|www\\.gitglow\\.in)$" }],
-      "destination": "/blog",
-      "permanent": true
-    },
-    {
-      "source": "/research",
-      "missing": [{ "type": "host", "value": "^(gitglow\\.in|www\\.gitglow\\.in)$" }],
-      "destination": "/blog",
-      "permanent": true
-    },
-    {
-      "source": "/in-public",
-      "missing": [{ "type": "host", "value": "^(gitglow\\.in|www\\.gitglow\\.in)$" }],
-      "destination": "/building",
-      "permanent": true
-    },
-    {
-      "source": "/milestones",
-      "missing": [{ "type": "host", "value": "^(gitglow\\.in|www\\.gitglow\\.in)$" }],
-      "destination": "/building",
-      "permanent": true
-    },
-    {
-      "source": "/momentum",
-      "missing": [{ "type": "host", "value": "^(gitglow\\.in|www\\.gitglow\\.in)$" }],
-      "destination": "/building",
-      "permanent": true
-    },
+    { "source": "/now", "destination": "/building", "permanent": true },
+    { "source": "/projects", "destination": "/blueprints", "permanent": true },
+    { "source": "/projects/:slug", "destination": "/blueprints/:slug", "permanent": true },
+    { "source": "/experiments", "destination": "/blueprints", "permanent": true },
+    { "source": "/experiments/:slug", "destination": "/blueprints/:slug", "permanent": true },
+    { "source": "/contact", "destination": "/collaborate", "permanent": true },
+    { "source": "/products", "destination": "/blueprints", "permanent": true },
+    { "source": "/products/:slug", "destination": "/blueprints/:slug", "permanent": true },
+    { "source": "/ebooks", "destination": "/blueprints", "permanent": true },
+    { "source": "/ebooks/:slug", "destination": "/blueprints/:slug", "permanent": true },
+    { "source": "/systems", "destination": "/blueprints", "permanent": true },
+    { "source": "/systems/:slug", "destination": "/blueprints/:slug", "permanent": true },
+    { "source": "/academy", "destination": "/mastery", "permanent": true },
+    { "source": "/academy/courses/:courseId", "destination": "/mastery/courses/:courseId", "permanent": true },
+    { "source": "/academy/courses/:courseId/lessons/:lessonId", "destination": "/mastery/courses/:courseId/lessons/:lessonId", "permanent": true },
+    { "source": "/labs", "destination": "/blueprints", "permanent": true },
+    { "source": "/labs/:slug", "destination": "/blueprints/:slug", "permanent": true },
+    { "source": "/lab/dashboard", "destination": "/vault", "permanent": true },
+    { "source": "/blogs", "destination": "/blog", "permanent": true },
+    { "source": "/research", "destination": "/blog", "permanent": true },
+    { "source": "/in-public", "destination": "/building", "permanent": true },
+    { "source": "/milestones", "destination": "/building", "permanent": true },
+    { "source": "/momentum", "destination": "/building", "permanent": true },
     {
       "source": "/blueprints/gitglow",
       "has": [{ "type": "host", "value": "ayushpaul.vercel.app" }],
@@ -280,9 +165,24 @@
     { "source": "/api/gitglow/bot/mark-galaxy-answer", "destination": "/api/gitglow/bot?action=mark-galaxy-answer" },
     { "source": "/api/gitglow/bot/process-pending", "destination": "/api/gitglow/bot?action=process-pending" },
     {
-      "source": "/((?!api/|assets/|robots\\.txt|sitemap\\.xml|llms\\.txt|manifest\\.json).*)",
+      "source": "/",
+      "has": [{ "type": "host", "value": "gitglow.in" }],
+      "destination": "/home-gitglow.html"
+    },
+    {
+      "source": "/",
+      "has": [{ "type": "host", "value": "www.gitglow.in" }],
+      "destination": "/home-gitglow.html"
+    },
+    {
+      "source": "/",
       "missing": [{ "type": "host", "value": "^(gitglow\\.in|www\\.gitglow\\.in)$" }],
-      "destination": "/index.html"
+      "destination": "/home-portfolio.html"
+    },
+    {
+      "source": "/((?!api/|assets/).*)",
+      "missing": [{ "type": "host", "value": "^(gitglow\\.in|www\\.gitglow\\.in)$" }],
+      "destination": "/home-portfolio.html"
     }
   ],
   "headers": [

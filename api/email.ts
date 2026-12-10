@@ -836,9 +836,6 @@ const HANDLERS: Record<string, (req: VercelRequest, res: VercelResponse) => Prom
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   res.setHeader("Content-Type", "application/json");
-  if (process.env.SITE_TARGET && process.env.SITE_TARGET !== "portfolio") {
-    return res.status(404).json({ error: "Not Found" });
-  }
   const action = req.body?.action || req.query?.action;
   const workshopId = req.body?.workshopId || req.query?.workshopId;
   console.log("[EMAIL REQUEST] action=", action, "workshopId=", workshopId);

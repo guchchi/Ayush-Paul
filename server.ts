@@ -987,23 +987,29 @@ async function startServer() {
     const distPath = path.join(process.cwd(), "dist");
     app.use(express.static(distPath));
     app.get("*", (req, res) => {
-      const siteTarget = process.env.SITE_TARGET === "gitglow" ? "gitglow" : "portfolio";
-      if (req.path !== "/") {
+      const host = (req.hostname || "").toLowerCase();
+      const isGitGlow = host === "gitglow.in" || host === "www.gitglow.in";
+      if (isGitGlow) {
+        if (req.path === "/") {
+          const homeFile = path.join(distPath, "home-gitglow.html");
+          if (fs.existsSync(homeFile)) return res.sendFile(homeFile);
+        }
         const cleanHtml = path.join(distPath, `${req.path.replace(/^\/+/, "")}.html`);
-        if (fs.existsSync(cleanHtml) && fs.statSync(cleanHtml).isFile()) {
+        if (req.path !== "/" && fs.existsSync(cleanHtml) && fs.statSync(cleanHtml).isFile()) {
           return res.sendFile(cleanHtml);
         }
-        if (siteTarget === "gitglow") {
-          const notFoundFile = path.join(distPath, "404.html");
-          if (fs.existsSync(notFoundFile)) {
-            return res.status(404).sendFile(notFoundFile);
-          }
-          return res.status(404).send("Not Found");
+        const notFoundFile = path.join(distPath, "404.html");
+        if (fs.existsSync(notFoundFile)) {
+          return res.status(404).sendFile(notFoundFile);
         }
+        return res.status(404).send("Not Found");
       }
-      const indexFile = path.join(distPath, "index.html");
-      if (fs.existsSync(indexFile)) {
-        return res.sendFile(indexFile);
+      const candidates = ["home-portfolio.html", "index.html"];
+      for (const file of candidates) {
+        const full = path.join(distPath, file);
+        if (fs.existsSync(full)) {
+          return res.sendFile(full);
+        }
       }
       res.status(404).send("Not Found");
     });

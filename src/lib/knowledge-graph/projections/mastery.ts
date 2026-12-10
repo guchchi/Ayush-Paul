@@ -1,7 +1,6 @@
 import { IGraphRepository } from '../repositories/interface';
 import { GraphQueryApi } from '../services/query';
 import { GraphCache } from '../services/cache';
-import { SITE_URL } from '../../../config/site';
 
 export interface LessonViewModel {
   nodeId: string;
@@ -112,7 +111,7 @@ export class MasteryProjection {
           bodyMarkdown: (contentNode?.properties.bodyMarkdown as string) || undefined,
           nextLessonSlug: nextNode?.slug[locale] || nextNode?.slug.en,
           prerequisiteLessonSlug: prereqNode?.slug[locale] || prereqNode?.slug.en,
-          canonicalUrl: `${SITE_URL}/mastery/lessons/${lessonSlug}`,
+          canonicalUrl: `https://ayushpaul.in/mastery/lessons/${lessonSlug}`,
           seoTitle: `${lessonNode.title[locale] || lessonNode.title.en} | Mastery | Ayush Paul`
         };
       })
@@ -132,7 +131,7 @@ export class MasteryProjection {
       thumbnailUrl: (courseNode.properties.thumbnailUrl as string) || '/images/course-placeholder.jpg',
       lessons,
       totalLessonsCount: lessons.length,
-      canonicalUrl: `${SITE_URL}/mastery/courses/${cSlug}`,
+      canonicalUrl: `https://ayushpaul.in/mastery/courses/${cSlug}`,
       seoTitle: `${courseNode.title[locale] || courseNode.title.en} | Mastery Course | Ayush Paul`
     };
 

@@ -15,7 +15,6 @@ import {
 import { GitGlowFooter } from '../../../components/gitglow/GitGlowFooter';
 import { useGitGlowStore } from '../../../lib/gitglow/gitglow-store';
 import { useSEO } from '../../../hooks/useSEO';
-import { getCanonicalUrl } from '../../../lib/domain';
 import { useIsGitGlowHost } from '../../../contexts/SEOContext';
 import '../../../components/gitglow/gitglow-theme.css';
 
@@ -49,8 +48,8 @@ export const GitGlowHowItWorksPage: React.FC = () => {
       'See how GitGlow uses real GitHub actions in one isolated sandbox repository to earn real badges—what permissions we request, how the bot works, and how to revoke access anytime.',
     keywords:
       'how gitglow works, github badges safe, github oauth scope, gitglow agent account, revoke github oauth',
-    url: getCanonicalUrl('/how-it-works'),
-    image: getCanonicalUrl('/images/gitglow/og-gitglow.png'),
+    url: 'https://gitglow.in/how-it-works',
+    image: 'https://gitglow.in/images/gitglow/og-gitglow.png',
     schema: {
       '@context': 'https://schema.org',
       '@type': 'FAQPage',

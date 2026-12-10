@@ -5,41 +5,8 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
-async function copyDirRecursive(srcDir, destDir, siteTarget, hostOrigin) {
-  if (!fs.existsSync(srcDir)) return;
-  await fsAsync.mkdir(destDir, { recursive: true });
-  const entries = await fsAsync.readdir(srcDir, { withFileTypes: true });
-  for (const entry of entries) {
-    const srcPath = path.join(srcDir, entry.name);
-    const destPath = path.join(destDir, entry.name);
-    if (entry.isDirectory()) {
-      await copyDirRecursive(srcPath, destPath, siteTarget, hostOrigin);
-    } else if (
-      siteTarget === 'portfolio' &&
-      (entry.name === 'sitemap.xml' || entry.name === 'robots.txt') &&
-      hostOrigin !== 'https://ayushpaul.vercel.app'
-    ) {
-      const content = await fsAsync.readFile(srcPath, 'utf-8');
-      await fsAsync.writeFile(
-        destPath,
-        content.replaceAll('https://ayushpaul.vercel.app', hostOrigin),
-        'utf-8'
-      );
-    } else {
-      await fsAsync.copyFile(srcPath, destPath);
-    }
-  }
-}
-
 async function prerender() {
-  const siteTarget = process.env.SITE_TARGET === 'gitglow' ? 'gitglow' : 'portfolio';
-  const hostOrigin = (
-    process.env.SITE_URL ||
-    (siteTarget === 'gitglow' ? 'https://gitglow.in' : 'https://ayushpaul.vercel.app')
-  ).replace(/\/+$/, '');
-
-  const distDir = path.resolve(__dirname, 'dist');
-  const templatePath = path.resolve(distDir, 'index.html');
+  const templatePath = path.resolve(__dirname, 'dist/index.html');
   let template;
   try {
     template = await fsAsync.readFile(templatePath, 'utf-8');
@@ -48,6 +15,7 @@ async function prerender() {
     process.exit(1);
   }
 
+  // Dynamically import the server entry point (built by vite build --ssr)
   let render, getRoutesConfig;
   const serverEntryPath = path.resolve(__dirname, 'dist/server/entry-server.js');
   if (!fs.existsSync(serverEntryPath)) {
@@ -64,16 +32,20 @@ async function prerender() {
     process.exit(1);
   }
 
+  // Fetch routes configuration
   let routes = [];
   if (getRoutesConfig) {
-    console.log(`[${siteTarget}] Fetching route configuration and SEO metadata...`);
+    console.log("Fetching route configuration and SEO metadata...");
     routes = await getRoutesConfig();
   } else {
-    console.error('No getRoutesConfig exported from entry-server!');
+    console.error("No getRoutesConfig exported from entry-server!");
     process.exit(1);
   }
 
-  console.log(`[${siteTarget}] Prerendering ${routes.length} routes for ${hostOrigin}...`);
+  console.log(`Prerendering ${routes.length} routes...`);
+  
+  const sitemapUrls = [];
+  const currentDate = new Date().toISOString().split('T')[0];
 
   const escapeAttr = (value) =>
     String(value ?? '')
@@ -88,21 +60,23 @@ async function prerender() {
       .replace(/</g, '&lt;')
       .replace(/>/g, '&gt;');
 
-  const normalizeUrl = (target, fallbackUrl) => {
-    const val = target || fallbackUrl;
-    if (val.startsWith('http://') || val.startsWith('https://')) return val;
-    const cleanPath = val.startsWith('/') ? val : `/${val}`;
-    return `${hostOrigin}${cleanPath}`;
-  };
-
   for (const route of routes) {
     const url = route.url;
     const seoData = route.seoData;
+    const isGitGlow = route.ssrHost === 'gitglow';
+    const hostOrigin = isGitGlow ? 'https://gitglow.in' : 'https://ayushpaul.in';
+    const normalizeUrl = (target) => {
+      if (!target) return `${hostOrigin}${url}`;
+      if (target.startsWith('http://') || target.startsWith('https://')) return target;
+      const cleanPath = target.startsWith('/') ? target : `/${target}`;
+      return `${hostOrigin}${cleanPath}`;
+    };
 
     try {
+      // Await render HTML (skip SSR body when route must remain private/client-only, e.g. /engine)
       const { html: appHtml, seoData: renderedSeoData } = route.skipSsrBody
         ? { html: '<!--app-html-->', seoData: null }
-        : await render(url, { ssrHost: siteTarget });
+        : await render(url, { ssrHost: route.ssrHost });
 
       const effectiveSeo = seoData
         ? {
@@ -111,6 +85,8 @@ async function prerender() {
             schema: seoData.schema || renderedSeoData?.schema,
           }
         : renderedSeoData;
+
+      console.log(`Prerendering URL: ${url}${route.outputFile ? ` -> ${route.outputFile}` : ''}`);
 
       let html = route.skipSsrBody ? template : template.replace(`<!--app-html-->`, appHtml);
 
@@ -132,18 +108,15 @@ async function prerender() {
           html = html.replace(/<meta name="keywords" content="[^"]*"/, `<meta name="keywords" content="${escapeAttr(effectiveSeo.keywords)}"`);
         }
         if (effectiveSeo.image) {
-          const absImage = escapeAttr(normalizeUrl(effectiveSeo.image, '/og-image.png'));
+          const absImage = escapeAttr(normalizeUrl(effectiveSeo.image));
           html = html.replace(/<meta property="og:image" content="[^"]*"/, `<meta property="og:image" content="${absImage}"`);
           html = html.replace(/<meta (?:name|property)="twitter:image" content="[^"]*"/, `<meta name="twitter:image" content="${absImage}"`);
         }
-        const absUrl = escapeAttr(normalizeUrl(effectiveSeo.url, url));
+        const absUrl = escapeAttr(normalizeUrl(effectiveSeo.url || url));
         html = html.replace(/<link rel="canonical" href="[^"]*"/, `<link rel="canonical" href="${absUrl}"`);
         html = html.replace(/<meta property="og:url" content="[^"]*"/, `<meta property="og:url" content="${absUrl}"`);
         html = html.replace(/<meta (?:name|property)="twitter:url" content="[^"]*"/, `<meta name="twitter:url" content="${absUrl}"`);
-        html = html.replace(
-          /<meta property="og:site_name" content="[^"]*"/,
-          `<meta property="og:site_name" content="${siteTarget === 'gitglow' ? 'GitGlow' : 'PaulX'}"`
-        );
+        html = html.replace(/<meta property="og:site_name" content="[^"]*"/, `<meta property="og:site_name" content="${isGitGlow ? 'GitGlow' : 'PaulX'}"`);
 
         const robotsValue = effectiveSeo.noindex ? 'noindex, nofollow' : 'index, follow';
         if (/<meta name="robots" content="[^"]*"/.test(html)) {
@@ -158,23 +131,37 @@ async function prerender() {
         }
       }
 
-      const targetRel = url === '/' ? 'index.html' : `${url.replace(/^\/+/, '')}.html`;
-      const filePath = path.resolve(distDir, targetRel);
+      const targetRel = route.outputFile || (url === '/' ? '/home-portfolio.html' : `${url}.html`);
+      const cleanRel = targetRel.startsWith('/') ? targetRel.slice(1) : targetRel;
+      const filePath = path.resolve(__dirname, 'dist', cleanRel);
       await fsAsync.mkdir(path.dirname(filePath), { recursive: true });
       await fsAsync.writeFile(filePath, html);
-      console.log(`✅ [${siteTarget}] Prerendered ${url} -> ${targetRel}`);
+      console.log(`✅ Prerendered ${url} -> ${cleanRel}`);
+      
+      // Add to sitemap
+      sitemapUrls.push(`
+  <url>
+    <loc>https://ayushpaul.in${url}</loc>
+    <lastmod>${currentDate}</lastmod>
+    <changefreq>${url === '/' ? 'daily' : 'weekly'}</changefreq>
+    <priority>${url === '/' ? '1.0' : '0.8'}</priority>
+  </url>`);
     } catch (e) {
       console.error(`❌ Error prerendering ${url}:`, e);
+      // Fail on error policy
       process.exit(1);
     }
   }
 
-  // Copy isolated site-specific root SEO files (sitemap.xml, robots.txt, manifest.json, llms.txt)
-  const sitePublicDir = path.resolve(__dirname, 'sites', siteTarget, 'public');
-  await copyDirRecursive(sitePublicDir, distDir, siteTarget, hostOrigin);
-  console.log(`✅ [${siteTarget}] Copied site-specific public SEO files from sites/${siteTarget}/public`);
+  // Remove generic dist/index.html so Vercel filesystem precedence never serves the wrong host's homepage at '/'
+  try {
+    await fsAsync.unlink(templatePath);
+  } catch {
+    // Ignore if already removed
+  }
 
-  console.log(`🎉 [${siteTarget}] SSG build complete!`);
+  // Keep public/sitemap.xml (copied to dist/sitemap.xml by vite build) intact for gitglow.in
+  console.log('🎉 SSG build complete!');
   process.exit(0);
 }
 

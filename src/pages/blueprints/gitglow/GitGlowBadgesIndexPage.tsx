@@ -4,7 +4,6 @@ import { ArrowRight, CheckCircle2, Clock, ShieldCheck, Sparkles, Terminal, Troph
 import { GITHUB_BADGES } from '../../../data/gitglow/github-badges';
 import { GitGlowFooter } from '../../../components/gitglow/GitGlowFooter';
 import { useSEO } from '../../../hooks/useSEO';
-import { getCanonicalUrl } from '../../../lib/domain';
 import { useIsGitGlowHost } from '../../../contexts/SEOContext';
 import { cn } from '../../../lib/utils';
 import '../../../components/gitglow/gitglow-theme.css';
@@ -36,13 +35,13 @@ export const GitGlowBadgesIndexPage: React.FC = () => {
       'Complete directory of the 5 achievable GitHub profile badges — Quickdraw, Pull Shark, YOLO, Pair Extraordinaire, and Galaxy Brain — with CLI commands and sandbox guides.',
     keywords:
       'github badges list, all github achievements, quickdraw, pull shark, yolo, pair extraordinaire, galaxy brain, starstruck, gitglow',
-    url: getCanonicalUrl('/badges'),
-    image: getCanonicalUrl('/images/gitglow/og-gitglow.png'),
+    url: 'https://gitglow.in/badges',
+    image: 'https://gitglow.in/images/gitglow/og-gitglow.png',
     schema: {
       '@context': 'https://schema.org',
       '@type': 'CollectionPage',
       name: 'All GitHub Profile Badges & Guides (2026)',
-      url: getCanonicalUrl('/badges'),
+      url: 'https://gitglow.in/badges',
       description:
         'Index of achievable and legacy GitHub profile badges with exact requirements, CLI steps, and interactive sandbox workflows.',
       mainEntity: {
@@ -51,7 +50,7 @@ export const GitGlowBadgesIndexPage: React.FC = () => {
           '@type': 'ListItem',
           position: index + 1,
           name: b.name,
-          url: getCanonicalUrl(`/badges/${b.id}`),
+          url: `https://gitglow.in/badges/${b.id}`,
           description: b.howToGet,
         })),
       },

@@ -2,7 +2,6 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowLeft, ExternalLink, Lock, Shield, Trash2 } from 'lucide-react';
 import { useSEO } from '../../../hooks/useSEO';
-import { getCanonicalUrl } from '../../../lib/domain';
 import { useIsGitGlowHost } from '../../../contexts/SEOContext';
 import { GitGlowFooter } from '../../../components/gitglow/GitGlowFooter';
 import '../../../components/gitglow/gitglow-theme.css';
@@ -15,8 +14,8 @@ export const GitGlowPrivacyPage: React.FC = () => {
     title: 'Privacy Policy — GitGlow',
     description:
       'How GitGlow handles your GitHub OAuth session, public profile scans, sandbox repository actions, and waitlist emails.',
-    url: getCanonicalUrl('/privacy'),
-    image: getCanonicalUrl('/images/gitglow/og-gitglow.png'),
+    url: 'https://gitglow.in/privacy',
+    image: 'https://gitglow.in/images/gitglow/og-gitglow.png',
   });
 
   return (

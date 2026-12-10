@@ -1,5 +1,4 @@
 import React, { createContext, useContext } from 'react';
-import { IS_GITGLOW_SITE } from '../config/site';
 
 export interface SEOData {
   title?: string;
@@ -43,12 +42,11 @@ export const SEOProvider: React.FC<{
 
 export const useIsGitGlowHost = (): boolean => {
   const context = useContext(SEOContext);
-  if (IS_GITGLOW_SITE || context?.ssrHost === 'gitglow') return true;
   if (typeof window !== 'undefined') {
     return (
       window.location.hostname === 'gitglow.in' ||
       window.location.hostname === 'www.gitglow.in'
     );
   }
-  return false;
+  return context?.ssrHost === 'gitglow';
 };

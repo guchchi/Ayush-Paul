@@ -3,15 +3,12 @@ import { motion } from 'motion/react';
 import { Section } from '../components/ui/Section';
 import { VARIANTS } from '../lib/motion-presets';
 import { useSEO } from '../hooks/useSEO';
-import { getCanonicalUrl } from '../lib/domain';
 import { MagneticButton } from '../components/ui/MagneticButton';
 
 export const TermsPage = () => {
   useSEO({
     title: "Terms of Service | Ayush Paul",
-    description: "Terms of service and usage guidelines for Ayush Paul's digital headquarters.",
-    url: getCanonicalUrl('/terms'),
-    image: '/og-image.png',
+    description: "Terms of service and usage guidelines for Ayush Paul's digital headquarters."
   });
 
   const date = new Date().toLocaleDateString('en-US', { 

@@ -7,9 +7,6 @@ const achievementsCache = new Map<string, { achievements: string[]; timestamp: n
  * Fetches live achievement slugs from a GitHub user's profile achievements tab.
  */
 export default async function handler(req: VercelRequest, res: VercelResponse) {
-  if (process.env.SITE_TARGET && process.env.SITE_TARGET !== 'gitglow') {
-    return res.status(404).json({ error: 'Not Found', achievements: [] });
-  }
   if (req.method !== 'GET') {
     return res.status(405).json({ error: 'Method not allowed' });
   }

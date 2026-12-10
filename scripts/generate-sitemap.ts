@@ -11,7 +11,7 @@ const config = {
   apiKey: process.env.VITE_FIREBASE_API_KEY
 };
 
-const BASE_URL = (process.env.SITE_URL || 'https://ayushpaul.vercel.app').replace(/\/+$/, '');
+const BASE_URL = 'https://ayushpaul.in';
 
 async function generateSitemap() {
   console.log('Generating sitemap...');
@@ -107,13 +107,13 @@ ${urls.map(url => `  <url>
 </urlset>
 `;
 
-  const outDir = path.resolve(process.cwd(), 'sites/portfolio/public');
-  if (!fs.existsSync(outDir)) {
-    fs.mkdirSync(outDir, { recursive: true });
+  const publicDir = path.resolve(process.cwd(), 'public');
+  if (!fs.existsSync(publicDir)) {
+    fs.mkdirSync(publicDir, { recursive: true });
   }
 
-  fs.writeFileSync(path.join(outDir, 'sitemap.xml'), sitemapContent, 'utf-8');
-  console.log('Sitemap generated successfully at sites/portfolio/public/sitemap.xml');
+  fs.writeFileSync(path.join(publicDir, 'sitemap.xml'), sitemapContent, 'utf-8');
+  console.log('Sitemap generated successfully at public/sitemap.xml');
 }
 
 generateSitemap().catch(console.error);

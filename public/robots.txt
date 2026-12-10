@@ -1,6 +1,6 @@
 # GitGlow (https://gitglow.in) robots.txt
 # Static assets (/assets/*, /images/*, /llms.txt, /sitemap.xml) remain crawlable.
-# APIs and parameterized user-scan URLs are disallowed.
+# Private admin, APIs, and parameterized user-scan URLs are disallowed.
 # /engine is intentionally NOT disallowed here so crawlers can read HTTP X-Robots-Tag and meta noindex directives.
 
 # 1. Traditional Search Engines (powers web search & AI Overviews)
@@ -8,6 +8,7 @@ User-agent: Googlebot
 User-agent: Bingbot
 User-agent: Applebot
 Allow: /
+Disallow: /admin
 Disallow: /api/
 Disallow: /*?username=
 Disallow: /*?*username=
@@ -24,6 +25,7 @@ User-agent: Perplexity-User
 User-agent: Claude-SearchBot
 User-agent: Claude-User
 Allow: /
+Disallow: /admin
 Disallow: /api/
 Disallow: /*?username=
 Disallow: /*?*username=
@@ -41,6 +43,7 @@ User-agent: ClaudeBot
 User-agent: anthropic-ai
 User-agent: Applebot-Extended
 Allow: /
+Disallow: /admin
 Disallow: /api/
 Disallow: /*?username=
 Disallow: /*?*username=
@@ -52,6 +55,7 @@ Disallow: /*?*badge=
 # 4. Default Fallback
 User-agent: *
 Allow: /
+Disallow: /admin
 Disallow: /api/
 Disallow: /*?username=
 Disallow: /*?*username=

@@ -1,7 +1,6 @@
 import { IGraphRepository } from '../repositories/interface';
 import { GraphQueryApi } from '../services/query';
 import { GraphCache } from '../services/cache';
-import { SITE_URL } from '../../../config/site';
 
 export interface BlogPostViewModel {
   nodeId: string;
@@ -89,7 +88,7 @@ export class BlogProjection {
       readingTimeMinutes: Number(blogNode.properties.readingTimeMinutes || 5),
       coverImageUrl: (blogNode.properties.coverImageUrl as string) || undefined,
       bodyMarkdown: (contentNode?.properties.bodyMarkdown as string) || undefined,
-      canonicalUrl: `${SITE_URL}/blog/${bSlug}`,
+      canonicalUrl: `https://ayushpaul.in/blog/${bSlug}`,
       seoTitle: `${blogNode.title[locale] || blogNode.title.en} | Ayush Paul Blog`
     };
 

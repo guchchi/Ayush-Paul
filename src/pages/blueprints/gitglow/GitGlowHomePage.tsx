@@ -1,7 +1,6 @@
 import React, { Suspense, lazy, useState, useEffect, useMemo, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useSEO } from '../../../hooks/useSEO';
-import { getCanonicalUrl } from '../../../lib/domain';
 import { useGitGlowStore } from '../../../lib/gitglow/gitglow-store';
 import { connectGitHubForGitGlow } from '../../../lib/gitglow/gitglow-auth';
 import {
@@ -48,15 +47,15 @@ export const GitGlowHomePage: React.FC = () => {
       'GitGlow helps students claim GitHub achievement badges. Scan any public GitHub profile in 3 seconds, see missing badges, and claim 5 achievements free via CLI or guided sandbox workflows.',
     keywords:
       'gitglow, github badges, how to get github badges, claim github badges free, github achievements, pull shark, quickdraw, yolo, pair extraordinaire, galaxy brain',
-    url: getCanonicalUrl('/'),
-    image: getCanonicalUrl('/images/gitglow/og-gitglow.png'),
+    url: 'https://gitglow.in/',
+    image: 'https://gitglow.in/images/gitglow/og-gitglow.png',
     schema: {
       '@context': 'https://schema.org',
       '@graph': [
         {
           '@type': 'WebSite',
           name: 'GitGlow',
-          url: getCanonicalUrl('/'),
+          url: 'https://gitglow.in/',
           description:
             'Free GitHub Achievements Scanner and step-by-step guide for Quickdraw, Pull Shark, YOLO, Pair Extraordinaire, and Galaxy Brain.',
         },
@@ -65,7 +64,7 @@ export const GitGlowHomePage: React.FC = () => {
           name: 'GitGlow',
           applicationCategory: 'DeveloperApplication',
           operatingSystem: 'Web',
-          url: getCanonicalUrl('/'),
+          url: 'https://gitglow.in/',
           offers: {
             '@type': 'Offer',
             price: '0',

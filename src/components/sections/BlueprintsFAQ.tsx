@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Plus, Minus } from 'lucide-react';
 import { cn } from '../../lib/utils';
-import { SITE_URL } from '../../config/site';
 
 interface FAQItem {
   q: string;
@@ -28,7 +27,7 @@ const FAQ_DATA: FAQItem[] = [
   },
   {
     q: 'Can I get help implementing a Blueprint?',
-    a: `Yes. For custom modifications, API integrations, or full system deployment, you can work directly with Ayush Paul through Studio at ${SITE_URL}/collaborate.`,
+    a: 'Yes. For custom modifications, API integrations, or full system deployment, you can work directly with Ayush Paul through Studio at ayushpaul.in/collaborate.',
   },
   {
     q: 'How do I get started with Blueprints?',

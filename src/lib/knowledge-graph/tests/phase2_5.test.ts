@@ -3,7 +3,6 @@ import { GraphValidator } from '../services/validator';
 import { BlueprintProjection } from '../projections/projections';
 import { SeoProjectionService } from '../seo/generator';
 import { UnifiedSearchEngine } from '../services/search';
-import { SITE_URL } from '../../../config/site';
 
 async function runPhase25TestSuite() {
   console.log('=== Starting Phase 2.5 Full Application Migration Test Suite ===\n');
@@ -46,7 +45,7 @@ async function runPhase25TestSuite() {
 
   // 4. Test Full SEO & Search Engine
   console.log('\n--- Testing SEO & Search Engine ---');
-  const seoService = new SeoProjectionService(repository, SITE_URL);
+  const seoService = new SeoProjectionService(repository, 'https://ayushpaul.in');
   const seoMeta = await seoService.generateSeoMetadata('prod_first_3_clients', 'en');
   console.log(`✅ SEO Title: "${seoMeta?.title}"`);
   console.log(`   Canonical: ${seoMeta?.canonicalUrl}`);

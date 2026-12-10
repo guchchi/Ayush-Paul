@@ -2,15 +2,12 @@ import React from 'react';
 import { motion } from 'motion/react';
 import { Section } from '../ui/Section';
 import { VARIANTS } from '../../lib/motion-presets';
-import { SITE_URL } from '../../config/site';
 import { Flame, CheckCircle, HelpCircle, Terminal, TrendingUp, Download, Eye } from 'lucide-react';
-
-const SITE_HOST = SITE_URL.replace(/^https?:\/\//, '');
 
 export const HomeBuildInPublicSection = () => {
   const currentWork = [
     { 
-      text: `Rebuilding ${SITE_HOST}`,
+      text: 'Rebuilding AyushPaul.in', 
       status: 'SHIPPED', 
       statusColor: 'text-green-400 bg-green-400/5 border-green-400/20',
       meta: 'SHA-256: 8a4c1f9 • Latency: 92ms • Vercel Edge'

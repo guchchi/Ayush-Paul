@@ -34,11 +34,8 @@ import { SupportModal } from "../components/ui/SupportButton";
 import { AuthModal } from "../components/ui/AuthModal";
 import { auth, onAuthStateChanged } from "../firebase";
 import { useIsGitGlowHost } from '../contexts/SEOContext';
-import { IS_GITGLOW_SITE } from '../config/site';
 import { useGitGlowStore } from '../lib/gitglow/gitglow-store';
 import { connectGitHubForGitGlow, disconnectGitGlowSession, getSavedGitGlowSession } from '../lib/gitglow/gitglow-auth';
-
-const GITGLOW_ANCHOR_PREFIX = IS_GITGLOW_SITE ? '/' : '/blueprints/gitglow';
 
 const GITGLOW_FEATURES = [
   {
@@ -47,7 +44,7 @@ const GITGLOW_FEATURES = [
     circleBg: 'bg-[#24547E] text-[#60A5FA]',
     title: '1-Click Engine',
     desc: 'Automated turn-key bots to trigger real GitHub PR & discussion webhooks in 60s.',
-    link: IS_GITGLOW_SITE ? '/engine' : '/blueprints/gitglow/engine',
+    link: '/blueprints/gitglow/engine',
   },
   {
     icon: Trophy,
@@ -55,7 +52,7 @@ const GITGLOW_FEATURES = [
     circleBg: 'bg-[#6B4213] text-[#FBBF24]',
     title: 'Achievement Wall',
     desc: 'Inspect all 10 official GitHub medals, tiered multipliers, and exact qualification rules.',
-    link: `${GITGLOW_ANCHOR_PREFIX}#achievements`,
+    link: '/blueprints/gitglow#achievements',
   },
   {
     icon: Terminal,
@@ -63,7 +60,7 @@ const GITGLOW_FEATURES = [
     circleBg: 'bg-[#1E562A] text-[#4ADE80]',
     title: 'Terminal PR Recipes',
     desc: 'Step-by-step CLI commands for GitHub CLI (gh) and RFC Git trailer headers.',
-    link: `${GITGLOW_ANCHOR_PREFIX}#first-achievement`,
+    link: '/blueprints/gitglow#first-achievement',
   },
   {
     icon: Activity,
@@ -71,7 +68,7 @@ const GITGLOW_FEATURES = [
     circleBg: 'bg-[#582A79] text-[#C084FC]',
     title: 'Telemetry Pipeline',
     desc: 'Cryptographic commit trailers, default branch merges, and GraphQL resolution proof.',
-    link: `${GITGLOW_ANCHOR_PREFIX}#how-it-works`,
+    link: '/blueprints/gitglow#how-it-works',
   },
   {
     icon: Sparkles,
@@ -79,7 +76,7 @@ const GITGLOW_FEATURES = [
     circleBg: 'bg-[#6C222C] text-[#FB7185]',
     title: 'Progress Dashboard',
     desc: 'Track merged pull requests, verified achievements, and contribution heatmap.',
-    link: `${GITGLOW_ANCHOR_PREFIX}#progress`,
+    link: '/blueprints/gitglow#progress',
   },
   {
     icon: Clock,
@@ -87,7 +84,7 @@ const GITGLOW_FEATURES = [
     circleBg: 'bg-[#235359] text-[#2DD4BF]',
     title: 'Batch Indexing SLA',
     desc: 'Understand GitHub 24h–72h batch cron ingestion before official profile display.',
-    link: `${GITGLOW_ANCHOR_PREFIX}#faq`,
+    link: '/blueprints/gitglow#faq',
   },
 ];
 
