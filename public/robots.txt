@@ -1,22 +1,33 @@
-# Explicit AI search & answer engine access (all bots share identical allow/disallow rules)
-User-agent: GPTBot
+# Search & answer engine crawlers
+User-agent: Googlebot
+User-agent: Bingbot
 User-agent: OAI-SearchBot
 User-agent: ChatGPT-User
 User-agent: PerplexityBot
-User-agent: ClaudeBot
-User-agent: anthropic-ai
-User-agent: Google-Extended
-User-agent: Bingbot
+User-agent: Perplexity-User
+User-agent: Claude-SearchBot
+User-agent: Claude-User
 Allow: /
 Disallow: /admin
 Disallow: /api/
 Disallow: /engine
 Disallow: /blueprints/gitglow/engine
-Disallow: /*?username=
 Disallow: /*?*username=
-Disallow: /*?scan=
 Disallow: /*?*scan=
-Disallow: /*?badge=
+Disallow: /*?*badge=
+
+# AI model-training crawlers (existing permissions preserved)
+User-agent: GPTBot
+User-agent: ClaudeBot
+User-agent: anthropic-ai
+User-agent: Google-Extended
+Allow: /
+Disallow: /admin
+Disallow: /api/
+Disallow: /engine
+Disallow: /blueprints/gitglow/engine
+Disallow: /*?*username=
+Disallow: /*?*scan=
 Disallow: /*?*badge=
 
 User-agent: *
@@ -25,11 +36,8 @@ Disallow: /admin
 Disallow: /api/
 Disallow: /engine
 Disallow: /blueprints/gitglow/engine
-Disallow: /*?username=
 Disallow: /*?*username=
-Disallow: /*?scan=
 Disallow: /*?*scan=
-Disallow: /*?badge=
 Disallow: /*?*badge=
 
 Sitemap: https://gitglow.in/sitemap.xml
