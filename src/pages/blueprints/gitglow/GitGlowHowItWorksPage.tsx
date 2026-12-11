@@ -43,7 +43,7 @@ const HOW_IT_WORKS_FAQS = [
 
 export const GitGlowHowItWorksPage: React.FC = () => {
   useSEO({
-    title: 'How GitGlow Works: Permissions & Safety',
+    title: 'How GitGlow Works: Permissions & Safety | GitGlow',
     description:
       'See how GitGlow uses real GitHub actions in one isolated sandbox repo, what OAuth scopes it requests, and how to revoke access anytime.',
     keywords:

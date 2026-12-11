@@ -33,6 +33,24 @@ export function isAchievableBadgeId(badgeId: string): boolean {
 }
 
 /**
+ * Truncates text cleanly at a word boundary to <= maxLength chars (default 155)
+ * for concise SEO meta descriptions.
+ */
+export function buildBadgeMetaDescription(text: string, maxLength = 155): string {
+  const normalized = text.replace(/\s+/g, ' ').trim();
+  if (normalized.length <= maxLength) return normalized;
+  const sliced = normalized.slice(0, maxLength - 1);
+  const lastSpace = sliced.lastIndexOf(' ');
+  const boundary = lastSpace > 0 ? sliced.slice(0, lastSpace) : sliced;
+  return `${boundary.replace(/[,.;:!?-]+$/, '')}…`;
+}
+
+function parseIsoDurationMinutes(estimatedTime?: string): string {
+  const match = estimatedTime?.match(/(\d+)/);
+  return match ? `PT${match[1]}M` : 'PT3M';
+}
+
+/**
  * Builds the canonical Schema.org @graph (BreadcrumbList + optional HowTo + FAQPage)
  * for a GitGlow badge guide page so SSR prerendering and client hydration match.
  */
@@ -58,7 +76,7 @@ export function buildBadgeGuideSchema(
       '@type': 'HowTo',
       name: `How to get the ${badge.name} GitHub badge`,
       description: spec.directAnswer || badge.howToGet,
-      totalTime: 'PT3M',
+      totalTime: parseIsoDurationMinutes(spec.estimatedTime),
       step: spec.steps.map((step, index) => ({
         '@type': 'HowToStep',
         position: index + 1,

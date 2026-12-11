@@ -31,6 +31,18 @@
       "permanent": true
     },
     {
+      "source": "/blueprints/gitglow",
+      "has": [{ "type": "host", "value": "gitglow.in" }],
+      "destination": "https://gitglow.in/",
+      "permanent": true
+    },
+    {
+      "source": "/blueprints/gitglow/:path*",
+      "has": [{ "type": "host", "value": "gitglow.in" }],
+      "destination": "https://gitglow.in/:path*",
+      "permanent": true
+    },
+    {
       "source": "/:path*",
       "has": [{ "type": "host", "value": "thepaulx.in" }],
       "destination": "https://ayushpaul.in/:path*",

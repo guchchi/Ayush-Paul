@@ -57,7 +57,7 @@ const HERO_BADGES = [
   },
   {
     id: 'pair-extraordinaire',
-    name: 'Pair',
+    name: 'Pair Extraordinaire',
     tier: null,
     criteria: 'Co-authored PR (~3 min)',
     webp: '/images/badges/pair-extraordinaire.webp',
@@ -66,7 +66,7 @@ const HERO_BADGES = [
   },
   {
     id: 'galaxy-brain',
-    name: 'Galaxy',
+    name: 'Galaxy Brain',
     tier: null,
     criteria: 'Accepted discussion answer',
     webp: '/images/badges/galaxy-brain.webp',

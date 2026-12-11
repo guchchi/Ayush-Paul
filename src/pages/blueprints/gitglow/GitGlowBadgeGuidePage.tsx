@@ -18,6 +18,7 @@ import {
   BADGE_GUIDE_SPECS,
   isAchievableBadgeId,
   buildBadgeGuideSchema,
+  buildBadgeMetaDescription,
 } from '../../../data/gitglow/badge-guide-content';
 import { GitGlowFooter } from '../../../components/gitglow/GitGlowFooter';
 import { Card } from '../../../components/ui/card';
@@ -48,7 +49,7 @@ export const GitGlowBadgeGuidePage: React.FC = () => {
 
   useSEO({
     title: pageTitle,
-    description: spec.directAnswer,
+    description: buildBadgeMetaDescription(spec.directAnswer),
     keywords: `${badge.name.toLowerCase()} github badge, github achievements, ${badge.id}, gitglow`,
     url: canonicalUrl,
     image: 'https://gitglow.in/images/gitglow/og-gitglow.png',

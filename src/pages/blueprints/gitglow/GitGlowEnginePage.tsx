@@ -43,9 +43,19 @@ import { PublicSponsorInteractiveSimulation } from './PublicSponsorInteractiveSi
 import { BadgeLearningModal } from '../../../components/gitglow/BadgeLearningModal';
 import { BadgeEngineView } from '../../../components/gitglow/BadgeEngineView';
 import { GitGlowLogo } from '../../../components/gitglow/GitGlowLogo';
+import { useSEO } from '../../../hooks/useSEO';
 import '../../../components/gitglow/gitglow-theme.css';
 
 export const GitGlowEnginePage: React.FC = () => {
+  useSEO({
+    title: 'GitGlow Engine — 1-Click GitHub Badges Sandbox',
+    description:
+      'Execute official git workflows inside your isolated sandbox repository or copy CLI commands.',
+    url: 'https://gitglow.in/engine',
+    image: 'https://gitglow.in/images/gitglow/og-gitglow.png',
+    noindex: true,
+  });
+
   const [searchParams, setSearchParams] = useSearchParams();
   const badgeQuery = searchParams.get('badge') || 'quickdraw';
 
@@ -111,26 +121,6 @@ export const GitGlowEnginePage: React.FC = () => {
       return next;
     });
   };
-
-  useEffect(() => {
-    let meta = document.querySelector('meta[name="robots"]') as HTMLMetaElement | null;
-    const prevContent = meta?.content;
-    if (!meta) {
-      meta = document.createElement('meta');
-      meta.name = 'robots';
-      document.head.appendChild(meta);
-    }
-    meta.content = 'noindex, nofollow';
-    return () => {
-      if (meta) {
-        if (prevContent) {
-          meta.content = prevContent;
-        } else {
-          meta.remove();
-        }
-      }
-    };
-  }, []);
 
   useEffect(() => {
     if (!isAccountMenuOpen) return;

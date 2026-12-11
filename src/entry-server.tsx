@@ -7,7 +7,7 @@ import { db, collection, getDocs } from './firebase';
 import { SEOProvider, SEOContextType } from './contexts/SEOContext';
 import { SchemaFactory } from './utils/schemaFactory';
 import { GITHUB_BADGES } from './data/gitglow/github-badges';
-import { BADGE_GUIDE_SPECS, isAchievableBadgeId, buildBadgeGuideSchema } from './data/gitglow/badge-guide-content';
+import { BADGE_GUIDE_SPECS, isAchievableBadgeId, buildBadgeGuideSchema, buildBadgeMetaDescription } from './data/gitglow/badge-guide-content';
 import { GITGLOW_HOME_FAQS } from './data/gitglow/home-faqs';
 
 export function render(url: string): Promise<{ html: string; seoData: any }> {
@@ -306,7 +306,7 @@ export async function getRoutesConfig() {
 
     const badgeSeo = {
       title: `${titleQuestion} | GitGlow`,
-      description: spec?.directAnswer || badge.howToGet,
+      description: buildBadgeMetaDescription(spec?.directAnswer || badge.howToGet),
       url: `https://gitglow.in/badges/${badge.id}`,
       image: 'https://gitglow.in/images/gitglow/og-gitglow.png',
       schema: buildBadgeGuideSchema(badge, spec),

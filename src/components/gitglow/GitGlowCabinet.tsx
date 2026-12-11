@@ -18,6 +18,8 @@ import {
   Github,
   BarChart3,
   Lightbulb,
+  Copy,
+  Check,
 } from 'lucide-react';
 import { BadgeStatusEvaluation } from '../../lib/gitglow/gitglow-api';
 import { Card, CardContent } from '../ui/card';
@@ -150,6 +152,7 @@ export const GitGlowCabinet: React.FC<GitGlowCabinetProps> = ({
   const [isSwitchingHandle, setIsSwitchingHandle] = useState(false);
   const [switchInput, setSwitchInput] = useState('');
   const [quickAuditInput, setQuickAuditInput] = useState('');
+  const [copiedReadmeBadge, setCopiedReadmeBadge] = useState(false);
 
   const isPreScan = !scannedUser;
   const username = scannedUser ? scannedUser.username : '';
@@ -169,6 +172,7 @@ export const GitGlowCabinet: React.FC<GitGlowCabinetProps> = ({
     setFilterTab('all');
     setIsSwitchingHandle(false);
     setSwitchInput('');
+    setCopiedReadmeBadge(false);
   }, [username]);
 
   const earnedCount = earnedIds.filter((id) => AUTOMATED_BADGES.some((b) => b.id === id)).length;
@@ -225,6 +229,18 @@ export const GitGlowCabinet: React.FC<GitGlowCabinetProps> = ({
     if (!cleaned) return;
     setQuickAuditInput('');
     onAuditUsername(cleaned);
+  };
+
+  const handleCopyReadmeBadge = async () => {
+    if (!username) return;
+    const markdown = `[![GitHub Badges](https://img.shields.io/badge/GitHub%20Badges-${earnedCount}%2F5%20Unlocked-D7FF36?style=flat-square&logo=github)](https://gitglow.in/?username=${encodeURIComponent(username)})`;
+    try {
+      await navigator.clipboard.writeText(markdown);
+      setCopiedReadmeBadge(true);
+      setTimeout(() => setCopiedReadmeBadge(false), 2000);
+    } catch {
+      // Clipboard blocked; no-op
+    }
   };
 
   const getPersonalizedCardCopy = (badge: typeof AUTOMATED_BADGES[number], isEarned: boolean): string => {
@@ -343,6 +359,22 @@ export const GitGlowCabinet: React.FC<GitGlowCabinetProps> = ({
                 >
                   <RefreshCw className="size-3.5" />
                   <span>Switch handle</span>
+                </button>
+              )}
+
+              {!isPreScan && !isScanning && scannedUser && (
+                <button
+                  type="button"
+                  onClick={handleCopyReadmeBadge}
+                  title="Copy Markdown achievement badge for your GitHub README"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 min-h-[34px] rounded-full bg-white/[0.06] hover:bg-white/[0.1] border border-white/12 text-xs font-semibold text-muted-foreground hover:text-foreground transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                  {copiedReadmeBadge ? (
+                    <Check className="size-3.5 text-primary" />
+                  ) : (
+                    <Copy className="size-3.5" />
+                  )}
+                  <span>{copiedReadmeBadge ? 'Copied README Badge!' : 'Copy README Badge'}</span>
                 </button>
               )}
             </div>

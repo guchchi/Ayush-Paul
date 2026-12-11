@@ -12,6 +12,7 @@ import { GitHubBadge } from '../../data/gitglow/github-badges';
 import { BadgePedagogy } from '../../data/gitglow/badge-curriculum';
 import { BadgeCurriculumView } from '../../pages/blueprints/gitglow/BadgeCurriculumView';
 import { useGitGlowStore } from '../../lib/gitglow/gitglow-store';
+import { isGitGlowHost } from '../../lib/domain';
 
 interface BadgeLearningModalProps {
   isOpen: boolean;
@@ -43,7 +44,10 @@ export const BadgeLearningModal: React.FC<BadgeLearningModalProps> = ({
   if (!isOpen) return null;
 
   const handleOpenStandaloneTab = () => {
-    window.open(`/blueprints/gitglow/learn?badge=${activeBadge.id}`, '_blank');
+    const learnPath = isGitGlowHost()
+      ? `/learn?badge=${activeBadge.id}`
+      : `/blueprints/gitglow/learn?badge=${activeBadge.id}`;
+    window.open(learnPath, '_blank');
   };
 
   return (

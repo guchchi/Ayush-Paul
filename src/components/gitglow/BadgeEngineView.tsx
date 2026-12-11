@@ -5,6 +5,7 @@ import {
   BellRing,
   Check,
   Clock,
+  Copy,
   ExternalLink,
   FolderGit2,
   GitPullRequest,
@@ -19,6 +20,7 @@ import {
   Zap,
 } from 'lucide-react';
 import { cn } from '../../lib/utils';
+import { isGitGlowHost } from '../../lib/domain';
 import { GitHubBadge } from '../../data/gitglow/github-badges';
 import { useGitGlowStore } from '../../lib/gitglow/gitglow-store';
 import {
@@ -66,6 +68,7 @@ export const BadgeEngineView: React.FC<BadgeEngineViewProps> = ({
 
   const [showPermissionsModal, setShowPermissionsModal] = useState(false);
   const [copiedShare, setCopiedShare] = useState(false);
+  const [copiedReadme, setCopiedReadme] = useState(false);
   const [friendHandle, setFriendHandle] = useState('');
   const [isEditingRepo, setIsEditingRepo] = useState(false);
   const [repoDraft, setRepoDraft] = useState(testRepoName);
@@ -153,13 +156,27 @@ export const BadgeEngineView: React.FC<BadgeEngineViewProps> = ({
   };
 
   const handleShare = async () => {
-    const shareUrl = `${window.location.origin}/blueprints/gitglow/engine?badge=${badge.id}`;
+    const shareUrl = isGitGlowHost()
+      ? `https://gitglow.in/engine?badge=${badge.id}`
+      : `${window.location.origin}/blueprints/gitglow/engine?badge=${badge.id}`;
     try {
       await navigator.clipboard.writeText(
         `I earned the ${badge.name} GitHub Achievement! ${shareUrl}`
       );
       setCopiedShare(true);
       setTimeout(() => setCopiedShare(false), 2000);
+    } catch {
+      // Clipboard blocked; no-op
+    }
+  };
+
+  const handleCopyReadmeBadge = async () => {
+    const encodedName = encodeURIComponent(badge.name.replace(/-/g, '--'));
+    const markdown = `[![${badge.name}](https://img.shields.io/badge/GitHub%20Achievement-${encodedName}-D7FF36?style=flat-square&logo=github)](https://gitglow.in)`;
+    try {
+      await navigator.clipboard.writeText(markdown);
+      setCopiedReadme(true);
+      setTimeout(() => setCopiedReadme(false), 2000);
     } catch {
       // Clipboard blocked; no-op
     }
@@ -477,7 +494,15 @@ export const BadgeEngineView: React.FC<BadgeEngineViewProps> = ({
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={handleCopyReadmeBadge}
+              className="h-9 px-3.5 rounded-full bg-white/[0.06] hover:bg-white/[0.12] border border-white/15 text-xs font-semibold text-foreground inline-flex items-center gap-1.5 cursor-pointer"
+            >
+              {copiedReadme ? <Check size={12} className="text-primary" /> : <Copy size={12} />}
+              <span>{copiedReadme ? 'Copied README Badge!' : 'Copy README Badge'}</span>
+            </button>
             <button
               type="button"
               onClick={handleShare}

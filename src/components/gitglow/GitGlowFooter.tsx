@@ -64,12 +64,12 @@ export const GitGlowFooter: React.FC<GitGlowFooterProps> = ({
         {!hideCta && (
         <Card className="p-8 md:p-12 rounded-3xl bg-transparent gitglow-glass-panel text-center max-w-3xl w-full mx-auto flex flex-col gap-6 relative overflow-hidden">
           <div className="flex flex-col gap-2.5">
-            <h3 className="text-2xl sm:text-4xl font-extrabold font-heading text-foreground tracking-tight">
+            <p className="text-2xl sm:text-4xl font-extrabold font-heading text-foreground tracking-tight">
               Ready to Upgrade Your{' '}
               <span className="font-editorial-serif italic font-normal text-primary">
                 GitHub Profile?
               </span>
-            </h3>
+            </p>
             <p className="text-sm sm:text-base text-muted-foreground font-normal max-w-lg mx-auto leading-relaxed">
               Scan your profile in 3 seconds. Uncover missing achievements and unlock your first badge in minutes.
             </p>
@@ -124,9 +124,9 @@ export const GitGlowFooter: React.FC<GitGlowFooterProps> = ({
 
           {/* Column 1: Badges (SEO Guide Pages) */}
           <div className="flex flex-col gap-2.5">
-            <h4 className="text-xs font-semibold uppercase tracking-wider text-foreground font-heading">
+            <p className="text-xs font-semibold uppercase tracking-wider text-foreground font-heading">
               Badges
-            </h4>
+            </p>
             <ul className="flex flex-col gap-2 text-xs text-muted-foreground">
               <li>
                 <Link to={`${base}/badges`} className="hover:text-primary transition-colors font-medium text-foreground/90">
@@ -166,9 +166,9 @@ export const GitGlowFooter: React.FC<GitGlowFooterProps> = ({
 
           {/* Column 2: Resources */}
           <div className="flex flex-col gap-2.5">
-            <h4 className="text-xs font-semibold uppercase tracking-wider text-foreground font-heading">
+            <p className="text-xs font-semibold uppercase tracking-wider text-foreground font-heading">
               Platform
-            </h4>
+            </p>
             <ul className="flex flex-col gap-2 text-xs text-muted-foreground">
               <li><Link to={homePath} className="hover:text-primary transition-colors">Home</Link></li>
               <li><Link to={`${base}/how-it-works`} className="hover:text-primary transition-colors">How It Works</Link></li>
@@ -181,9 +181,9 @@ export const GitGlowFooter: React.FC<GitGlowFooterProps> = ({
 
           {/* Column 3: Legal & Author */}
           <div className="flex flex-col gap-2.5">
-            <h4 className="text-xs font-semibold uppercase tracking-wider text-foreground font-heading">
+            <p className="text-xs font-semibold uppercase tracking-wider text-foreground font-heading">
               Creator &amp; Legal
-            </h4>
+            </p>
             <ul className="flex flex-col gap-2 text-xs text-muted-foreground">
               <li>
                 <a
