@@ -1,6 +1,14 @@
 <!doctype html>
 <html lang="en">
   <head>
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-TPPPQVVF"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+    </script>
+
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>GitGlow — Free GitHub Badges Scanner &amp; Guide (2026)</title>
@@ -49,22 +57,12 @@
     <link rel="icon" type="image/png" href="/favicon.png" />
     <link rel="apple-touch-icon" href="/favicon.png" />
 
-    <!-- Google Analytics (GA4) — loads only if VITE_GA_ID is set -->
-    <script>
-      (function() {
-        var gaId = '%VITE_GA_ID%';
-        if (gaId && gaId !== '%VITE_GA_ID%' && gaId.startsWith('G-')) {
-          var script = document.createElement('script');
-          script.async = true;
-          script.src = 'https://www.googletagmanager.com/gtag/js?id=' + gaId;
-          document.head.appendChild(script);
-          window.dataLayer = window.dataLayer || [];
-          function gtag(){dataLayer.push(arguments);}
-          gtag('js', new Date());
-          gtag('config', gaId);
-        }
-      })();
-    </script>
+    <!--
+      Google Analytics (GA4) is initialised from src/lib/ga.ts.
+      Set VITE_GA_ID (e.g. G-XXXXXXXXXX) to enable it; unset = no analytics, no requests.
+      Do not set it together with VITE_GTM_ID — both would write to the same dataLayer.
+      With GTM, create the GA4 configuration tag inside the container instead.
+    -->
 
   </head>
   <body>
