@@ -104,6 +104,7 @@ const GitGlowPageSkeleton = () => (
 import { ErrorBoundary } from "./components/ErrorBoundary";
 import { DevTestTools } from "./dev/DevTestTools";
 import { ScrollToTop, ScrollToTopButton } from "./components/ui/ScrollUtilities";
+import { AnalyticsTracker } from "./components/analytics/AnalyticsTracker";
 import { CursorFollower } from "./components/ui/CursorEffects";
 import { FirebaseConfigWarning } from "./components/FirebaseConfigWarning";
 import { BetaFeedbackButton } from "./components/ui/BetaFeedbackButton";
@@ -171,6 +172,7 @@ export default function App() {
   return (
     <ErrorBoundary>
       <ScrollToTop />
+      <AnalyticsTracker />
       <div
         className={
           isGitGlowRoute

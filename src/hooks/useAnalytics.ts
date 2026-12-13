@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import posthog from 'posthog-js';
 import { collection, addDoc, writeBatch, doc } from 'firebase/firestore';
 import { db } from '../firebase';
+import { trackGAEvent } from '../lib/ga';
 
 // Initialize PostHog outside the component to ensure it only happens once
 if (typeof window !== 'undefined') {
@@ -79,8 +80,11 @@ export const useAnalytics = () => {
     if (posthog.__loaded) {
       posthog.capture(eventName, properties);
     }
+
+    // 2. Send to Google Analytics 4 (no-op when VITE_GA_ID is not configured)
+    trackGAEvent(eventName, properties);
     
-    // 2. Queue for Firestore (Batched Founder Metrics)
+    // 3. Queue for Firestore (Batched Founder Metrics)
     eventQueue.push({
       eventName,
       properties: properties || {},
