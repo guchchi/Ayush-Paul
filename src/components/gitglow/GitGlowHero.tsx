@@ -31,7 +31,7 @@ const HERO_BADGES = [
   {
     id: 'pull-shark',
     name: 'Pull Shark',
-    tier: '×2',
+    tier: null,
     criteria: '2 merged PRs (~3 min)',
     webp: '/images/badges/pull-shark.webp',
     png: '/images/badges/pull-shark.png',

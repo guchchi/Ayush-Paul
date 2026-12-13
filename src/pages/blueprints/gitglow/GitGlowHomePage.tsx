@@ -301,7 +301,15 @@ export const GitGlowHomePage: React.FC = () => {
 
   return (
     <div className="gitglow-theme min-h-screen bg-background text-foreground selection:bg-primary selection:text-primary-foreground overflow-x-hidden font-sans">
-      
+      <GitGlowNavbar
+        connectedUser={
+          connectedUser
+            ? { username: connectedUser.githubUsername, avatarUrl: connectedUser.avatarUrl || undefined }
+            : null
+        }
+        onConnectGitHub={handleConnectGitHub}
+      />
+
       {/* Split Hero with Upper-Middle Scan Box */}
       <GitGlowHero
         onScan={handleScan}

@@ -15,6 +15,9 @@ import {
 } from 'lucide-react';
 import { GITHUB_BADGES } from '../../../data/gitglow/github-badges';
 import { GitGlowFooter } from '../../../components/gitglow/GitGlowFooter';
+import { GitGlowNavbar } from '../../../components/gitglow/GitGlowNavbar';
+import { useGitGlowStore } from '../../../lib/gitglow/gitglow-store';
+import { connectGitHubForGitGlow } from '../../../lib/gitglow/gitglow-auth';
 import { useSEO } from '../../../hooks/useSEO';
 import { cn } from '../../../lib/utils';
 import { isGitGlowHost as checkGitGlowHost } from '../../../lib/domain';
@@ -297,8 +300,23 @@ export const GitGlowLearnPage: React.FC = () => {
     );
   }, [normalizedQuery]);
 
+  const { connectedUser, setConnectedUser } = useGitGlowStore();
+
   return (
-    <div className="gitglow-theme min-h-[100dvh] bg-background text-foreground selection:bg-primary selection:text-primary-foreground overflow-x-hidden font-sans pt-20 sm:pt-24">
+    <div className="gitglow-theme min-h-[100dvh] bg-background text-foreground selection:bg-primary selection:text-primary-foreground overflow-x-hidden font-sans">
+      <GitGlowNavbar
+        connectedUser={
+          connectedUser
+            ? { username: connectedUser.githubUsername, avatarUrl: connectedUser.avatarUrl || undefined }
+            : null
+        }
+        onConnectGitHub={async () => {
+          try {
+            const user = await connectGitHubForGitGlow();
+            setConnectedUser(user);
+          } catch {}
+        }}
+      />
       {/* Mobile Sticky Horizontal Jump Pills (5 sections) */}
       <nav
         aria-label="Documentation Sections"

@@ -13,7 +13,9 @@ import {
   HelpCircle,
 } from 'lucide-react';
 import { GitGlowFooter } from '../../../components/gitglow/GitGlowFooter';
+import { GitGlowNavbar } from '../../../components/gitglow/GitGlowNavbar';
 import { useGitGlowStore } from '../../../lib/gitglow/gitglow-store';
+import { connectGitHubForGitGlow } from '../../../lib/gitglow/gitglow-auth';
 import { useSEO } from '../../../hooks/useSEO';
 import { isGitGlowHost as checkGitGlowHost } from '../../../lib/domain';
 import '../../../components/gitglow/gitglow-theme.css';
@@ -71,9 +73,24 @@ export const GitGlowHowItWorksPage: React.FC = () => {
   const homePath = isGitGlowHost ? '/' : '/blueprints/gitglow';
   const learnPath = isGitGlowHost ? '/learn' : '/blueprints/gitglow/learn';
 
+  const { connectedUser, setConnectedUser } = useGitGlowStore();
+
   return (
     <div className="gitglow-theme min-h-screen bg-background text-foreground selection:bg-primary selection:text-primary-foreground overflow-x-hidden font-sans">
-      <main className="max-w-3xl mx-auto px-4 sm:px-6 pt-28 pb-16 space-y-10">
+      <GitGlowNavbar
+        connectedUser={
+          connectedUser
+            ? { username: connectedUser.githubUsername, avatarUrl: connectedUser.avatarUrl || undefined }
+            : null
+        }
+        onConnectGitHub={async () => {
+          try {
+            const user = await connectGitHubForGitGlow();
+            setConnectedUser(user);
+          } catch {}
+        }}
+      />
+      <main className="max-w-3xl mx-auto px-4 sm:px-6 pt-12 pb-16 space-y-10">
         {/* 1. Back link + H1 + short intro (2-3 lines) */}
         <header className="space-y-4">
           <Link

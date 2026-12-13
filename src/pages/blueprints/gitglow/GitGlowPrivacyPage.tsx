@@ -4,6 +4,9 @@ import { ArrowLeft, ExternalLink, Lock, Shield, Trash2 } from 'lucide-react';
 import { useSEO } from '../../../hooks/useSEO';
 import { isGitGlowHost as checkGitGlowHost } from '../../../lib/domain';
 import { GitGlowFooter } from '../../../components/gitglow/GitGlowFooter';
+import { GitGlowNavbar } from '../../../components/gitglow/GitGlowNavbar';
+import { useGitGlowStore } from '../../../lib/gitglow/gitglow-store';
+import { connectGitHubForGitGlow } from '../../../lib/gitglow/gitglow-auth';
 import '../../../components/gitglow/gitglow-theme.css';
 
 export const GitGlowPrivacyPage: React.FC = () => {
@@ -18,9 +21,24 @@ export const GitGlowPrivacyPage: React.FC = () => {
     image: 'https://gitglow.in/images/gitglow/og-gitglow.png',
   });
 
+  const { connectedUser, setConnectedUser } = useGitGlowStore();
+
   return (
     <div className="gitglow-theme min-h-screen bg-background text-foreground selection:bg-primary selection:text-primary-foreground overflow-x-hidden">
-      <main className="max-w-4xl mx-auto px-4 sm:px-6 pt-28 pb-16 flex flex-col gap-10">
+      <GitGlowNavbar
+        connectedUser={
+          connectedUser
+            ? { username: connectedUser.githubUsername, avatarUrl: connectedUser.avatarUrl || undefined }
+            : null
+        }
+        onConnectGitHub={async () => {
+          try {
+            const user = await connectGitHubForGitGlow();
+            setConnectedUser(user);
+          } catch {}
+        }}
+      />
+      <main className="max-w-4xl mx-auto px-4 sm:px-6 pt-12 pb-16 flex flex-col gap-10">
         {/* Header */}
         <div className="flex flex-col gap-4 border-b border-white/10 pb-8">
           <Link
