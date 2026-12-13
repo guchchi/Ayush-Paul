@@ -82,7 +82,7 @@ export const MainLayout = ({ children }: MainLayoutProps) => {
     <SmoothScrollProvider>
       {!isGitGlowPage && <CommandPalette />}
       {!isGitGlowPage && import.meta.env.VITE_FEATURE_FLAG_SOCIAL_PROOF === 'true' && <SocialProofTicker />}
-      {!isGitGlowPage && <Navbar />}
+      <Navbar />
       
       <main className="w-full relative z-[10]">
         <AnimatePresence mode="wait">

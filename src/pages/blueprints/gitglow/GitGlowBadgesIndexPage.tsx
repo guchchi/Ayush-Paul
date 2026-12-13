@@ -3,9 +3,6 @@ import { Link } from 'react-router-dom';
 import { ArrowRight, CheckCircle2, Clock, ShieldCheck, Sparkles, Terminal, Trophy } from 'lucide-react';
 import { GITHUB_BADGES } from '../../../data/gitglow/github-badges';
 import { GitGlowFooter } from '../../../components/gitglow/GitGlowFooter';
-import { GitGlowNavbar } from '../../../components/gitglow/GitGlowNavbar';
-import { useGitGlowStore } from '../../../lib/gitglow/gitglow-store';
-import { connectGitHubForGitGlow } from '../../../lib/gitglow/gitglow-auth';
 import { useSEO } from '../../../hooks/useSEO';
 import { cn } from '../../../lib/utils';
 import { isGitGlowHost as checkGitGlowHost } from '../../../lib/domain';
@@ -60,24 +57,9 @@ export const GitGlowBadgesIndexPage: React.FC = () => {
     },
   });
 
-  const { connectedUser, setConnectedUser } = useGitGlowStore();
-
   return (
     <div className="gitglow-theme min-h-[100dvh] bg-background text-foreground selection:bg-primary selection:text-primary-foreground overflow-x-hidden">
-      <GitGlowNavbar
-        connectedUser={
-          connectedUser
-            ? { username: connectedUser.githubUsername, avatarUrl: connectedUser.avatarUrl || undefined }
-            : null
-        }
-        onConnectGitHub={async () => {
-          try {
-            const user = await connectGitHubForGitGlow();
-            setConnectedUser(user);
-          } catch {}
-        }}
-      />
-      <main className="max-w-6xl mx-auto px-4 sm:px-8 pt-12 pb-20 space-y-16">
+      <main className="max-w-6xl mx-auto px-4 sm:px-8 pt-28 pb-20 space-y-16">
         {/* Asymmetric Hero Header (Grid-First, Left-Aligned + Quick Stats Panel) */}
         <header className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end border-b border-white/10 pb-10">
           <div className="lg:col-span-8 space-y-4">

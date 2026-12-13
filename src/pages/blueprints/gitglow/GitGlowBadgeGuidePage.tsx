@@ -21,9 +21,6 @@ import {
   buildBadgeMetaDescription,
 } from '../../../data/gitglow/badge-guide-content';
 import { GitGlowFooter } from '../../../components/gitglow/GitGlowFooter';
-import { GitGlowNavbar } from '../../../components/gitglow/GitGlowNavbar';
-import { useGitGlowStore } from '../../../lib/gitglow/gitglow-store';
-import { connectGitHubForGitGlow } from '../../../lib/gitglow/gitglow-auth';
 import { Card } from '../../../components/ui/card';
 import { useSEO } from '../../../hooks/useSEO';
 import { cn } from '../../../lib/utils';
@@ -79,24 +76,9 @@ export const GitGlowBadgeGuidePage: React.FC = () => {
     ),
   ].slice(0, 4);
 
-  const { connectedUser, setConnectedUser } = useGitGlowStore();
-
   return (
     <div className="gitglow-theme min-h-[100dvh] bg-background text-foreground selection:bg-primary selection:text-primary-foreground overflow-x-hidden font-sans">
-      <GitGlowNavbar
-        connectedUser={
-          connectedUser
-            ? { username: connectedUser.githubUsername, avatarUrl: connectedUser.avatarUrl || undefined }
-            : null
-        }
-        onConnectGitHub={async () => {
-          try {
-            const user = await connectGitHubForGitGlow();
-            setConnectedUser(user);
-          } catch {}
-        }}
-      />
-      <main className="max-w-4xl mx-auto px-4 sm:px-8 pt-12 pb-16 space-y-12">
+      <main className="max-w-4xl mx-auto px-4 sm:px-8 pt-28 pb-16 space-y-12">
         {/* 1. Breadcrumb: Home > Badges > [Badge Name] */}
         <nav
           aria-label="Breadcrumb"
