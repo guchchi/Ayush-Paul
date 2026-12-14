@@ -112,6 +112,7 @@ import { BetaFeedbackButton } from "./components/ui/BetaFeedbackButton";
 const CookieConsent = lazy(() => import("./components/ui/CookieConsent").then(m => ({ default: m.CookieConsent })));
 
 import { getFirebaseStatus } from "./config/firebase-config";
+import { isGitGlowHost as checkGitGlowHost } from "./lib/domain";
 
 const RedirectWithSlug = () => {
   const { slug } = useParams();
@@ -120,9 +121,7 @@ const RedirectWithSlug = () => {
 
 export default function App() {
   const location = useLocation();
-  const isGitGlowHost =
-    typeof window === 'undefined' ||
-    !window.location.hostname.includes('ayushpaul.in');
+  const isGitGlowHost = checkGitGlowHost();
   const isGitGlowRoute = isGitGlowHost || location.pathname.startsWith('/blueprints/gitglow');
   const [showConfigWarning, setShowConfigWarning] = useState(true);
   const [isIdle, setIsIdle] = useState(false);

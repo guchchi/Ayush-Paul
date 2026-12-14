@@ -6,6 +6,7 @@ import { Footer } from './Footer';
 import { CommandPalette } from './CommandPalette';
 import { SocialProofTicker } from '../components/ui/SocialProofTicker';
 import { SmoothScrollProvider } from '../components/ui/motion/SmoothScroll';
+import { isGitGlowHost as checkGitGlowHost } from '../lib/domain';
 
 interface MainLayoutProps {
   children: React.ReactNode;
@@ -72,11 +73,9 @@ export const MainLayout = ({ children }: MainLayoutProps) => {
     location.pathname === '/engine' ||
     location.pathname.startsWith('/blueprints/gitglow');
 
-  const isGitGlowHost =
-    typeof window !== 'undefined' &&
-    !window.location.hostname.includes('ayushpaul.in');
+  const isGitGlowHost = typeof window !== 'undefined' && checkGitGlowHost();
   const isGitGlowPage =
-    typeof window === 'undefined' ? isGitGlowPath : isGitGlowHost || isGitGlowPath;
+    typeof window === 'undefined' ? isGitGlowPath : isGitGlowHost || location.pathname.startsWith('/blueprints/gitglow');
 
   return (
     <SmoothScrollProvider>
