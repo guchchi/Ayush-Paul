@@ -23,6 +23,7 @@ import {
 import { GitGlowFooter } from '../../../components/gitglow/GitGlowFooter';
 import { Card } from '../../../components/ui/card';
 import { useSEO } from '../../../hooks/useSEO';
+import { useGitGlowStore } from '../../../lib/gitglow/gitglow-store';
 import { cn } from '../../../lib/utils';
 import { isGitGlowHost as checkGitGlowHost } from '../../../lib/domain';
 import '../../../components/gitglow/gitglow-theme.css';
@@ -36,9 +37,15 @@ export const GitGlowBadgeGuidePage: React.FC = () => {
   const base = isGitGlowHost ? '' : '/blueprints/gitglow';
   const homePath = isGitGlowHost ? '/' : '/blueprints/gitglow';
 
+  const { connectedUser, scanAnalysis, isBadgeOwned, isBadgeIndexingQueued } = useGitGlowStore();
+
   const badge = GITHUB_BADGES.find((b) => b.id === badgeId) || GITHUB_BADGES[0];
   const spec = BADGE_GUIDE_SPECS[badge.id] || BADGE_GUIDE_SPECS.quickdraw;
   const isAchievable = isAchievableBadgeId(badge.id);
+
+  const activeHandle = connectedUser?.githubUsername || scanAnalysis?.user?.login || null;
+  const ownedOnProfile = Boolean(activeHandle && isBadgeOwned(badge.id));
+  const queuedOnProfile = Boolean(activeHandle && isBadgeIndexingQueued(badge.id));
 
   const h1Text = isAchievable
     ? `How do you get the ${badge.name} badge?`
@@ -156,6 +163,69 @@ export const GitGlowBadgeGuidePage: React.FC = () => {
               </>
             )}
           </div>
+
+          {/* Above-the-Fold Action Strip */}
+          {isAchievable ? (
+            <div className="mt-2 p-4 sm:p-5 rounded-2xl bg-primary/[0.06] border border-primary/25 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div className="space-y-1 min-w-0">
+                <p className="text-sm sm:text-base font-bold font-heading text-foreground">
+                  {ownedOnProfile && activeHandle
+                    ? `On @${activeHandle}'s profile`
+                    : queuedOnProfile && activeHandle
+                    ? `Queued for @${activeHandle} (GitHub indexing)`
+                    : activeHandle
+                    ? `@${activeHandle} is missing ${badge.name} — unlock in ${spec.estimatedTime}`
+                    : `Skip manual git setup? Unlock ${badge.name} in ${spec.estimatedTime}`}
+                </p>
+                <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
+                  {ownedOnProfile
+                    ? 'This badge is already verified on your profile. Check the remaining achievable badges.'
+                    : 'Guided workflow inside one isolated public sandbox repo — zero access to private or other repos.'}
+                </p>
+              </div>
+              <div className="flex flex-wrap items-center gap-3 shrink-0">
+                <Link
+                  to={ownedOnProfile ? `${base}/engine` : `${base}/engine?badge=${badge.id}`}
+                  className="min-h-[44px] px-5 py-2.5 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground text-xs sm:text-sm font-bold inline-flex items-center justify-center gap-2 transition-colors"
+                >
+                  <Sparkles className="w-4 h-4" aria-hidden="true" />
+                  <span>
+                    {ownedOnProfile
+                      ? 'Check other badges'
+                      : queuedOnProfile
+                      ? 'View progress'
+                      : `Unlock ${badge.name} on GitGlow`}
+                  </span>
+                  <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                </Link>
+                {!ownedOnProfile && (
+                  <a
+                    href="#steps-heading"
+                    className="min-h-[44px] px-3 inline-flex items-center text-xs font-semibold text-muted-foreground hover:text-foreground transition-colors"
+                  >
+                    Or manual CLI ↓
+                  </a>
+                )}
+              </div>
+            </div>
+          ) : (
+            <div className="mt-2 p-4 sm:p-5 rounded-2xl bg-white/[0.03] border border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
+                {badge.name} cannot be unlocked via 1-click automation, but{' '}
+                <span className="text-foreground font-semibold">
+                  {ACHIEVABLE_BADGE_IDS.length} official GitHub badges
+                </span>{' '}
+                can be earned in ~2 minutes today.
+              </p>
+              <Link
+                to={`${base}/badges`}
+                className="min-h-[44px] px-4 py-2 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/15 text-xs sm:text-sm font-semibold text-foreground inline-flex items-center justify-center gap-2 shrink-0 transition-colors"
+              >
+                <span>See {ACHIEVABLE_BADGE_IDS.length} claimable badges</span>
+                <ArrowRight className="w-3.5 h-3.5 text-primary" aria-hidden="true" />
+              </Link>
+            </div>
+          )}
         </header>
 
         {/* 5. Numbered Steps + CLI (Achievable) OR Plain Explanation (Informational) */}
@@ -201,11 +271,19 @@ export const GitGlowBadgeGuidePage: React.FC = () => {
                   <span className="text-xs font-semibold text-muted-foreground">
                     {spec.cliCaption || 'Manual CLI commands'}
                   </span>
-                  <button
-                    type="button"
-                    onClick={() => handleCopyCommand(spec.cliCommand || '')}
-                    className="min-h-[44px] px-3.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 text-xs font-bold text-primary inline-flex items-center gap-1.5 cursor-pointer transition-colors"
-                  >
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Link
+                      to={`${base}/engine?badge=${badge.id}`}
+                      className="min-h-[44px] px-3 inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline"
+                    >
+                      <span>Prefer 1-click? Run in sandbox</span>
+                      <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                    </Link>
+                    <button
+                      type="button"
+                      onClick={() => handleCopyCommand(spec.cliCommand || '')}
+                      className="min-h-[44px] px-3.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 text-xs font-bold text-primary inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+                    >
                     {copiedCmd ? (
                       <>
                         <Check className="w-3.5 h-3.5" aria-hidden="true" />
@@ -218,6 +296,7 @@ export const GitGlowBadgeGuidePage: React.FC = () => {
                       </>
                     )}
                   </button>
+                  </div>
                 </div>
                 <pre className="p-4 sm:p-5 overflow-x-auto text-sm font-code text-primary leading-relaxed whitespace-pre">
                   <code>{spec.cliCommand}</code>
