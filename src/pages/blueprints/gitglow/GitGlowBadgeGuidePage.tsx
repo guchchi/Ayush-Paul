@@ -199,12 +199,17 @@ export const GitGlowBadgeGuidePage: React.FC = () => {
                   <ArrowRight className="w-4 h-4" aria-hidden="true" />
                 </Link>
                 {!ownedOnProfile && (
-                  <a
-                    href="#steps-heading"
-                    className="min-h-[44px] px-3 inline-flex items-center text-xs font-semibold text-muted-foreground hover:text-foreground transition-colors"
+                  <button
+                    type="button"
+                    onClick={() => {
+                      document
+                        .getElementById('steps-heading')
+                        ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    }}
+                    className="min-h-[44px] px-3 inline-flex items-center text-xs font-semibold text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
                   >
                     Or manual CLI ↓
-                  </a>
+                  </button>
                 )}
               </div>
             </div>
@@ -234,7 +239,7 @@ export const GitGlowBadgeGuidePage: React.FC = () => {
             <div className="space-y-2">
               <h2
                 id="steps-heading"
-                className="text-2xl font-bold font-heading text-foreground"
+                className="scroll-mt-28 text-2xl font-bold font-heading text-foreground"
               >
                 Step-by-step requirements
               </h2>
