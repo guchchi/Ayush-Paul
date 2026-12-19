@@ -50,6 +50,7 @@ import '../../../components/gitglow/gitglow-theme.css';
 export const GitGlowEnginePage: React.FC = () => {
   const isGitGlowHost = checkGitGlowHost();
   const homePath = isGitGlowHost ? '/' : '/blueprints/gitglow';
+  const learnPath = isGitGlowHost ? '/learn' : '/blueprints/gitglow/learn';
   useSEO({
     title: 'GitGlow Engine — 1-Click GitHub Badges Sandbox',
     description:
@@ -311,7 +312,7 @@ export const GitGlowEnginePage: React.FC = () => {
 
             <Link to={homePath} title="GitGlow Home" className="inline-flex items-center shrink-0">
               <span className="sm:hidden inline-flex items-center">
-                <GitGlowLogo size={22} theme="dark" />
+                <GitGlowLogo size={22} showWordmark={!connectedUser} theme="dark" />
               </span>
               <span className="hidden sm:inline-flex items-center">
                 <GitGlowLogo size={20} showWordmark theme="dark" />
@@ -331,7 +332,10 @@ export const GitGlowEnginePage: React.FC = () => {
               onClick={() => runScan(connectedUser?.githubUsername || targetUsername)}
               disabled={isScanning || !(connectedUser?.githubUsername || targetUsername.trim())}
               aria-label={isScanning ? 'Scanning GitHub profile' : 'Rescan GitHub profile'}
-              className="size-8 sm:w-auto sm:h-8 sm:px-3 rounded-full bg-white/[0.05] hover:bg-white/[0.1] border border-white/10 hover:border-white/20 text-foreground/90 text-xs font-medium flex items-center justify-center gap-1.5 transition-colors cursor-pointer disabled:opacity-60 shrink-0"
+              className={cn(
+                'size-8 sm:w-auto sm:h-8 sm:px-3 rounded-full bg-white/[0.05] hover:bg-white/[0.1] border border-white/10 hover:border-white/20 text-foreground/90 text-xs font-medium items-center justify-center gap-1.5 transition-colors cursor-pointer disabled:opacity-60 shrink-0',
+                connectedUser ? 'flex' : 'hidden sm:flex'
+              )}
               title={
                 scanAnalysis?.scannedAt
                   ? `Last scanned: ${new Date(scanAnalysis.scannedAt).toLocaleTimeString()}`
@@ -425,8 +429,17 @@ export const GitGlowEnginePage: React.FC = () => {
                 )}
               </div>
             ) : (
-              <div className="flex items-center gap-1.5 min-w-0 flex-1 sm:flex-none justify-end">
-                <div className="h-9 sm:h-8 flex items-center gap-1 px-2.5 rounded-full bg-white/[0.05] border border-white/10 text-xs font-code min-w-0 flex-1 sm:flex-none max-w-[190px] sm:max-w-none">
+              <div className="flex items-center gap-1.5 min-w-0 sm:flex-none justify-end">
+                {/* Mobile logged-out: single calm Docs link (no dead Rescan, no competing CTA or blank input) */}
+                <Link
+                  to={learnPath}
+                  className="sm:hidden h-8 px-3 rounded-full bg-white/[0.05] hover:bg-white/[0.1] border border-white/10 text-xs font-semibold text-foreground/90 inline-flex items-center gap-1.5 transition-colors shrink-0"
+                >
+                  <BookOpen size={13} className="text-primary" />
+                  <span>Docs</span>
+                </Link>
+
+                <div className="hidden sm:flex h-8 items-center gap-1 px-2.5 rounded-full bg-white/[0.05] border border-white/10 text-xs font-code">
                   <span className="text-muted-foreground shrink-0">@</span>
                   <input
                     type="text"
@@ -438,7 +451,7 @@ export const GitGlowEnginePage: React.FC = () => {
                       }
                     }}
                     placeholder="username"
-                    className="bg-transparent border-none text-foreground font-medium focus:outline-none w-full min-w-0 sm:w-28 text-base sm:text-xs leading-none placeholder:text-muted-foreground/60"
+                    className="bg-transparent border-none text-foreground font-medium focus:outline-none w-28 text-xs leading-none placeholder:text-muted-foreground/60"
                   />
                 </div>
                 <div ref={headerConnectRef} className="relative">
