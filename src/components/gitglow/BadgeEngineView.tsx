@@ -252,7 +252,12 @@ export const BadgeEngineView: React.FC<BadgeEngineViewProps> = ({
               How it works · 3 Steps
             </h2>
             {spec.usesPracticeRepo && (
-              isEditingRepo ? (
+              !connectedUser ? (
+                <span className="self-start sm:self-auto inline-flex items-center gap-1.5 text-[11px] font-mono text-muted-foreground max-w-full">
+                  <FolderGit2 size={12} className="text-primary/80 shrink-0" />
+                  <span className="truncate">Creates: {activeRepoName}</span>
+                </span>
+              ) : isEditingRepo ? (
                 <form
                   onSubmit={(e) => {
                     e.preventDefault();
@@ -349,50 +354,46 @@ export const BadgeEngineView: React.FC<BadgeEngineViewProps> = ({
                     )}
                   </span>
 
-                  <p
-                    className={cn(
-                      'text-sm leading-relaxed pt-0.5 min-w-0',
-                      stepState === 'done' || stepState === 'active'
-                        ? 'text-foreground font-medium'
-                        : stepState === 'failed'
-                        ? 'text-rose-200'
-                        : 'text-foreground/80'
+                  <div className="min-w-0 pt-0.5 flex flex-col gap-1">
+                    <p
+                      className={cn(
+                        'text-sm leading-relaxed',
+                        stepState === 'done' || stepState === 'active'
+                          ? 'text-foreground font-medium'
+                          : stepState === 'failed'
+                          ? 'text-rose-200'
+                          : 'text-foreground/80'
+                      )}
+                    >
+                      {stepText}
+                    </p>
+                    {isLast && (
+                      <p className="text-xs text-muted-foreground leading-relaxed">
+                        Usually appears on GitHub in a few hours to 48h — you can close this tab after step 2.
+                      </p>
                     )}
-                  >
-                    {stepText}
-                  </p>
+                  </div>
                 </li>
               );
             })}
           </ol>
 
           {/* ── 3. PERMISSION & SAFETY FOOTER ── */}
-          <div className="pt-4 border-t border-white/10 flex flex-col gap-3 text-xs">
+          <div className="pt-4 border-t border-white/10 flex flex-wrap items-center justify-between gap-2.5 text-xs">
             <div className="flex items-start gap-2 text-muted-foreground leading-relaxed">
               <Shield size={14} className="text-primary shrink-0 mt-0.5" />
               <span>
-                <strong className="text-foreground/90 font-medium">Only your sandbox repo.</strong>{' '}
-                {spec.permissionSummary}
+                <strong className="text-foreground/90 font-medium">Never touches your existing repos.</strong>{' '}
+                Revoke access anytime on GitHub.
               </span>
             </div>
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <button
-                type="button"
-                onClick={() => setShowPermissionsModal(true)}
-                className="min-h-[36px] text-primary hover:underline font-semibold cursor-pointer"
-              >
-                See exact permissions
-              </button>
-              {uiState === 'available' && (
-                <button
-                  type="button"
-                  onClick={onOpenManualGuide}
-                  className="min-h-[36px] text-muted-foreground hover:text-foreground font-medium underline underline-offset-4 cursor-pointer"
-                >
-                  Prefer manual CLI?
-                </button>
-              )}
-            </div>
+            <button
+              type="button"
+              onClick={() => setShowPermissionsModal(true)}
+              className="min-h-[36px] text-primary hover:underline font-semibold cursor-pointer shrink-0"
+            >
+              See exact permissions
+            </button>
           </div>
         </section>
       )}
