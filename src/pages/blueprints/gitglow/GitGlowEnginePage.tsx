@@ -794,7 +794,7 @@ export const GitGlowEnginePage: React.FC = () => {
                 </span>
                 <span className="flex items-center gap-1.5 shrink-0">
                   <span className="text-[11px] font-code text-primary font-semibold">
-                    {connectedUser ? `${automatedLiveCount}/5 earned` : '5 badges'}
+                    {connectedUser ? `Switch · ${automatedLiveCount}/5` : 'Switch badge'}
                   </span>
                   <ChevronDown
                     size={15}
