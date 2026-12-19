@@ -44,9 +44,12 @@ import { BadgeLearningModal } from '../../../components/gitglow/BadgeLearningMod
 import { BadgeEngineView } from '../../../components/gitglow/BadgeEngineView';
 import { GitGlowLogo } from '../../../components/gitglow/GitGlowLogo';
 import { useSEO } from '../../../hooks/useSEO';
+import { isGitGlowHost as checkGitGlowHost } from '../../../lib/domain';
 import '../../../components/gitglow/gitglow-theme.css';
 
 export const GitGlowEnginePage: React.FC = () => {
+  const isGitGlowHost = checkGitGlowHost();
+  const homePath = isGitGlowHost ? '/' : '/blueprints/gitglow';
   useSEO({
     title: 'GitGlow Engine — 1-Click GitHub Badges Sandbox',
     description:
@@ -274,20 +277,25 @@ export const GitGlowEnginePage: React.FC = () => {
       />
 
       {/* Floating Glass Capsule Engine Header (Exact .gitglow-glass-panel glassmorphism) */}
-      <header className="sticky top-0 z-40 pt-3 sm:pt-4 px-4 sm:px-6 lg:px-8 pointer-events-none">
-        <div className="pointer-events-auto max-w-[1280px] mx-auto h-12 sm:h-13 px-2 sm:px-4 rounded-full gitglow-glass-panel border flex items-center justify-between gap-2 sm:gap-3">
+      <header className="sticky top-0 z-40 pt-3 sm:pt-4 px-3 sm:px-6 lg:px-8 pointer-events-none">
+        <div className="pointer-events-auto max-w-[1280px] mx-auto h-12 sm:h-13 px-2.5 sm:px-4 rounded-full gitglow-glass-panel border flex items-center justify-between gap-2 sm:gap-3">
           {/* Left Zone: Clean Single-Baseline Breadcrumb */}
-          <div className="flex items-center gap-1.5 sm:gap-2 min-w-0 shrink">
+          <div className="flex items-center gap-1.5 sm:gap-2 min-w-0 shrink-0">
             <Link
-              to="/blueprints/gitglow"
+              to={homePath}
               className="size-8 rounded-full flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-white/[0.08] transition-colors shrink-0 group"
               title="Return to GitGlow Overview"
             >
               <ArrowLeft size={15} className="group-hover:-translate-x-0.5 transition-transform" />
             </Link>
 
-            <Link to="/blueprints/gitglow" title="GitGlow Home" className="inline-flex items-center shrink-0">
-              <GitGlowLogo size={20} showWordmark theme="dark" />
+            <Link to={homePath} title="GitGlow Home" className="inline-flex items-center shrink-0">
+              <span className="sm:hidden inline-flex items-center">
+                <GitGlowLogo size={22} theme="dark" />
+              </span>
+              <span className="hidden sm:inline-flex items-center">
+                <GitGlowLogo size={20} showWordmark theme="dark" />
+              </span>
             </Link>
 
             <span className="hidden sm:inline text-white/20 text-sm font-light select-none">/</span>
@@ -296,8 +304,8 @@ export const GitGlowEnginePage: React.FC = () => {
             </span>
           </div>
 
-          {/* Right Zone: Uniform h-8 Pill Controls */}
-          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          {/* Right Zone: Uniform Pill Controls */}
+          <div className="flex items-center gap-1.5 sm:gap-2 min-w-0 flex-1 sm:flex-none justify-end">
             <button
               type="button"
               onClick={() => runScan(connectedUser?.githubUsername || targetUsername)}
@@ -315,13 +323,13 @@ export const GitGlowEnginePage: React.FC = () => {
             </button>
 
             {connectedUser ? (
-              <div ref={accountMenuRef} className="relative">
+              <div ref={accountMenuRef} className="relative min-w-0">
                 <button
                   type="button"
                   onClick={() => setIsAccountMenuOpen((prev) => !prev)}
                   aria-expanded={isAccountMenuOpen}
                   aria-haspopup="menu"
-                  className="h-8 px-2 sm:px-3 rounded-full bg-white/[0.06] hover:bg-white/[0.11] border border-white/12 hover:border-white/25 flex items-center gap-1.5 sm:gap-2 transition-colors cursor-pointer max-w-[125px] sm:max-w-none"
+                  className="h-8 px-2.5 sm:px-3 rounded-full bg-white/[0.06] hover:bg-white/[0.11] border border-white/12 hover:border-white/25 flex items-center gap-1.5 sm:gap-2 transition-colors cursor-pointer max-w-[175px] sm:max-w-none"
                 >
                   {connectedUser.avatarUrl ? (
                     <img
@@ -332,7 +340,7 @@ export const GitGlowEnginePage: React.FC = () => {
                   ) : (
                     <span className="size-2 rounded-full bg-primary shrink-0" />
                   )}
-                  <span className="text-xs font-code font-medium text-foreground truncate max-w-[68px] sm:max-w-[130px]">
+                  <span className="text-xs font-code font-medium text-foreground truncate min-w-0 max-w-[120px] sm:max-w-[140px]">
                     @{connectedUser.githubUsername}
                   </span>
                   <ChevronDown className={cn('size-3 text-muted-foreground shrink-0 transition-transform', isAccountMenuOpen && 'rotate-180')} />
@@ -397,9 +405,9 @@ export const GitGlowEnginePage: React.FC = () => {
                 )}
               </div>
             ) : (
-              <div className="flex items-center gap-1.5">
-                <div className="h-11 sm:h-8 flex items-center gap-1 px-2.5 rounded-full bg-white/[0.05] border border-white/10 text-xs font-code">
-                  <span className="text-muted-foreground hidden sm:inline">@</span>
+              <div className="flex items-center gap-1.5 min-w-0 flex-1 sm:flex-none justify-end">
+                <div className="h-9 sm:h-8 flex items-center gap-1 px-2.5 rounded-full bg-white/[0.05] border border-white/10 text-xs font-code min-w-0 flex-1 sm:flex-none max-w-[190px] sm:max-w-none">
+                  <span className="text-muted-foreground shrink-0">@</span>
                   <input
                     type="text"
                     value={targetUsername}
@@ -410,7 +418,7 @@ export const GitGlowEnginePage: React.FC = () => {
                       }
                     }}
                     placeholder="username"
-                    className="bg-transparent border-none text-foreground font-medium focus:outline-none w-20 sm:w-24 text-base sm:text-xs placeholder:text-muted-foreground/60"
+                    className="bg-transparent border-none text-foreground font-medium focus:outline-none w-full min-w-0 sm:w-28 text-base sm:text-xs leading-none placeholder:text-muted-foreground/60"
                   />
                 </div>
                 <div ref={headerConnectRef} className="relative">
