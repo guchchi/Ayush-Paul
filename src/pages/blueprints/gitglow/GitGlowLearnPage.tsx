@@ -298,11 +298,11 @@ export const GitGlowLearnPage: React.FC = () => {
   }, [normalizedQuery]);
 
   return (
-    <div className="gitglow-theme min-h-[100dvh] bg-background text-foreground selection:bg-primary selection:text-primary-foreground overflow-x-hidden font-sans pt-20 sm:pt-24">
+    <div className="gitglow-theme min-h-[100dvh] bg-background text-foreground selection:bg-primary selection:text-primary-foreground overflow-x-hidden font-sans pt-16 sm:pt-24">
       {/* Mobile Sticky Horizontal Jump Pills (5 sections) */}
       <nav
         aria-label="Documentation Sections"
-        className="lg:hidden sticky top-20 z-30 bg-background/95 backdrop-blur-md border-b border-white/10 px-3 py-2 overflow-x-auto"
+        className="lg:hidden sticky top-16 z-30 bg-background/95 backdrop-blur-md border-b border-white/10 px-3 py-2 overflow-x-auto"
       >
         <div className="flex items-center gap-2 min-w-max">
           {DOC_SECTIONS.map((sec) => {
