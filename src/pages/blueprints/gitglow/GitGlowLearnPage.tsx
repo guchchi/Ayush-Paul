@@ -298,11 +298,11 @@ export const GitGlowLearnPage: React.FC = () => {
   }, [normalizedQuery]);
 
   return (
-    <div className="gitglow-theme min-h-[100dvh] bg-background text-foreground selection:bg-primary selection:text-primary-foreground overflow-x-hidden font-sans pt-16 sm:pt-24">
+    <div className="gitglow-theme min-h-[100dvh] bg-background text-foreground selection:bg-primary selection:text-primary-foreground overflow-x-clip font-sans pt-[66px] sm:pt-24">
       {/* Mobile Sticky Horizontal Jump Pills (5 sections) */}
       <nav
         aria-label="Documentation Sections"
-        className="lg:hidden sticky top-16 z-30 bg-background/95 backdrop-blur-md border-b border-white/10 px-3 py-2 overflow-x-auto"
+        className="lg:hidden sticky top-[60px] z-30 bg-[#0a0e14]/95 backdrop-blur-md border-b border-white/10 px-3 py-2 overflow-x-auto"
       >
         <div className="flex items-center gap-2 min-w-max">
           {DOC_SECTIONS.map((sec) => {
@@ -313,7 +313,7 @@ export const GitGlowLearnPage: React.FC = () => {
                 type="button"
                 onClick={() => handleJump(sec.id)}
                 className={cn(
-                  'min-h-[44px] px-3.5 rounded-full text-xs font-semibold cursor-pointer whitespace-nowrap border',
+                  'min-h-[38px] px-3.5 py-1.5 rounded-full text-xs font-semibold cursor-pointer whitespace-nowrap border',
                   isActive
                     ? 'bg-primary text-primary-foreground border-primary'
                     : 'bg-white/[0.04] text-muted-foreground border-white/10 hover:text-foreground'
@@ -327,7 +327,7 @@ export const GitGlowLearnPage: React.FC = () => {
       </nav>
 
       {/* Main Docs Shell */}
-      <div className="max-w-[1380px] mx-auto px-4 sm:px-8 py-8 sm:py-12 grid grid-cols-1 lg:grid-cols-[240px_minmax(0,1fr)] gap-10">
+      <div className="max-w-[1380px] mx-auto px-4 sm:px-8 py-5 sm:py-12 grid grid-cols-[minmax(0,1fr)] lg:grid-cols-[240px_minmax(0,1fr)] gap-8 lg:gap-10">
         {/* Desktop Sticky Left Sidebar */}
         <aside className="hidden lg:block">
           <div className="sticky top-28 flex flex-col gap-5">
@@ -370,7 +370,7 @@ export const GitGlowLearnPage: React.FC = () => {
         </aside>
 
         {/* Center Reference Content */}
-        <main className="min-w-0 max-w-4xl flex flex-col gap-14">
+        <main className="min-w-0 max-w-4xl flex flex-col gap-10 sm:gap-14">
           {/* Doc Header + Filter Input */}
           <header className="space-y-5 border-b border-white/10 pb-8">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/[0.04] border border-white/10 text-xs font-semibold text-muted-foreground">
@@ -657,13 +657,13 @@ export const GitGlowLearnPage: React.FC = () => {
               </p>
               <div className="p-4 rounded-xl bg-white/[0.03] border border-white/10 space-y-2.5">
                 <div className="text-sm font-semibold text-foreground">Exact GitHub API actions GitGlow runs (sandbox-only):</div>
-                <ul className="space-y-1.5 text-sm text-muted-foreground font-code">
-                  <li>• <span className="text-primary">POST /user/repos</span> — create one isolated public sandbox repo (<code className="text-foreground">dev-sandbox-*</code>)</li>
-                  <li>• <span className="text-primary">POST / PATCH /repos/:owner/:sandbox/issues</span> — open &amp; close a test issue (Quickdraw)</li>
-                  <li>• <span className="text-primary">PUT /repos/:owner/:sandbox/contents/*</span> — commit a file/trailer on a feature branch</li>
-                  <li>• <span className="text-primary">POST / PUT /repos/:owner/:sandbox/pulls</span> — open &amp; merge PR (Pull Shark / YOLO / Pair Extraordinaire)</li>
-                  <li>• <span className="text-primary">PUT / DELETE /repos/:owner/:sandbox/collaborators/*</span> — add &amp; remove companion bot (when needed)</li>
-                  <li>• <span className="text-primary">GraphQL addDiscussionComment</span> — post Q&amp;A solution in <code className="text-foreground">GitGlow-Community</code> (Galaxy Brain)</li>
+                <ul className="space-y-2 text-xs sm:text-sm text-muted-foreground font-code break-words">
+                  <li>• <span className="text-primary break-all">POST /user/repos</span> — create one isolated public sandbox repo (<code className="text-foreground">dev-sandbox-*</code>)</li>
+                  <li>• <span className="text-primary break-all">POST / PATCH /repos/:owner/:sandbox/issues</span> — open &amp; close a test issue (Quickdraw)</li>
+                  <li>• <span className="text-primary break-all">PUT /repos/:owner/:sandbox/contents/*</span> — commit a file/trailer on a feature branch</li>
+                  <li>• <span className="text-primary break-all">POST / PUT /repos/:owner/:sandbox/pulls</span> — open &amp; merge PR (Pull Shark / YOLO / Pair Extraordinaire)</li>
+                  <li>• <span className="text-primary break-all">PUT / DELETE /repos/:owner/:sandbox/collaborators/*</span> — add &amp; remove companion bot (when needed)</li>
+                  <li>• <span className="text-primary break-all">GraphQL addDiscussionComment</span> — post Q&amp;A solution in <code className="text-foreground">GitGlow-Community</code> (Galaxy Brain)</li>
                 </ul>
               </div>
 
