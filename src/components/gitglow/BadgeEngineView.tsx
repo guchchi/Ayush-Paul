@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useDialogAccessibility } from '../../lib/gitglow/use-dialog-a11y';
 import {
+  AlertCircle,
   Bell,
   BellRing,
   Check,
@@ -9,6 +10,7 @@ import {
   ExternalLink,
   FolderGit2,
   GitPullRequest,
+  Loader2,
   Lock,
   MessageSquare,
   Pencil,
@@ -194,24 +196,24 @@ export const BadgeEngineView: React.FC<BadgeEngineViewProps> = ({
   const hasLogs = logs.length > 0;
 
   return (
-    <div className="space-y-4 text-left pb-24 sm:pb-6">
+    <div className="flex flex-col gap-4 text-left pb-28 sm:pb-6">
       {/* ── 1. BADGE SUMMARY CARD ── */}
-      <section className="p-5 sm:p-6 rounded-2xl gitglow-glass-panel border border-white/10 space-y-4">
-        <div className="flex items-start gap-4">
-          <div className="w-14 h-14 rounded-2xl bg-white/[0.04] border border-white/10 p-2 flex items-center justify-center shrink-0">
+      <section className="p-5 sm:p-6 rounded-2xl gitglow-glass-panel border border-white/10 flex flex-col gap-4">
+        <div className="flex items-start gap-3.5 sm:gap-4">
+          <div className="size-13 sm:size-14 rounded-2xl bg-white/[0.04] border border-white/10 p-2 flex items-center justify-center shrink-0">
             <img
               src={badge.image}
               alt={badge.name}
-              className="w-full h-full object-contain"
+              className="size-full object-contain"
               onError={(e) => {
                 (e.currentTarget as HTMLImageElement).style.display = 'none';
               }}
             />
           </div>
 
-          <div className="min-w-0 flex-1 space-y-1.5">
+          <div className="min-w-0 flex-1 flex flex-col gap-2">
             <div className="flex flex-wrap items-center gap-2">
-              <h1 className="text-lg sm:text-xl font-bold text-foreground tracking-tight">
+              <h1 className="text-xl sm:text-2xl font-bold font-heading text-foreground tracking-tight leading-tight">
                 {badge.name}
               </h1>
               <span
@@ -224,32 +226,30 @@ export const BadgeEngineView: React.FC<BadgeEngineViewProps> = ({
               </span>
             </div>
 
-            <div className="flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
-              <span className="inline-flex items-center gap-1">
-                <Clock size={12} />
-                Time: <strong className="text-foreground font-medium">{spec.timeLabel}</strong>
+            <div className="flex flex-wrap items-center gap-2 text-xs">
+              <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/[0.04] border border-white/10 text-foreground/85 font-medium">
+                <Clock size={12} className="text-primary" />
+                {spec.timeLabel}
               </span>
-              <span>·</span>
-              <span>
-                Difficulty:{' '}
-                <strong className="text-foreground font-medium">{spec.difficulty}</strong>
+              <span className="inline-flex items-center px-2.5 py-1 rounded-full bg-white/[0.04] border border-white/10 text-muted-foreground font-medium">
+                {spec.difficulty}
               </span>
             </div>
-
-            <p className="text-xs sm:text-sm text-foreground/90 pt-0.5">
-              <span className="text-muted-foreground">What it proves: </span>
-              {spec.whatItProves}
-            </p>
           </div>
         </div>
+
+        <p className="text-sm text-foreground/85 leading-relaxed pt-3 border-t border-white/10">
+          <span className="text-muted-foreground font-medium">What it proves: </span>
+          {spec.whatItProves}
+        </p>
       </section>
 
-      {/* ── 2. WHAT THE BOT WILL DO (Hidden once badge is earned) ── */}
+      {/* ── 2. WHAT THE BOT WILL DO (Clean Vertical Timeline — Hidden once earned) ── */}
       {uiState !== 'earned' && (
-        <section className="p-5 sm:p-6 rounded-2xl bg-white/[0.03] border border-white/10 space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
-              What the bot will do
+        <section className="p-5 sm:p-6 rounded-2xl bg-white/[0.025] border border-white/10 flex flex-col gap-5">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+            <h2 className="text-[11px] font-code font-bold uppercase tracking-wider text-muted-foreground">
+              How it works · 3 Steps
             </h2>
             {spec.usesPracticeRepo && (
               isEditingRepo ? (
@@ -276,12 +276,12 @@ export const BadgeEngineView: React.FC<BadgeEngineViewProps> = ({
                       }
                     }}
                     aria-label="Sandbox repository name"
-                    className="h-7 w-36 sm:w-44 px-2 rounded-lg bg-white/[0.06] border border-primary/50 text-[11px] font-mono text-foreground focus:outline-none"
+                    className="h-8 w-40 sm:w-44 px-2.5 rounded-lg bg-white/[0.06] border border-primary/50 text-xs font-mono text-foreground focus:outline-none"
                     autoFocus
                   />
                   <button
                     type="submit"
-                    className="h-7 px-2.5 rounded-lg bg-primary text-primary-foreground text-[11px] font-bold cursor-pointer"
+                    className="h-8 px-3 rounded-lg bg-primary text-primary-foreground text-xs font-bold cursor-pointer"
                   >
                     Save
                   </button>
@@ -294,69 +294,105 @@ export const BadgeEngineView: React.FC<BadgeEngineViewProps> = ({
                     setIsEditingRepo(true);
                   }}
                   title="Rename sandbox repository"
-                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 text-[11px] font-mono text-foreground/90 cursor-pointer transition-colors"
+                  className="self-start sm:self-auto inline-flex items-center gap-1.5 h-8 px-2.5 rounded-full bg-white/[0.04] hover:bg-white/[0.08] border border-white/10 text-[11px] font-mono text-foreground/90 cursor-pointer transition-colors max-w-full"
                 >
                   <FolderGit2 size={12} className="text-primary shrink-0" />
-                  <span className="truncate max-w-[200px] sm:max-w-none">{targetRepoFull}</span>
+                  <span className="truncate">{targetRepoFull}</span>
                   <Pencil size={10} className="text-muted-foreground shrink-0" />
                 </button>
               )
             )}
           </div>
 
-          <ol className="space-y-2.5">
+          <ol className="relative flex flex-col">
             {spec.steps.map((stepText, idx) => {
               const stepState =
                 uiState === 'processing'
                   ? 'done'
                   : job?.steps[idx] || 'pending';
+              const isLast = idx === spec.steps.length - 1;
 
               return (
-                <li
-                  key={idx}
-                  className={cn(
-                    'flex items-start gap-3 p-3 rounded-xl border text-xs sm:text-sm transition-colors',
-                    stepState === 'done'
-                      ? 'bg-primary/[0.07] border-primary/25 text-foreground'
-                      : stepState === 'active'
-                      ? 'bg-sky-500/[0.08] border-sky-500/30 text-foreground'
-                      : stepState === 'failed'
-                      ? 'bg-rose-500/[0.08] border-rose-500/30 text-rose-200'
-                      : 'bg-white/[0.02] border-white/10 text-muted-foreground'
+                <li key={idx} className="relative flex gap-3.5 pb-5 last:pb-0">
+                  {/* Connecting vertical rail */}
+                  {!isLast && (
+                    <span
+                      aria-hidden="true"
+                      className={cn(
+                        'absolute left-[11px] top-7 bottom-0 w-px',
+                        stepState === 'done' ? 'bg-primary/45' : 'bg-white/10'
+                      )}
+                    />
                   )}
-                >
-                  <span className="mt-0.5 shrink-0 font-mono text-xs">
-                    {stepState === 'done'
-                      ? '✅'
-                      : stepState === 'active'
-                      ? '🔵'
-                      : stepState === 'failed'
-                      ? '❌'
-                      : `${idx + 1}.`}
+
+                  {/* Circular step node */}
+                  <span
+                    className={cn(
+                      'relative z-10 size-6 rounded-full border flex items-center justify-center shrink-0 text-[11px] font-code font-bold mt-0.5 transition-colors',
+                      stepState === 'done'
+                        ? 'bg-primary/15 border-primary/50 text-primary'
+                        : stepState === 'active'
+                        ? 'bg-sky-500/15 border-sky-400/50 text-sky-300'
+                        : stepState === 'failed'
+                        ? 'bg-rose-500/15 border-rose-400/50 text-rose-300'
+                        : 'bg-[#0a0e14] border-white/20 text-foreground/80'
+                    )}
+                  >
+                    {stepState === 'done' ? (
+                      <Check size={12} strokeWidth={3} />
+                    ) : stepState === 'active' ? (
+                      <Loader2 size={12} className="animate-spin" />
+                    ) : stepState === 'failed' ? (
+                      <X size={12} strokeWidth={3} />
+                    ) : (
+                      idx + 1
+                    )}
                   </span>
-                  <span className="leading-snug">{stepText}</span>
+
+                  <p
+                    className={cn(
+                      'text-sm leading-relaxed pt-0.5 min-w-0',
+                      stepState === 'done' || stepState === 'active'
+                        ? 'text-foreground font-medium'
+                        : stepState === 'failed'
+                        ? 'text-rose-200'
+                        : 'text-foreground/80'
+                    )}
+                  >
+                    {stepText}
+                  </p>
                 </li>
               );
             })}
           </ol>
 
-          <p className="text-xs text-muted-foreground">
-            Only in your account. Nothing on main repos.
-          </p>
-
-          {/* ── 3. PERMISSION LINE ── */}
-          <div className="pt-3 border-t border-white/10 flex flex-wrap items-center justify-between gap-2 text-xs">
-            <span className="text-muted-foreground inline-flex items-center gap-1.5">
-              <Shield size={13} className="text-primary shrink-0" />
-              <span>{spec.permissionSummary}</span>
-            </span>
-            <button
-              type="button"
-              onClick={() => setShowPermissionsModal(true)}
-              className="text-primary hover:underline font-semibold cursor-pointer shrink-0"
-            >
-              See exact permissions
-            </button>
+          {/* ── 3. PERMISSION & SAFETY FOOTER ── */}
+          <div className="pt-4 border-t border-white/10 flex flex-col gap-3 text-xs">
+            <div className="flex items-start gap-2 text-muted-foreground leading-relaxed">
+              <Shield size={14} className="text-primary shrink-0 mt-0.5" />
+              <span>
+                <strong className="text-foreground/90 font-medium">Only your sandbox repo.</strong>{' '}
+                {spec.permissionSummary}
+              </span>
+            </div>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <button
+                type="button"
+                onClick={() => setShowPermissionsModal(true)}
+                className="min-h-[36px] text-primary hover:underline font-semibold cursor-pointer"
+              >
+                See exact permissions
+              </button>
+              {uiState === 'available' && (
+                <button
+                  type="button"
+                  onClick={onOpenManualGuide}
+                  className="min-h-[36px] text-muted-foreground hover:text-foreground font-medium underline underline-offset-4 cursor-pointer"
+                >
+                  Prefer manual CLI?
+                </button>
+              )}
+            </div>
           </div>
         </section>
       )}
@@ -624,51 +660,39 @@ export const BadgeEngineView: React.FC<BadgeEngineViewProps> = ({
         );
       })()}
 
-      {/* Primary Button (Available state — sticky at bottom on mobile) */}
+      {/* Primary Button (Available state — docked blurred bar on mobile) */}
       {uiState === 'available' && (
-        <div className="flex flex-col gap-3">
-          <div className="fixed bottom-3 left-3 right-3 z-30 sm:static sm:z-auto">
-            <div ref={connectBoxRef} className="relative">
-              <button
-                type="button"
-                onClick={handlePrimaryClick}
-                disabled={isConnecting}
-                aria-expanded={!connectedUser ? isConnectPopoverOpen : undefined}
-                aria-haspopup={!connectedUser ? 'true' : undefined}
-                className="w-full h-12 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground text-sm font-bold inline-flex items-center justify-center gap-2 transition-all cursor-pointer shadow-[0_8px_30px_rgba(209,243,77,0.28)] disabled:opacity-50"
-              >
-                <Zap size={15} />
-                <span>
-                  {isConnecting
-                    ? 'Connecting GitHub…'
-                    : connectedUser
-                    ? 'Claim with 1-Click Bot'
-                    : 'Connect GitHub & Claim with 1-Click Bot'}
-                </span>
-              </button>
-
-              {!connectedUser && (
-                <OAuthConnectPopover
-                  open={isConnectPopoverOpen}
-                  onClose={() => setIsConnectPopoverOpen(false)}
-                  onConfirm={onConnectGitHub}
-                  containerRef={connectBoxRef}
-                  isConnecting={isConnecting}
-                  placement="top"
-                  align="center"
-                />
-              )}
-            </div>
-          </div>
-
-          <div className="flex justify-center">
+        <div className="fixed bottom-0 inset-x-0 z-30 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] bg-[#0a0e14]/92 backdrop-blur-xl border-t border-white/10 sm:static sm:p-0 sm:bg-transparent sm:border-0 sm:backdrop-blur-none">
+          <div ref={connectBoxRef} className="relative max-w-[1280px] mx-auto">
             <button
               type="button"
-              onClick={onOpenManualGuide}
-              className="text-xs font-medium text-muted-foreground hover:text-foreground underline-offset-4 hover:underline cursor-pointer"
+              onClick={handlePrimaryClick}
+              disabled={isConnecting}
+              aria-expanded={!connectedUser ? isConnectPopoverOpen : undefined}
+              aria-haspopup={!connectedUser ? 'true' : undefined}
+              className="w-full h-12 rounded-xl bg-primary hover:bg-primary/90 text-primary-foreground text-sm font-bold inline-flex items-center justify-center gap-2 transition-all cursor-pointer shadow-[0_8px_28px_rgba(209,243,77,0.22)] disabled:opacity-50"
             >
-              Do it manually
+              <Zap size={15} />
+              <span>
+                {isConnecting
+                  ? 'Connecting GitHub…'
+                  : connectedUser
+                  ? 'Claim with 1-Click Bot'
+                  : 'Connect GitHub & Claim'}
+              </span>
             </button>
+
+            {!connectedUser && (
+              <OAuthConnectPopover
+                open={isConnectPopoverOpen}
+                onClose={() => setIsConnectPopoverOpen(false)}
+                onConfirm={onConnectGitHub}
+                containerRef={connectBoxRef}
+                isConnecting={isConnecting}
+                placement="top"
+                align="center"
+              />
+            )}
           </div>
         </div>
       )}
@@ -687,12 +711,14 @@ export const BadgeEngineView: React.FC<BadgeEngineViewProps> = ({
                 className="flex items-start gap-2 whitespace-pre-wrap break-words"
               >
                 <span className="text-muted-foreground/70 shrink-0">[{entry.timestamp}]</span>
-                <span className="shrink-0">
-                  {entry.status === 'done'
-                    ? '✅'
-                    : entry.status === 'failed'
-                    ? '❌'
-                    : '🔵'}
+                <span className="shrink-0 mt-0.5">
+                  {entry.status === 'done' ? (
+                    <Check size={12} className="text-primary" />
+                  ) : entry.status === 'failed' ? (
+                    <AlertCircle size={12} className="text-rose-400" />
+                  ) : (
+                    <Loader2 size={12} className="text-sky-400 animate-spin" />
+                  )}
                 </span>
                 <span
                   className={cn(

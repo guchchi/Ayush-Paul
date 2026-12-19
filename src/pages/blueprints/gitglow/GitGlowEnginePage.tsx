@@ -110,8 +110,10 @@ export const GitGlowEnginePage: React.FC = () => {
     }
   });
   const [isMobileCatalogOpen, setIsMobileCatalogOpen] = useState<boolean>(false);
+  const [isMobileBadgePickerOpen, setIsMobileBadgePickerOpen] = useState<boolean>(false);
   const accountMenuRef = React.useRef<HTMLDivElement>(null);
   const headerConnectRef = React.useRef<HTMLDivElement>(null);
+  const mobileBadgePickerRef = React.useRef<HTMLDivElement>(null);
 
   const toggleSidebarCollapsed = () => {
     setIsSidebarCollapsed((prev) => {
@@ -142,6 +144,24 @@ export const GitGlowEnginePage: React.FC = () => {
       document.removeEventListener('keydown', onEsc);
     };
   }, [isAccountMenuOpen]);
+
+  useEffect(() => {
+    if (!isMobileBadgePickerOpen) return;
+    const onOutside = (e: MouseEvent) => {
+      if (mobileBadgePickerRef.current && !mobileBadgePickerRef.current.contains(e.target as Node)) {
+        setIsMobileBadgePickerOpen(false);
+      }
+    };
+    const onEsc = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setIsMobileBadgePickerOpen(false);
+    };
+    document.addEventListener('mousedown', onOutside);
+    document.addEventListener('keydown', onEsc);
+    return () => {
+      document.removeEventListener('mousedown', onOutside);
+      document.removeEventListener('keydown', onEsc);
+    };
+  }, [isMobileBadgePickerOpen]);
 
   const handleDirectConnect = async () => {
     setIsConnectingGitHub(true);
@@ -451,10 +471,10 @@ export const GitGlowEnginePage: React.FC = () => {
 
       {/* Main 2-Column Workspace (Mobile: Engine First | Desktop: Collapsible SaaS Rail + Expanding Engine) */}
       <div className="relative max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 flex flex-col lg:flex-row gap-6 items-start">
-        {/* ─── LEFT SIDEBAR (Desktop: Expandable 272px / Mini 68px Icon Rail | Mobile: Collapsible Accordion) ─── */}
+        {/* ─── LEFT SIDEBAR (Desktop: Expandable 272px / Mini 68px Icon Rail; hidden on mobile in favor of top picker) ─── */}
         <aside
           className={cn(
-            'w-full shrink-0 order-2 lg:order-1 transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]',
+            'hidden lg:block w-full shrink-0 order-2 lg:order-1 transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]',
             isSidebarCollapsed ? 'lg:w-[68px]' : 'lg:w-[272px]'
           )}
         >
@@ -736,8 +756,144 @@ export const GitGlowEnginePage: React.FC = () => {
               </button>
             </div>
           )}
-          {/* Top Switcher Chips: Other 4 active badges */}
-          <div className="flex flex-wrap items-center justify-between gap-2">
+          {/* Mobile Single-Row Badge Switcher + CLI Trigger (replaces 3 duplicate badge lists) */}
+          <div className="flex sm:hidden items-center justify-between gap-2">
+            <div ref={mobileBadgePickerRef} className="relative min-w-0 flex-1">
+              <button
+                type="button"
+                onClick={() => setIsMobileBadgePickerOpen((prev) => !prev)}
+                aria-expanded={isMobileBadgePickerOpen}
+                aria-haspopup="listbox"
+                className="w-full h-11 px-3 rounded-2xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/12 flex items-center justify-between gap-2 text-left cursor-pointer transition-colors"
+              >
+                <span className="flex items-center gap-2 min-w-0">
+                  <img
+                    src={activeBadge.image}
+                    alt=""
+                    className="size-5 object-contain shrink-0"
+                    onError={(e) => {
+                      (e.currentTarget as HTMLImageElement).style.display = 'none';
+                    }}
+                  />
+                  <span className="text-sm font-semibold text-foreground truncate">
+                    {activeBadge.name}
+                  </span>
+                </span>
+                <span className="flex items-center gap-1.5 shrink-0">
+                  <span className="text-[11px] font-code text-primary font-semibold">
+                    {automatedLiveCount}/5
+                  </span>
+                  <ChevronDown
+                    size={15}
+                    className={cn(
+                      'text-muted-foreground transition-transform duration-200',
+                      isMobileBadgePickerOpen && 'rotate-180'
+                    )}
+                  />
+                </span>
+              </button>
+
+              {isMobileBadgePickerOpen && (
+                <div
+                  role="listbox"
+                  aria-label="Choose GitHub badge"
+                  className="absolute left-0 right-0 top-full mt-2 rounded-2xl bg-[#101620]/98 backdrop-blur-xl border border-white/15 shadow-[0_20px_50px_rgba(0,0,0,0.65)] p-1.5 z-50 flex flex-col gap-0.5 max-h-[65dvh] overflow-y-auto"
+                >
+                  <div className="px-3 pt-2 pb-1 text-[10px] font-code font-bold uppercase tracking-wider text-muted-foreground">
+                    Achievable Badges (5)
+                  </div>
+                  {GITHUB_BADGES.filter((b) => AUTOMATED_BADGE_IDS.includes(b.id)).map((b) => {
+                    const isSelected = b.id === activeBadge.id;
+                    const isOwned = getBadgeLifecycle(b.id).state === 'live_verified';
+                    const jobStatus = badgeJobs[b.id]?.status;
+                    return (
+                      <button
+                        key={b.id}
+                        type="button"
+                        role="option"
+                        aria-selected={isSelected}
+                        onClick={() => {
+                          handleSelectBadge(b.id);
+                          setIsMobileBadgePickerOpen(false);
+                        }}
+                        className={cn(
+                          'w-full min-h-[44px] px-3 rounded-xl flex items-center justify-between gap-2 text-left transition-colors cursor-pointer',
+                          isSelected
+                            ? 'bg-primary/15 text-foreground border border-primary/35'
+                            : 'hover:bg-white/[0.06] text-foreground/85 border border-transparent'
+                        )}
+                      >
+                        <span className="flex items-center gap-2.5 min-w-0">
+                          <img src={b.image} alt="" className="size-5 object-contain shrink-0" />
+                          <span className="text-sm font-medium truncate">{b.name}</span>
+                        </span>
+                        {jobStatus === 'running' ? (
+                          <span className="text-[10px] font-code font-semibold text-sky-300 shrink-0">
+                            Running
+                          </span>
+                        ) : isOwned ? (
+                          <span className="inline-flex items-center gap-1 text-[10px] font-code font-semibold text-amber-300 shrink-0">
+                            <Check size={11} strokeWidth={3} />
+                            Earned
+                          </span>
+                        ) : isSelected ? (
+                          <span className="size-1.5 rounded-full bg-primary shrink-0" />
+                        ) : null}
+                      </button>
+                    );
+                  })}
+
+                  <div className="my-1 border-t border-white/10" />
+                  <div className="px-3 pt-1 pb-1 text-[10px] font-code font-bold uppercase tracking-wider text-muted-foreground">
+                    Guided Badges
+                  </div>
+                  {GITHUB_BADGES.filter((b) => ['starstruck', 'public-sponsor'].includes(b.id)).map((b) => {
+                    const isSelected = b.id === activeBadge.id;
+                    return (
+                      <button
+                        key={b.id}
+                        type="button"
+                        role="option"
+                        aria-selected={isSelected}
+                        onClick={() => {
+                          handleSelectBadge(b.id);
+                          setIsMobileBadgePickerOpen(false);
+                        }}
+                        className={cn(
+                          'w-full min-h-[44px] px-3 rounded-xl flex items-center justify-between gap-2 text-left transition-colors cursor-pointer',
+                          isSelected
+                            ? 'bg-primary/15 text-foreground border border-primary/35'
+                            : 'hover:bg-white/[0.06] text-muted-foreground border border-transparent'
+                        )}
+                      >
+                        <span className="flex items-center gap-2.5 min-w-0">
+                          <img src={b.image} alt="" className="size-5 object-contain shrink-0" />
+                          <span className="text-sm font-medium truncate">{b.name}</span>
+                        </span>
+                        <span className="text-[10px] font-code text-muted-foreground shrink-0">Guide</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+
+            <button
+              type="button"
+              onClick={() => {
+                setCliDrawerTab('terminal');
+                setShowCliDrawer(true);
+              }}
+              aria-label="Open CLI and GitHub Action scripts"
+              className="h-11 px-3.5 rounded-2xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/12 text-xs font-semibold text-foreground inline-flex items-center gap-1.5 shrink-0 cursor-pointer transition-colors"
+            >
+              <Code2 size={14} className="text-primary" />
+              <span>CLI</span>
+            </button>
+          </div>
+
+          {/* Desktop Switcher Chips: Other 4 active badges */}
+          <div className="hidden sm:flex flex-wrap items-center justify-between gap-2">
             <div className="flex flex-wrap items-center gap-1.5">
               {GITHUB_BADGES.filter(
                 (b) => AUTOMATED_BADGE_IDS.includes(b.id) && b.id !== activeBadge.id
@@ -780,36 +936,12 @@ export const GitGlowEnginePage: React.FC = () => {
           </div>
 
           {AUTOMATED_BADGE_IDS.includes(activeBadge.id) ? (
-            <>
-              <BadgeEngineView
-                badge={activeBadge}
-                onOpenManualGuide={() => setShowLearnModal(true)}
-                onConnectGitHub={handleDirectConnect}
-                isConnecting={isConnectingGitHub}
-              />
-
-              {/* Mobile bottom "Other badges" row */}
-              <div className="sm:hidden pt-2 border-t border-white/10 space-y-2">
-                <span className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">
-                  Other badges
-                </span>
-                <div className="flex flex-wrap gap-1.5">
-                  {GITHUB_BADGES.filter((b) => b.id !== activeBadge.id && b.id !== 'starstruck')
-                    .slice(0, 5)
-                    .map((b) => (
-                      <button
-                        key={b.id}
-                        type="button"
-                        onClick={() => handleSelectBadge(b.id)}
-                        className="h-11 px-3 rounded-full bg-white/[0.03] border border-white/10 text-xs text-muted-foreground hover:text-foreground inline-flex items-center gap-1.5"
-                      >
-                        <img src={b.image} alt={b.name} className="size-3.5 object-contain" />
-                        <span>{b.name}</span>
-                      </button>
-                    ))}
-                </div>
-              </div>
-            </>
+            <BadgeEngineView
+              badge={activeBadge}
+              onOpenManualGuide={() => setShowLearnModal(true)}
+              onConnectGitHub={handleDirectConnect}
+              isConnecting={isConnectingGitHub}
+            />
           ) : (
             <>
               {/* Compact Active Badge Hero Glass Card (Non-automated guide badges) */}
