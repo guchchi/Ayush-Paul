@@ -80,6 +80,10 @@
     }
   ],
   "rewrites": [
+    {
+      "source": "/__/auth/:path*",
+      "destination": "https://gen-lang-client-0017546884.firebaseapp.com/__/auth/:path*"
+    },
     { "source": "/api/chat", "destination": "/api/chat" },
     { "source": "/api/stripe-webhook", "destination": "/api/stripe-webhook" },
     { "source": "/api/publish", "destination": "/api/publish" },
