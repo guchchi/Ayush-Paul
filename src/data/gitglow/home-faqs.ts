@@ -26,7 +26,7 @@ export const GITGLOW_HOME_FAQS: GitGlowFAQItem[] = [
   {
     question: 'What GitHub OAuth permissions do you ask for?',
     answer:
-      'GitHub OAuth does not offer a single-repository permission option, so GitGlow requests the standard repo scope (plus read:user) required to create and manage your sandbox repository. GitGlow’s code only creates and touches that single isolated sandbox repository on your account — it never reads or modifies your other repositories, and you can revoke access anytime in your GitHub Settings.',
+      'GitGlow requests only the public_repo scope (plus read:user and email) — it never asks for access to your private repositories. GitHub OAuth does not offer a single-repository option for public repos, so GitGlow’s code only creates and touches one isolated public sandbox repository on your account. You can revoke access anytime in your GitHub Settings.',
   },
   {
     question: 'Can I unlock these achievements manually without the bot?',

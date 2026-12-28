@@ -76,7 +76,7 @@ export async function getOrCreateStudentSandbox(
 
   if (!createRes.ok) {
     // If creation fails, fallback to first available public repo
-    const listRes = await fetch('https://api.github.com/user/repos?type=owner&sort=updated&per_page=1', { headers });
+    const listRes = await fetch('https://api.github.com/user/repos?type=owner&visibility=public&sort=updated&per_page=1', { headers });
     if (listRes.ok) {
       const list = await listRes.json();
       if (list && list.length > 0) {

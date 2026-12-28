@@ -13,11 +13,12 @@ export interface GitGlowConnectedUser {
 const STORAGE_KEY = 'gitglow_connected_github_session';
 
 /**
- * Configure GithubAuthProvider with repository permissions needed
- * for GitGlow badge missions (creating issues, merging PRs).
+ * Configure GithubAuthProvider with public-only repository permissions needed
+ * for GitGlow badge missions (public sandbox repo, issues, PRs, discussions).
+ * Never requests private repository access.
  */
 export const gitglowGithubProvider = new GithubAuthProvider();
-gitglowGithubProvider.addScope('repo');
+gitglowGithubProvider.addScope('public_repo');
 gitglowGithubProvider.addScope('read:user');
 // Removed allow_signup parameter to ensure clean standard OAuth flow
 

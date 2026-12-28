@@ -200,7 +200,7 @@ export const GitGlowHowItWorksPage: React.FC = () => {
             </h2>
           </div>
           <p className="text-base text-muted-foreground leading-relaxed">
-            GitHub’s OAuth system is all-or-nothing for repository access—it does not offer a single-repo permission scope, so GitGlow must request the standard <code className="font-code text-primary">repo</code> scope. Even so, GitGlow’s code only ever reads and writes inside the one sandbox repository it creates for you, and never touches any other repository.
+            GitGlow requests only the <code className="font-code text-primary">public_repo</code> scope (never private repositories). Because GitHub’s OAuth system does not offer a single-repo option for public repos, GitGlow’s code only ever reads and writes inside the one public sandbox repository it creates for you, and never touches any other repository.
           </p>
           <div>
             <Link

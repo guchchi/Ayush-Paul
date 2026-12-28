@@ -851,7 +851,7 @@ export const GitGlowLearnPage: React.FC = () => {
 
             <div className="p-5 sm:p-6 rounded-2xl bg-white/[0.03] border border-white/10 space-y-4 text-base text-muted-foreground leading-relaxed">
               <p className="text-foreground/90">
-                GitHub OAuth only offers a full <code className="font-code text-primary text-[14px]">repo</code> scope — there is no single-repo option. GitGlow isolates all actions inside <strong className="text-foreground">one</strong> public sandbox repository and enforces rate limits compatible with GitHub&apos;s Acceptable Use Policy.
+                GitGlow requests only <code className="font-code text-primary text-[14px]">public_repo</code> (never private repositories). GitHub OAuth has no single-repo option for public repos, so GitGlow isolates all actions inside <strong className="text-foreground">one</strong> public sandbox repository and enforces rate limits compatible with GitHub&apos;s Acceptable Use Policy.
               </p>
 
               {/* Collapsible Exact GitHub API Actions */}
