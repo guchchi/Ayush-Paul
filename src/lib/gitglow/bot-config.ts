@@ -1,6 +1,7 @@
 export interface GitGlowBotConfig {
   botConfigured: boolean;
   botAvailable: boolean;
+  pairAvailable?: boolean;
   botHandle: string;
   botEmail: string;
   communityRepoOwner: string;
@@ -14,6 +15,7 @@ export interface GitGlowBotConfig {
 const DEFAULT_BOT_CONFIG: GitGlowBotConfig = {
   botConfigured: false,
   botAvailable: false,
+  pairAvailable: true,
   botHandle: 'gitglow-agent',
   botEmail: '',
   communityRepoOwner: 'GitGlow-Community',
@@ -56,6 +58,7 @@ export async function fetchGitGlowBotConfig(forceRefresh = false): Promise<GitGl
     const normalized: GitGlowBotConfig = {
       botConfigured: Boolean(data.botConfigured),
       botAvailable: typeof data.botAvailable === 'boolean' ? data.botAvailable : Boolean(data.botConfigured),
+      pairAvailable: typeof data.pairAvailable === 'boolean' ? data.pairAvailable : true,
       botHandle: handle,
       botEmail: (data.botEmail || '').trim(),
       communityRepoOwner,
@@ -74,8 +77,8 @@ export async function fetchGitGlowBotConfig(forceRefresh = false): Promise<GitGl
 }
 
 /**
- * Reserve a rotated healthy bot co-author for Pair Extraordinaire, enforcing the
- * Firestore 15/day per-bot cap and returning a numeric-ID noreply email.
+ * Reserve a rotated co-author identity for Pair Extraordinaire (numeric-ID noreply email).
+ * Uses zero bot write quota because the user's own OAuth token executes the PR and merge.
  */
 export async function reservePairCoauthor(
   userLogin: string
@@ -90,7 +93,7 @@ export async function reservePairCoauthor(
   if (!res.ok || !data?.botHandle || !data?.botEmail) {
     throw new Error(
       data?.error ||
-        `Companion bot returned ${res.status} (unavailable / cooling down).`
+        `Companion co-author lookup returned ${res.status} (temporarily unavailable).`
     );
   }
 

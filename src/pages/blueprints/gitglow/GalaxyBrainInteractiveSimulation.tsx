@@ -231,7 +231,7 @@ export const GalaxyBrainInteractiveSimulation: React.FC<GalaxyBrainInteractiveSi
     ]);
 
     try {
-      await markRealDiscussionAnswer(commentResult.commentId);
+      await markRealDiscussionAnswer(commentResult.commentId, activeDiscussion?.botHandle);
       const newCount = acceptedCount + 1;
       setAcceptedCount(newCount);
 

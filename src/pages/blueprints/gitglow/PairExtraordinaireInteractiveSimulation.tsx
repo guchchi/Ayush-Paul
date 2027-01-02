@@ -112,15 +112,18 @@ export const PairExtraordinaireInteractiveSimulation: React.FC<PairExtraordinair
         setCoAuthorHandle('');
         setFallbackNotice('Shared companion bot is cooling down — enter any friend or second GitHub username below to earn Pair Extraordinaire in 1 click.');
       } else {
+        const parsedIdMatch = /^(\d+)\+/.exec(cfg.botEmail || '');
+        const numericId = parsedIdMatch ? Number(parsedIdMatch[1]) : 356865526;
+        const resolvedEmail = cfg.botEmail || `${numericId}+${cfg.botHandle}@users.noreply.github.com`;
         setCoAuthorHandle(cfg.botHandle);
         setCoAuthorName(cfg.botHandle);
-        setCoAuthorEmail(cfg.botEmail);
+        setCoAuthorEmail(resolvedEmail);
         setResolvedCoAuthor({
           login: cfg.botHandle,
-          id: 356865526,
+          id: numericId,
           name: cfg.botHandle,
           avatar_url: `https://github.com/${cfg.botHandle}.png?size=80`,
-          verifiedEmail: cfg.botEmail,
+          verifiedEmail: resolvedEmail,
         });
       }
     });
@@ -413,7 +416,15 @@ export const PairExtraordinaireInteractiveSimulation: React.FC<PairExtraordinair
     }
 
     const partnerName = partnerMode === 'bot' ? DEFAULT_BOT_COAUTHOR.name : (coAuthorName || 'collaborator');
-    const partnerEmail = partnerMode === 'bot' ? DEFAULT_BOT_COAUTHOR.verifiedEmail : (coAuthorEmail || `${partnerName}@users.noreply.github.com`);
+    let partnerEmail = partnerMode === 'bot' ? DEFAULT_BOT_COAUTHOR.verifiedEmail : (coAuthorEmail || '');
+    if (!/^\d+\+[^@]+@users\.noreply\.github\.com$/i.test(partnerEmail) && !partnerEmail.includes('@')) {
+      try {
+        const partnerDetails = await resolveGitHubUser(partnerName);
+        partnerEmail = partnerDetails.verifiedEmail;
+      } catch {
+        partnerEmail = `${partnerName}@users.noreply.github.com`;
+      }
+    }
 
     // Standard merge commit: title is the PR title, message preserves RFC-standard Co-authored-by trailer
     const mergeTitle = `Merge pull request #${realPrResult.number} from ${realPrResult.headBranch || 'pair-collab'}`;

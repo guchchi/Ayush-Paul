@@ -843,16 +843,25 @@ export interface GalaxyDiscussionResult {
   title: string;
   body: string;
   suggestedAnswer: string;
+  botHandle?: string;
+  communityRepoFullName?: string;
 }
 
 export async function createRealGalaxyDiscussion(
   targetUsername: string,
-  topicIndex = 0
+  topicIndex = 0,
+  options?: { excludeTitles?: string[]; excludeRepos?: string[]; botHandle?: string }
 ): Promise<GalaxyDiscussionResult> {
   const res = await fetch('/api/gitglow/bot/create-galaxy-discussion', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ targetUsername, topicIndex }),
+    body: JSON.stringify({
+      targetUsername,
+      topicIndex,
+      ...(options?.excludeTitles?.length ? { excludeTitles: options.excludeTitles } : {}),
+      ...(options?.excludeRepos?.length ? { excludeRepos: options.excludeRepos } : {}),
+      ...(options?.botHandle ? { botHandle: options.botHandle } : {}),
+    }),
   });
   if (!res.ok) {
     const err = await res.json().catch(() => ({}));
@@ -902,12 +911,16 @@ export async function postDiscussionAnswerComment(
 }
 
 export async function markRealDiscussionAnswer(
-  commentId: string
-): Promise<{ success: boolean; isAnswer: boolean }> {
+  commentId: string,
+  botHandle?: string
+): Promise<{ success: boolean; isAnswer: boolean; queued?: boolean }> {
   const res = await fetch('/api/gitglow/bot/mark-galaxy-answer', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ commentId }),
+    body: JSON.stringify({
+      commentId,
+      ...(botHandle ? { botHandle } : {}),
+    }),
   });
   if (!res.ok) {
     const err = await res.json().catch(() => ({}));

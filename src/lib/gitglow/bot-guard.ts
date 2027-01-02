@@ -5,8 +5,6 @@
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const CIRCUIT_COOLDOWN_MS = 15 * 60 * 1000;
-const BURST_MIN_GAP_MS = 2500;
-const MAX_DAILY_BOT_RUNS = 40;
 const WAITLIST_WINDOW_MS = 10 * 60 * 1000;
 const WAITLIST_MAX_PER_WINDOW = 5;
 
@@ -21,8 +19,6 @@ const waitlistIpMap = new Map<string, number[]>();
 const botCooldownUntilMap = new Map<string, number>();
 
 let circuitBreakerUntil = 0;
-let lastBotMutationAt = 0;
-let dailyCounter = { date: new Date().toISOString().slice(0, 10), count: 0 };
 
 /**
  * Mark a specific bot handle as temporarily unavailable (401 suspended/revoked or 403/429 rate-limited).
@@ -101,8 +97,7 @@ export function maybeTripOnGitHubStatus(status: number, message?: string): void 
 }
 
 /**
- * Enforce burst spacing, global daily cap, and per-user 24h limits
- * for Pair Extraordinaire (1/day) and Galaxy Brain (2/day).
+ * Enforce per-user 24h anti-abuse guard (6/24h to allow retries without artificial lockouts).
  */
 export function checkAndRecordBotUsage(
   kind: BotActionKind,
@@ -113,32 +108,10 @@ export function checkAndRecordBotUsage(
 
   const now = Date.now();
 
-  // 1. Minimum burst spacing across all users
-  if (now - lastBotMutationAt < BURST_MIN_GAP_MS) {
-    return {
-      allowed: false,
-      status: 429,
-      error: 'Another workflow just started. Please wait 3 seconds and try again.',
-    };
-  }
-
-  // 2. Global daily cap on shared bot token
-  const today = getTodayKey();
-  if (dailyCounter.date !== today) {
-    dailyCounter = { date: today, count: 0 };
-  }
-  if (dailyCounter.count >= MAX_DAILY_BOT_RUNS) {
-    return {
-      allowed: false,
-      status: 429,
-      error: 'Daily shared bot capacity reached to keep the bot account safe. Use the manual CLI commands in Docs.',
-    };
-  }
-
-  // 3. Per-user 24h cap (Pair: 1/24h, Galaxy: 2/24h)
+  // Per-user 24h cap (generous enough for 2 required items + genuine retries)
   const cleanUser = (userKeyRaw || 'anonymous').trim().toLowerCase().replace(/^@/, '');
   const mapKey = `${kind}:${cleanUser}`;
-  const maxAllowed = kind === 'pair' ? 1 : 2;
+  const maxAllowed = 6;
   const existing = userUsageMap.get(mapKey)?.timestamps || [];
   const recent = existing.filter((ts) => now - ts < DAY_MS);
 
@@ -148,16 +121,14 @@ export function checkAndRecordBotUsage(
       status: 429,
       error:
         kind === 'pair'
-          ? `Pair Extraordinaire bot limit reached (1 per 24h for @${cleanUser}). Use the CLI guide in Docs for extra runs.`
-          : `Galaxy Brain bot limit reached (2 discussions per 24h for @${cleanUser}).`,
+          ? `Pair Extraordinaire bot limit reached (${maxAllowed} per 24h for @${cleanUser}). Use Friend / Guided mode for extra runs.`
+          : `Galaxy Brain bot limit reached (${maxAllowed} discussions per 24h for @${cleanUser}). Use Friend / Guided mode for extra runs.`,
     };
   }
 
   // Record usage
   recent.push(now);
   userUsageMap.set(mapKey, { timestamps: recent });
-  lastBotMutationAt = now;
-  dailyCounter.count += 1;
 
   return { allowed: true };
 }

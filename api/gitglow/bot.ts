@@ -4,24 +4,39 @@ import admin from 'firebase-admin';
 import { getFirestore } from 'firebase-admin/firestore';
 import { Resend } from 'resend';
 
-// Self-contained rate-limit, cooldown, and circuit-breaker guardrails (no relative imports for Vercel ESM)
+// Self-contained rate-limit, cooldown, and failover guardrails (no relative imports for Vercel ESM)
 const DAY_MS = 24 * 60 * 60 * 1000;
 const CIRCUIT_COOLDOWN_MS = 15 * 60 * 1000;
-const BURST_MIN_GAP_MS = 2500;
-const MAX_DAILY_BOT_RUNS = 40;
+const REVOKED_COOLDOWN_MS = 6 * 60 * 60 * 1000;
+const PER_BOT_MIN_GAP_MS = 1200;
+const MAX_SLOT_WAIT_MS = 2500;
+const IP_BURST_WINDOW_MS = 10 * 60 * 1000;
+const IP_BURST_MAX_PER_WINDOW = 20;
 const WAITLIST_WINDOW_MS = 10 * 60 * 1000;
 const WAITLIST_MAX_PER_WINDOW = 5;
+const TRUST_CACHE_TTL_MS = 60 * 60 * 1000;
+const GALAXY_CLAIM_LEASE_MS = 2 * 60 * 1000;
+const GALAXY_MAX_ATTEMPTS = 10;
 
-const userUsageMap = new Map<string, { timestamps: number[] }>();
+// Default numeric noreply fallback for the primary public bot identity (zero-auth co-author trailer)
+const DEFAULT_NOREPLY_EMAILS: Record<string, string> = {
+  'gitglow-agent': '356865526+gitglow-agent@users.noreply.github.com',
+};
+
+const userUsageMap = new Map<string, number[]>();
+const botDailyUsageMap = new Map<string, { date: string; count: number }>();
+const botLastWriteAtMap = new Map<string, number>();
+const ipBurstMap = new Map<string, number[]>();
 const waitlistIpMap = new Map<string, number[]>();
 const botCooldownUntilMap = new Map<string, number>();
+const botCooldownStatusMap = new Map<string, number>();
+const accountTrustCache = new Map<string, { trusted: boolean; reason?: string; checkedAt: number }>();
 const adminAlertSentAtMap = new Map<string, number>();
 const ADMIN_ALERT_COOLDOWN_MS = 6 * 60 * 60 * 1000;
 const pendingAlertPromises: Promise<void>[] = [];
 
+let pairRoundRobinCursor = 0;
 let circuitBreakerUntil = 0;
-let lastBotMutationAt = 0;
-let dailyCounter = { date: new Date().toISOString().slice(0, 10), count: 0 };
 
 function escapeAlertHtml(raw: string): string {
   return String(raw || '')
@@ -102,8 +117,9 @@ async function flushAdminAlerts(): Promise<void> {
 
 function markBotUnhealthy(botHandle: string, status: number, reason?: string): void {
   const key = (botHandle || 'default').toLowerCase();
-  const durationMs = status === 401 ? 6 * 60 * 60 * 1000 : CIRCUIT_COOLDOWN_MS;
+  const durationMs = status === 401 ? REVOKED_COOLDOWN_MS : CIRCUIT_COOLDOWN_MS;
   botCooldownUntilMap.set(key, Date.now() + durationMs);
+  botCooldownStatusMap.set(key, status);
   console.warn(`[GitGlow BotGuard] Bot @${key} marked unhealthy (${status}):`, reason || 'unavailable');
   queueAdminBotAlert(
     `bot:${key}:${status}`,
@@ -116,73 +132,155 @@ function isBotHealthy(botHandle: string): boolean {
   const key = (botHandle || 'default').toLowerCase();
   const until = botCooldownUntilMap.get(key) || 0;
   if (until > Date.now()) return false;
-  if (until > 0) botCooldownUntilMap.delete(key);
+  if (until > 0) {
+    botCooldownUntilMap.delete(key);
+    botCooldownStatusMap.delete(key);
+  }
   return true;
 }
 
+function isBotRevoked(botHandle: string): boolean {
+  const key = (botHandle || 'default').toLowerCase();
+  const until = botCooldownUntilMap.get(key) || 0;
+  if (until <= Date.now()) return false;
+  return botCooldownStatusMap.get(key) === 401;
+}
+
+function getClientIp(req: VercelRequest): string {
+  const forwarded = req.headers['x-forwarded-for'];
+  return (
+    (Array.isArray(forwarded) ? forwarded[0] : forwarded)?.split(',')[0]?.trim() ||
+    req.socket?.remoteAddress ||
+    'unknown'
+  );
+}
+
+function getPerUserDailyLimit(kind: 'pair' | 'galaxy'): number {
+  const envKey = kind === 'pair' ? 'GITGLOW_PER_USER_PAIR_DAILY_CAP' : 'GITGLOW_PER_USER_GALAXY_DAILY_CAP';
+  const raw = Number(process.env[envKey]);
+  if (Number.isFinite(raw) && raw > 0) return Math.floor(raw);
+  // Default generous enough for 2 required items + retries without 24h lockouts after transient hiccups
+  return 6;
+}
+
+function getOptionalPerBotDailyCap(): number {
+  const raw = Number(process.env.GITGLOW_PER_BOT_DAILY_CAP);
+  // Default 0 = no artificial daily cap; rely on real GitHub rate limits, bot rotation, and failover
+  if (Number.isFinite(raw) && raw > 0) return Math.floor(raw);
+  return 0;
+}
+
+function checkIpBurstLimit(kind: 'pair' | 'galaxy', ipRaw: string): { allowed: boolean; status?: number; error?: string } {
+  const now = Date.now();
+  const key = `${kind}:${(ipRaw || 'unknown').trim()}`;
+  const recent = (ipBurstMap.get(key) || []).filter((ts) => now - ts < IP_BURST_WINDOW_MS);
+  if (recent.length >= IP_BURST_MAX_PER_WINDOW) {
+    return {
+      allowed: false,
+      status: 429,
+      error: 'Too many requests from this network in a short window. Please wait a few minutes and try again.',
+    };
+  }
+  recent.push(now);
+  ipBurstMap.set(key, recent);
+  return { allowed: true };
+}
+
+/**
+ * Pace sequential writes per bot handle instead of rejecting callers with a fake 429 burst error.
+ */
+async function waitForBotSlot(botHandle: string): Promise<void> {
+  const key = (botHandle || 'default').toLowerCase();
+  const now = Date.now();
+  const last = botLastWriteAtMap.get(key) || 0;
+  const remaining = PER_BOT_MIN_GAP_MS - (now - last);
+  if (remaining > 0) {
+    const waitMs = Math.min(remaining, MAX_SLOT_WAIT_MS);
+    botLastWriteAtMap.set(key, now + waitMs);
+    await new Promise((resolve) => setTimeout(resolve, waitMs));
+    return;
+  }
+  botLastWriteAtMap.set(key, now);
+}
+
 function checkBotCircuitBreaker(): { allowed: boolean; status?: number; error?: string } {
+  const pool = getBotPool();
+  const healthy = pool.filter((b) => isBotHealthy(b.handle));
+  // Never trip globally while at least one healthy bot remains in the pool
+  if (healthy.length > 0) {
+    if (circuitBreakerUntil > 0 && circuitBreakerUntil <= Date.now()) {
+      circuitBreakerUntil = 0;
+    }
+    return { allowed: true };
+  }
   const now = Date.now();
   if (circuitBreakerUntil > now) {
     const minsLeft = Math.max(1, Math.ceil((circuitBreakerUntil - now) / 60000));
     return {
       allowed: false,
       status: 503,
-      error: `Shared bot is cooling down (~${minsLeft} min left) to respect GitHub rate limits. You can run the manual CLI steps in Docs anytime.`,
+      error: `Shared bot is cooling down (~${minsLeft} min left) to respect GitHub rate limits. You can run the Friend / Guided steps anytime.`,
+    };
+  }
+  if (pool.length > 0 && healthy.length === 0) {
+    return {
+      allowed: false,
+      status: 503,
+      error: 'All companion bots are currently cooling down to respect GitHub rate limits. Use Friend / Guided mode or retry shortly.',
     };
   }
   return { allowed: true };
 }
 
-function maybeTripOnGitHubStatus(status: number, message?: string): void {
+function isRateLimitSignal(status: number, message?: string, errorType?: string): boolean {
+  if (status === 429) return true;
+  if (errorType && String(errorType).toUpperCase() === 'RATE_LIMITED') return true;
   const lower = (message || '').toLowerCase();
-  if (
-    status === 429 ||
-    (status === 403 &&
-      (lower.includes('rate limit') || lower.includes('secondary') || lower.includes('abuse')))
-  ) {
+  return (
+    lower.includes('rate limit') ||
+    lower.includes('secondary rate') ||
+    lower.includes('abuse') ||
+    lower.includes('submitted too quickly') ||
+    lower.includes('too many requests')
+  );
+}
+
+function maybeTripOnGitHubStatus(
+  status: number,
+  message?: string,
+  botHandle?: string,
+  errorType?: string
+): void {
+  if (!isRateLimitSignal(status, message, errorType)) return;
+  if (botHandle) {
+    markBotUnhealthy(botHandle, status === 401 ? 401 : status || 429, message);
+  }
+  const remainingHealthy = getBotPool().filter((b) => isBotHealthy(b.handle));
+  if (remainingHealthy.length === 0) {
     circuitBreakerUntil = Date.now() + CIRCUIT_COOLDOWN_MS;
-    console.warn('[GitGlow BotGuard] Circuit breaker tripped for 15 min:', message || status);
+    console.warn('[GitGlow BotGuard] All bots cooling down; global circuit breaker tripped for 15 min:', message || status);
     queueAdminBotAlert(
       `circuit:${status}`,
-      `Global circuit breaker tripped (${status})`,
+      `All companion bots cooling down (${status})`,
       `Status: ${status}\nCooldown: 15 minutes\nMessage: ${message || 'Rate limit / secondary abuse trigger'}\nTime: ${new Date().toISOString()}`
     );
   }
 }
 
-function checkAndRecordBotUsage(
+/**
+ * Read-only per-user 24h precheck. Usage is recorded ONLY after a GitHub write succeeds,
+ * preventing failed bot attempts or failover retries from burning the user's quota.
+ */
+function checkMemoryUserQuota(
   kind: 'pair' | 'galaxy',
   userKeyRaw: string
 ): { allowed: boolean; status?: number; error?: string } {
-  const cb = checkBotCircuitBreaker();
-  if (!cb.allowed) return cb;
-
   const now = Date.now();
-  if (now - lastBotMutationAt < BURST_MIN_GAP_MS) {
-    return {
-      allowed: false,
-      status: 429,
-      error: 'Another workflow just started. Please wait 3 seconds and try again.',
-    };
-  }
-
-  const today = new Date().toISOString().slice(0, 10);
-  if (dailyCounter.date !== today) {
-    dailyCounter = { date: today, count: 0 };
-  }
-  if (dailyCounter.count >= MAX_DAILY_BOT_RUNS) {
-    return {
-      allowed: false,
-      status: 429,
-      error: 'Daily shared bot capacity reached to keep the bot account safe. Use the manual CLI commands in Docs.',
-    };
-  }
-
   const cleanUser = (userKeyRaw || 'anonymous').trim().toLowerCase().replace(/^@/, '');
   const mapKey = `${kind}:${cleanUser}`;
-  const maxAllowed = kind === 'pair' ? 1 : 2;
-  const existing = userUsageMap.get(mapKey)?.timestamps || [];
-  const recent = existing.filter((ts) => now - ts < DAY_MS);
+  const maxAllowed = getPerUserDailyLimit(kind);
+  const recent = (userUsageMap.get(mapKey) || []).filter((ts) => now - ts < DAY_MS);
+  userUsageMap.set(mapKey, recent);
 
   if (recent.length >= maxAllowed) {
     return {
@@ -190,16 +288,28 @@ function checkAndRecordBotUsage(
       status: 429,
       error:
         kind === 'pair'
-          ? `Pair Extraordinaire bot limit reached (1 per 24h for @${cleanUser}). Use the Friend / CLI guide for extra runs.`
-          : `Galaxy Brain bot limit reached (2 discussions per 24h for @${cleanUser}).`,
+          ? `Pair Extraordinaire bot limit reached (${maxAllowed} per 24h for @${cleanUser}). Use Friend / Guided mode for extra runs.`
+          : `Galaxy Brain bot limit reached (${maxAllowed} discussions per 24h for @${cleanUser}). Use Friend / Guided mode for extra runs.`,
     };
   }
-
-  recent.push(now);
-  userUsageMap.set(mapKey, { timestamps: recent });
-  lastBotMutationAt = now;
-  dailyCounter.count += 1;
   return { allowed: true };
+}
+
+function recordMemoryUsage(kind: 'pair' | 'galaxy', userKeyRaw: string, botHandle?: string): void {
+  const now = Date.now();
+  const cleanUser = (userKeyRaw || 'anonymous').trim().toLowerCase().replace(/^@/, '');
+  const mapKey = `${kind}:${cleanUser}`;
+  const recent = (userUsageMap.get(mapKey) || []).filter((ts) => now - ts < DAY_MS);
+  recent.push(now);
+  userUsageMap.set(mapKey, recent);
+
+  if (botHandle) {
+    const today = new Date().toISOString().slice(0, 10);
+    const botKey = botHandle.trim().toLowerCase();
+    const prev = botDailyUsageMap.get(botKey);
+    const count = prev && prev.date === today ? prev.count + 1 : 1;
+    botDailyUsageMap.set(botKey, { date: today, count });
+  }
 }
 
 function checkWaitlistIpLimit(ipRaw: string): { allowed: boolean; status?: number; error?: string } {
@@ -240,20 +350,36 @@ async function resolveBotNoreplyEmail(bot: BotIdentity): Promise<string> {
     return bot.email;
   }
 
-  const headers: Record<string, string> = {
+  const baseHeaders: Record<string, string> = {
     Accept: 'application/vnd.github.v3+json',
     'User-Agent': 'GitGlow-Bot',
   };
-  if (bot.token) {
-    headers.Authorization = `Bearer ${bot.token}`;
-  }
+  const authedHeaders = bot.token ? { ...baseHeaders, Authorization: `Bearer ${bot.token}` } : baseHeaders;
 
-  const res = await fetch(`https://api.github.com/users/${encodeURIComponent(bot.handle)}`, { headers });
+  let res = await fetch(`https://api.github.com/users/${encodeURIComponent(bot.handle)}`, {
+    headers: authedHeaders,
+  });
+  // If the bot's own token is revoked/rate-limited, retry unauthenticated (public user profile needs no token)
+  if (!res.ok && bot.token && (res.status === 401 || res.status === 403 || res.status === 429)) {
+    res = await fetch(`https://api.github.com/users/${encodeURIComponent(bot.handle)}`, {
+      headers: baseHeaders,
+    });
+  }
   if (!res.ok) {
+    const knownDefault = DEFAULT_NOREPLY_EMAILS[key];
+    if (knownDefault) {
+      botNoreplyEmailCache.set(key, knownDefault);
+      return knownDefault;
+    }
     throw new Error(`Could not resolve numeric GitHub ID for bot @${bot.handle} (Status: ${res.status})`);
   }
   const user = await res.json();
   if (!user?.id) {
+    const knownDefault = DEFAULT_NOREPLY_EMAILS[key];
+    if (knownDefault) {
+      botNoreplyEmailCache.set(key, knownDefault);
+      return knownDefault;
+    }
     throw new Error(`GitHub user @${bot.handle} response missing numeric id`);
   }
   const resolved = `${user.id}+${user.login || bot.handle}@users.noreply.github.com`;
@@ -403,22 +529,20 @@ function getCommunityHubPool(): CommunityHubRepo[] {
   return DEFAULT_COMMUNITY_REPOS;
 }
 
-function getCommunityHubConfig(): CommunityHubRepo {
+function getCommunityHubConfig(excludeRepos: string[] = []): CommunityHubRepo {
   const pool = getCommunityHubPool();
-  return pool[Math.floor(Math.random() * pool.length)];
+  const excluded = new Set(excludeRepos.map((r) => String(r || '').trim().toLowerCase()).filter(Boolean));
+  const candidates = pool.filter((r) => !excluded.has(r.fullName.toLowerCase()));
+  const activePool = candidates.length > 0 ? candidates : pool;
+  return activePool[Math.floor(Math.random() * activePool.length)];
 }
 
-function shouldFailoverBot(status: number, message?: string): boolean {
+function shouldFailoverBot(status: number, message?: string, errorType?: string): boolean {
   if (status === 401 || status === 429) return true;
+  if (isRateLimitSignal(status, message, errorType)) return true;
   if (status === 403) {
     const lower = (message || '').toLowerCase();
-    return (
-      lower.includes('rate limit') ||
-      lower.includes('secondary') ||
-      lower.includes('abuse') ||
-      lower.includes('suspended') ||
-      lower.includes('blocked')
-    );
+    return lower.includes('suspended') || lower.includes('blocked');
   }
   return false;
 }
@@ -950,10 +1074,15 @@ async function checkAccountTrust(
   token: string
 ): Promise<{ trusted: boolean; reason?: string }> {
   if (!username) return { trusted: true };
+  const cacheKey = username.trim().toLowerCase().replace(/^@/, '');
+  const cached = accountTrustCache.get(cacheKey);
+  if (cached && Date.now() - cached.checkedAt < TRUST_CACHE_TTL_MS) {
+    return { trusted: cached.trusted, reason: cached.reason };
+  }
   try {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 3000);
-    const res = await fetch(`https://api.github.com/users/${encodeURIComponent(username)}`, {
+    const res = await fetch(`https://api.github.com/users/${encodeURIComponent(cacheKey)}`, {
       headers: {
         Accept: 'application/vnd.github.v3+json',
         Authorization: `Bearer ${token}`,
@@ -968,142 +1097,147 @@ async function checkAccountTrust(
     const ageDays = createdAt ? (Date.now() - createdAt) / (1000 * 60 * 60 * 24) : 999;
     const publicRepos = Number(profile?.public_repos ?? 0);
     if (ageDays < 7 && publicRepos === 0) {
-      return {
+      const result = {
         trusted: false,
         reason:
           'New GitHub accounts (< 7 days old with 0 public repos) should use Friend / Guided mode first to avoid automated spam flags.',
       };
+      accountTrustCache.set(cacheKey, { ...result, checkedAt: Date.now() });
+      return result;
     }
+    accountTrustCache.set(cacheKey, { trusted: true, checkedAt: Date.now() });
     return { trusted: true };
   } catch {
     return { trusted: true };
   }
 }
 
-async function checkPersistentBotUsage(
+/**
+ * Read-only precheck for per-user 24h quota (anti-abuse only).
+ * Never mutates counters before a GitHub mutation actually succeeds.
+ */
+async function checkUserBotQuota(
   kind: 'pair' | 'galaxy',
-  userKeyRaw: string,
-  botHandle?: string
+  userKeyRaw: string
 ): Promise<{ allowed: boolean; status?: number; error?: string }> {
-  const mem = checkAndRecordBotUsage(kind, userKeyRaw);
+  const mem = checkMemoryUserQuota(kind, userKeyRaw);
   if (!mem.allowed) return mem;
 
-  const isProd = process.env.VERCEL_ENV === 'production' || process.env.NODE_ENV === 'production';
-
   if (!process.env.VITE_FIREBASE_PROJECT_ID) {
-    if (isProd) {
-      return {
-        allowed: false,
-        status: 503,
-        error: 'Rate-limit store not configured in production. Use Friend / Guided mode.',
-      };
-    }
     return { allowed: true };
   }
 
   try {
     const db = getServerDb();
     const cleanUser = (userKeyRaw || 'anonymous').trim().toLowerCase().replace(/[^a-z0-9_-]/g, '_');
+    const today = new Date().toISOString().slice(0, 10);
+    const maxAllowed = getPerUserDailyLimit(kind);
+    const docRef = db.collection('gitglow_bot_usage').doc(`${today}__${kind}__${cleanUser}`);
+    const snap = await docRef.get();
+    const count = snap.exists ? Number(snap.data()?.count || 0) : 0;
+    if (count >= maxAllowed) {
+      return {
+        allowed: false,
+        status: 429,
+        error:
+          kind === 'pair'
+            ? `Pair Extraordinaire bot limit reached (${maxAllowed} per 24h for @${cleanUser}). Use Friend / Guided mode for extra runs.`
+            : `Galaxy Brain bot limit reached (${maxAllowed} discussions per 24h for @${cleanUser}). Use Friend / Guided mode for extra runs.`,
+      };
+    }
+    return { allowed: true };
+  } catch (err) {
+    console.warn('[GitGlow BotGuard] Firestore user precheck unavailable, using in-memory guard:', (err as any)?.message || err);
+    queueAdminBotAlert(
+      'firestore-ratelimit-error',
+      'Firestore rate-limit precheck degraded (using in-memory guard)',
+      `Error: ${(err as any)?.message || String(err)}\nTime: ${new Date().toISOString()}`
+    );
+    return { allowed: true };
+  }
+}
+
+/**
+ * Optional per-bot daily cap check (active only when GITGLOW_PER_BOT_DAILY_CAP > 0).
+ * Returning allowed=false skips ONLY this bot so the caller fails over to the next healthy bot.
+ */
+async function checkSingleBotCap(botHandle: string): Promise<{ allowed: boolean; error?: string }> {
+  const cap = getOptionalPerBotDailyCap();
+  if (cap <= 0) return { allowed: true };
+
+  const today = new Date().toISOString().slice(0, 10);
+  const cleanBot = (botHandle || 'default').trim().toLowerCase().replace(/[^a-z0-9_-]/g, '_');
+  const mem = botDailyUsageMap.get(cleanBot);
+  if (mem && mem.date === today && mem.count >= cap) {
+    return { allowed: false, error: `Bot @${cleanBot} reached its configured daily cap (${cap}/day).` };
+  }
+
+  if (!process.env.VITE_FIREBASE_PROJECT_ID) {
+    return { allowed: true };
+  }
+
+  try {
+    const db = getServerDb();
+    const botRef = db.collection('gitglow_bot_usage').doc(`${today}__bot__${cleanBot}`);
+    const snap = await botRef.get();
+    const botCount = snap.exists ? Number(snap.data()?.count || 0) : 0;
+    if (botCount >= cap) {
+      botDailyUsageMap.set(cleanBot, { date: today, count: botCount });
+      return { allowed: false, error: `Bot @${cleanBot} reached its configured daily cap (${cap}/day).` };
+    }
+    return { allowed: true };
+  } catch (err) {
+    console.warn('[GitGlow BotGuard] Firestore per-bot cap check degraded:', (err as any)?.message || err);
+    return { allowed: true };
+  }
+}
+
+/**
+ * Record usage ONLY after the GitHub mutation succeeds.
+ * Never throws or fails the user's already-completed request.
+ */
+async function recordBotWriteUsage(
+  kind: 'pair' | 'galaxy',
+  userKeyRaw: string,
+  botHandle: string
+): Promise<void> {
+  recordMemoryUsage(kind, userKeyRaw, botHandle);
+
+  if (!process.env.VITE_FIREBASE_PROJECT_ID) return;
+
+  try {
+    const db = getServerDb();
+    const cleanUser = (userKeyRaw || 'anonymous').trim().toLowerCase().replace(/[^a-z0-9_-]/g, '_');
     const cleanBot = (botHandle || 'default').trim().toLowerCase().replace(/[^a-z0-9_-]/g, '_');
     const today = new Date().toISOString().slice(0, 10);
-    const maxAllowed = kind === 'pair' ? 1 : 2;
-    const perBotDailyCap = Math.max(10, Number(process.env.GITGLOW_PER_BOT_DAILY_CAP || 15));
-    const healthyCount = Math.max(1, getHealthyBots().length);
-    const maxDailyGlobal = Math.max(
-      perBotDailyCap,
-      Number(process.env.GITGLOW_MAX_DAILY_BOT_RUNS || healthyCount * perBotDailyCap)
-    );
     const docRef = db.collection('gitglow_bot_usage').doc(`${today}__${kind}__${cleanUser}`);
-    const globalRef = db.collection('gitglow_bot_usage').doc(`${today}__global`);
     const botRef = db.collection('gitglow_bot_usage').doc(`${today}__bot__${cleanBot}`);
+    const nowIso = new Date().toISOString();
 
-    const result = await db.runTransaction(async (tx) => {
-      const [snap, globalSnap, botSnap] = await Promise.all([
-        tx.get(docRef),
-        tx.get(globalRef),
-        tx.get(botRef),
-      ]);
-      const globalCount = globalSnap.exists ? Number(globalSnap.data()?.count || 0) : 0;
-      if (globalCount >= maxDailyGlobal) {
-        return {
-          allowed: false,
-          status: 429,
-          error: 'Daily shared bot capacity reached to keep accounts safe. Use Friend / Guided mode.',
-        };
-      }
-      const botCount = botSnap.exists ? Number(botSnap.data()?.count || 0) : 0;
-      if (botHandle && botCount >= perBotDailyCap) {
-        return {
-          allowed: false,
-          status: 429,
-          error: `Bot @${cleanBot} reached its safe daily cap (${perBotDailyCap}/day). Rotating or use Friend / Guided mode.`,
-        };
-      }
-      const count = snap.exists ? Number(snap.data()?.count || 0) : 0;
-      if (count >= maxAllowed) {
-        return {
-          allowed: false,
-          status: 429,
-          error:
-            kind === 'pair'
-              ? `Pair Extraordinaire bot limit reached (1 per 24h for @${cleanUser}). Use the Friend / CLI guide for extra runs.`
-              : `Galaxy Brain bot limit reached (2 discussions per 24h for @${cleanUser}).`,
-        };
-      }
-      tx.set(
-        docRef,
+    await Promise.all([
+      docRef.set(
         {
           kind,
           user: cleanUser,
           date: today,
-          count: count + 1,
-          updatedAt: new Date().toISOString(),
+          count: admin.firestore.FieldValue.increment(1),
+          updatedAt: nowIso,
         },
         { merge: true }
-      );
-      tx.set(
-        globalRef,
+      ),
+      botRef.set(
         {
-          kind: 'global',
+          kind: 'bot',
+          bot: cleanBot,
           date: today,
-          count: globalCount + 1,
-          updatedAt: new Date().toISOString(),
+          count: admin.firestore.FieldValue.increment(1),
+          updatedAt: nowIso,
         },
         { merge: true }
-      );
-      if (botHandle) {
-        tx.set(
-          botRef,
-          {
-            kind: 'bot',
-            bot: cleanBot,
-            date: today,
-            count: botCount + 1,
-            updatedAt: new Date().toISOString(),
-          },
-          { merge: true }
-        );
-      }
-      return { allowed: true };
-    });
-
-    return result;
+      ),
+    ]);
   } catch (err) {
-    console.warn('[GitGlow BotGuard] Persistent check failed:', (err as any)?.message || err);
-    if (isProd) {
-      queueAdminBotAlert(
-        'firestore-ratelimit-error',
-        'Production Firestore rate-limit check failed (503 fail-closed)',
-        `Error: ${(err as any)?.message || String(err)}\nTime: ${new Date().toISOString()}`
-      );
-      return {
-        allowed: false,
-        status: 503,
-        error: 'Rate-limit verification temporarily unavailable. Use Friend / Guided mode.',
-      };
-    }
-    // Fail open only in local dev when Firestore Admin credentials are unavailable
-    return { allowed: true };
+    console.warn('[GitGlow BotGuard] Usage record skipped:', (err as any)?.message || err);
   }
 }
 
@@ -1133,6 +1267,7 @@ async function handleStatus(_req: VercelRequest, res: VercelResponse) {
   return res.status(200).json({
     botConfigured: pool.length > 0,
     botAvailable,
+    pairAvailable: true,
     botHandle: primary?.handle || process.env.GITGLOW_BOT_USERNAME || 'gitglow-agent',
     botEmail: resolvedEmail,
     communityRepoOwner: hub.owner,
@@ -1303,6 +1438,11 @@ async function handleCreateCoauthoredPr(req: VercelRequest, res: VercelResponse)
     return res.status(400).json({ error: 'Missing required parameters' });
   }
 
+  const ipGuard = checkIpBurstLimit('pair', getClientIp(req));
+  if (!ipGuard.allowed) {
+    return res.status(ipGuard.status || 429).json({ error: ipGuard.error, fallbackRecommended: true });
+  }
+
   const bots = getHealthyBots(preferredHandle, true);
   if (bots.length === 0) {
     return res.status(503).json({
@@ -1311,9 +1451,15 @@ async function handleCreateCoauthoredPr(req: VercelRequest, res: VercelResponse)
     });
   }
 
-  const guard = await checkPersistentBotUsage('pair', userLogin || owner, bots[0].handle);
-  if (!guard.allowed) {
-    return res.status(guard.status || 429).json({ error: guard.error });
+  const userKey = userLogin || owner;
+  const userGuard = await checkUserBotQuota('pair', userKey);
+  if (!userGuard.allowed) {
+    return res.status(userGuard.status || 429).json({ error: userGuard.error, fallbackRecommended: true });
+  }
+
+  const trust = await checkAccountTrust(userKey, bots[0].token);
+  if (!trust.trusted) {
+    return res.status(403).json({ error: trust.reason, fallbackRecommended: true });
   }
 
   let lastErr: { status: number; message: string } = {
@@ -1322,6 +1468,12 @@ async function handleCreateCoauthoredPr(req: VercelRequest, res: VercelResponse)
   };
 
   for (const bot of bots) {
+    const botCap = await checkSingleBotCap(bot.handle);
+    if (!botCap.allowed) {
+      lastErr = { status: 429, message: botCap.error || `Bot @${bot.handle} reached daily cap.` };
+      continue;
+    }
+
     const botToken = bot.token;
     const botUser = bot.handle;
     let botEmail: string;
@@ -1338,10 +1490,7 @@ async function handleCreateCoauthoredPr(req: VercelRequest, res: VercelResponse)
       'Content-Type': 'application/json',
     };
 
-    const trust = await checkAccountTrust(userLogin || owner, botToken);
-    if (!trust.trusted) {
-      return res.status(403).json({ error: trust.reason, fallbackRecommended: true });
-    }
+    await waitForBotSlot(botUser);
 
     const refRes = await fetch(
       `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/git/ref/heads/${encodeURIComponent(defaultBranch)}`,
@@ -1349,11 +1498,10 @@ async function handleCreateCoauthoredPr(req: VercelRequest, res: VercelResponse)
     );
     if (!refRes.ok) {
       if (shouldFailoverBot(refRes.status)) {
-        markBotUnhealthy(botUser, refRes.status, 'resolve branch failed');
+        maybeTripOnGitHubStatus(refRes.status, 'resolve branch failed', botUser);
         lastErr = { status: refRes.status, message: `Bot @${botUser} unavailable, failing over` };
         continue;
       }
-      maybeTripOnGitHubStatus(refRes.status);
       return res.status(refRes.status).json({ error: `Could not resolve branch refs/heads/${defaultBranch}` });
     }
     const refData = await refRes.json();
@@ -1377,7 +1525,7 @@ async function handleCreateCoauthoredPr(req: VercelRequest, res: VercelResponse)
     if (!branchRes.ok) {
       const err = await branchRes.json().catch(() => ({}));
       if (shouldFailoverBot(branchRes.status, err.message)) {
-        markBotUnhealthy(botUser, branchRes.status, err.message);
+        maybeTripOnGitHubStatus(branchRes.status, err.message, botUser);
         lastErr = { status: branchRes.status, message: err.message || 'Bot failed over' };
         continue;
       }
@@ -1390,13 +1538,14 @@ async function handleCreateCoauthoredPr(req: VercelRequest, res: VercelResponse)
     await sleepJitter(600, 1200);
 
     const file1Path = `${tpl.fileDir}/${tpl.userFilePrefix}-${branchSuffix}.md`;
+    const file1UrlPath = file1Path.split('/').map(encodeURIComponent).join('/');
     const file1Content = Buffer.from(
       `# Collaborative Notes\n\n- Author: @${owner}\n- Reviewer: @${botUser}\n- Updated: ${new Date().toISOString().slice(0, 10)}\n`
     ).toString('base64');
     const commit1Message = `${tpl.commit1Title}\n\nCo-authored-by: ${botUser} <${botEmail}>`;
 
     const file1Res = await fetch(
-      `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/${encodeURIComponent(file1Path)}`,
+      `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/${file1UrlPath}`,
       {
         method: 'PUT',
         headers,
@@ -1413,7 +1562,7 @@ async function handleCreateCoauthoredPr(req: VercelRequest, res: VercelResponse)
     if (!file1Res.ok) {
       const err = await file1Res.json().catch(() => ({}));
       if (shouldFailoverBot(file1Res.status, err.message)) {
-        markBotUnhealthy(botUser, file1Res.status, err.message);
+        maybeTripOnGitHubStatus(file1Res.status, err.message, botUser);
         lastErr = { status: file1Res.status, message: err.message || 'Bot failed over' };
         continue;
       }
@@ -1423,13 +1572,14 @@ async function handleCreateCoauthoredPr(req: VercelRequest, res: VercelResponse)
     await sleepJitter(600, 1200);
 
     const file2Path = `${tpl.fileDir}/${tpl.partnerFilePrefix}-${branchSuffix}.md`;
+    const file2UrlPath = file2Path.split('/').map(encodeURIComponent).join('/');
     const file2Content = Buffer.from(
       `# Review Checklist\n\n- Reviewed by: @${botUser}\n- Co-author: @${owner}\n- Date: ${new Date().toISOString().slice(0, 10)}\n`
     ).toString('base64');
     const commit2Message = `${tpl.commit2Title}\n\nCo-authored-by: ${resolvedUserName} <${resolvedUserEmail}>`;
 
     const file2Res = await fetch(
-      `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/${encodeURIComponent(file2Path)}`,
+      `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/${file2UrlPath}`,
       {
         method: 'PUT',
         headers,
@@ -1446,7 +1596,7 @@ async function handleCreateCoauthoredPr(req: VercelRequest, res: VercelResponse)
     if (!file2Res.ok) {
       const err = await file2Res.json().catch(() => ({}));
       if (shouldFailoverBot(file2Res.status, err.message)) {
-        markBotUnhealthy(botUser, file2Res.status, err.message);
+        maybeTripOnGitHubStatus(file2Res.status, err.message, botUser);
         lastErr = { status: file2Res.status, message: err.message || 'Bot failed over' };
         continue;
       }
@@ -1474,7 +1624,7 @@ async function handleCreateCoauthoredPr(req: VercelRequest, res: VercelResponse)
     if (!prRes.ok) {
       const err = await prRes.json().catch(() => ({}));
       if (shouldFailoverBot(prRes.status, err.message)) {
-        markBotUnhealthy(botUser, prRes.status, err.message);
+        maybeTripOnGitHubStatus(prRes.status, err.message, botUser);
         lastErr = { status: prRes.status, message: err.message || 'Bot failed over' };
         continue;
       }
@@ -1482,6 +1632,7 @@ async function handleCreateCoauthoredPr(req: VercelRequest, res: VercelResponse)
     }
 
     const pr = await prRes.json();
+    await recordBotWriteUsage('pair', userKey, botUser);
     return res.status(200).json({
       success: true,
       number: pr.number,
@@ -1543,8 +1694,28 @@ function pickVariedGalaxyContent(base: GalaxyQuestionItem): {
   };
 }
 
+function pickGalaxyQuestion(topicIndex: number, excludeTitles: string[] = []): GalaxyQuestionItem {
+  const excluded = new Set(excludeTitles.map((t) => String(t || '').trim().toLowerCase()).filter(Boolean));
+  const candidates = GALAXY_QUESTION_POOL.filter((q) => !excluded.has(q.title.trim().toLowerCase()));
+  const pool = candidates.length > 0 ? candidates : GALAXY_QUESTION_POOL;
+  const randomOffset = Math.floor(Math.random() * pool.length);
+  return pool[(Math.max(0, Number(topicIndex) || 0) + randomOffset) % pool.length];
+}
+
 async function handleCreateGalaxyDiscussion(req: VercelRequest, res: VercelResponse) {
-  const { topicIndex = 0, targetUsername = 'developer', botHandle: preferredHandle } = req.body || {};
+  const {
+    topicIndex = 0,
+    targetUsername = 'developer',
+    botHandle: preferredHandle,
+    excludeTitles = [],
+    excludeRepos = [],
+  } = req.body || {};
+
+  const ipGuard = checkIpBurstLimit('galaxy', getClientIp(req));
+  if (!ipGuard.allowed) {
+    return res.status(ipGuard.status || 429).json({ error: ipGuard.error, fallbackRecommended: true });
+  }
+
   const bots = getHealthyBots(preferredHandle, true);
   if (bots.length === 0) {
     return res.status(503).json({
@@ -1553,14 +1724,18 @@ async function handleCreateGalaxyDiscussion(req: VercelRequest, res: VercelRespo
     });
   }
 
-  const guard = await checkPersistentBotUsage('galaxy', targetUsername, bots[0].handle);
-  if (!guard.allowed) {
-    return res.status(guard.status || 429).json({ error: guard.error });
+  const trust = await checkAccountTrust(targetUsername, bots[0].token);
+  if (!trust.trusted) {
+    return res.status(403).json({ error: trust.reason, fallbackRecommended: true });
   }
 
-  const hub = getCommunityHubConfig();
-  const randomOffset = Math.floor(Math.random() * GALAXY_QUESTION_POOL.length);
-  const selected = GALAXY_QUESTION_POOL[(Number(topicIndex) + randomOffset) % GALAXY_QUESTION_POOL.length];
+  const userGuard = await checkUserBotQuota('galaxy', targetUsername);
+  if (!userGuard.allowed) {
+    return res.status(userGuard.status || 429).json({ error: userGuard.error, fallbackRecommended: true });
+  }
+
+  const hub = getCommunityHubConfig(Array.isArray(excludeRepos) ? excludeRepos : []);
+  const selected = pickGalaxyQuestion(Number(topicIndex), Array.isArray(excludeTitles) ? excludeTitles : []);
   const varied = pickVariedGalaxyContent(selected);
   const discussionTitle = varied.title;
 
@@ -1570,12 +1745,13 @@ async function handleCreateGalaxyDiscussion(req: VercelRequest, res: VercelRespo
   };
 
   for (const bot of bots) {
-    const trust = await checkAccountTrust(targetUsername, bot.token);
-    if (!trust.trusted) {
-      return res.status(403).json({ error: trust.reason, fallbackRecommended: true });
+    const botCap = await checkSingleBotCap(bot.handle);
+    if (!botCap.allowed) {
+      lastErr = { status: 429, message: botCap.error || `Bot @${bot.handle} reached daily cap.` };
+      continue;
     }
 
-    await sleepJitter(500, 1200);
+    await waitForBotSlot(bot.handle);
 
     const gqlRes = await fetch('https://api.github.com/graphql', {
       method: 'POST',
@@ -1612,19 +1788,20 @@ async function handleCreateGalaxyDiscussion(req: VercelRequest, res: VercelRespo
 
     const data = await gqlRes.json().catch(() => ({}));
     if (data.errors && data.errors.length > 0) {
-      const msg = data.errors[0].message;
-      if (shouldFailoverBot(gqlRes.status, msg)) {
-        markBotUnhealthy(bot.handle, gqlRes.status || 403, msg);
-        lastErr = { status: gqlRes.status || 403, message: msg };
+      const firstErr = data.errors[0];
+      const msg = firstErr?.message || 'GitHub GraphQL error';
+      const errType = firstErr?.type;
+      if (shouldFailoverBot(gqlRes.status, msg, errType)) {
+        maybeTripOnGitHubStatus(gqlRes.status === 200 ? 429 : gqlRes.status, msg, bot.handle, errType);
+        lastErr = { status: gqlRes.status === 200 ? 429 : gqlRes.status || 403, message: msg };
         continue;
       }
-      maybeTripOnGitHubStatus(gqlRes.status, msg);
       return res.status(400).json({ error: msg });
     }
 
     if (!gqlRes.ok) {
       if (shouldFailoverBot(gqlRes.status, data?.message)) {
-        markBotUnhealthy(bot.handle, gqlRes.status, data?.message);
+        maybeTripOnGitHubStatus(gqlRes.status, data?.message, bot.handle);
         lastErr = { status: gqlRes.status, message: data?.message || 'Bot unavailable' };
         continue;
       }
@@ -1632,6 +1809,12 @@ async function handleCreateGalaxyDiscussion(req: VercelRequest, res: VercelRespo
     }
 
     const discussion = data.data?.createDiscussion?.discussion;
+    if (!discussion?.id) {
+      lastErr = { status: 502, message: 'GitHub did not return a created discussion payload.' };
+      continue;
+    }
+
+    await recordBotWriteUsage('galaxy', targetUsername, bot.handle);
     return res.status(200).json({
       success: true,
       botHandle: bot.handle,
@@ -1676,7 +1859,7 @@ async function acceptGalaxyCommentNow(
   };
 
   for (const bot of bots) {
-    await sleepJitter(700, 1400);
+    await waitForBotSlot(bot.handle);
     const gqlRes = await fetch('https://api.github.com/graphql', {
       method: 'POST',
       headers: {
@@ -1706,19 +1889,20 @@ async function acceptGalaxyCommentNow(
 
     const data = await gqlRes.json().catch(() => ({}));
     if (data.errors && data.errors.length > 0) {
-      const msg = data.errors[0].message;
-      if (shouldFailoverBot(gqlRes.status, msg)) {
-        markBotUnhealthy(bot.handle, gqlRes.status || 403, msg);
-        lastErr = { status: gqlRes.status || 403, message: msg };
+      const firstErr = data.errors[0];
+      const msg = firstErr?.message || 'GitHub GraphQL error';
+      const errType = firstErr?.type;
+      if (shouldFailoverBot(gqlRes.status, msg, errType)) {
+        maybeTripOnGitHubStatus(gqlRes.status === 200 ? 429 : gqlRes.status, msg, bot.handle, errType);
+        lastErr = { status: gqlRes.status === 200 ? 429 : gqlRes.status || 403, message: msg };
         continue;
       }
-      maybeTripOnGitHubStatus(gqlRes.status, msg);
       return { ok: false, status: 400, error: msg };
     }
 
     if (!gqlRes.ok) {
       if (shouldFailoverBot(gqlRes.status, data?.message)) {
-        markBotUnhealthy(bot.handle, gqlRes.status, data?.message);
+        maybeTripOnGitHubStatus(gqlRes.status, data?.message, bot.handle);
         lastErr = { status: gqlRes.status, message: data?.message || 'Bot unavailable' };
         continue;
       }
@@ -1742,26 +1926,59 @@ async function processDueGalaxyAnswers(maxBatch = 5): Promise<{ processed: numbe
   }
   try {
     const db = getServerDb();
+    // Fetch broader pending batch and sort in JS so no extra Firestore composite index is required
     const snap = await db
       .collection('gitglow_galaxy_queue')
-      .where('status', '==', 'pending')
-      .limit(20)
+      .where('status', 'in', ['pending', 'processing'])
+      .limit(100)
       .get();
 
     const now = Date.now();
     const dueDocs = snap.docs
-      .filter((d) => Number(d.data()?.acceptAt || 0) <= now)
+      .filter((d) => {
+        const data = d.data();
+        const status = data?.status;
+        if (status === 'pending') return Number(data?.acceptAt || 0) <= now;
+        if (status === 'processing') return now - Number(data?.claimedAtMs || 0) > GALAXY_CLAIM_LEASE_MS;
+        return false;
+      })
+      .sort((a, b) => Number(a.data()?.acceptAt || 0) - Number(b.data()?.acceptAt || 0))
       .slice(0, maxBatch);
 
     let accepted = 0;
+    let processed = 0;
     for (const docSnap of dueDocs) {
-      const data = docSnap.data();
-      const commentId = String(data?.commentId || '');
-      const botHandle = typeof data?.botHandle === 'string' ? data.botHandle : undefined;
+      // Atomically claim the doc so concurrent /status or cron calls never double-mark the same comment
+      const claimed = await db.runTransaction(async (tx) => {
+        const fresh = await tx.get(docSnap.ref);
+        if (!fresh.exists) return null;
+        const freshData = fresh.data() || {};
+        const status = freshData.status;
+        const freshNow = Date.now();
+        const canClaim =
+          (status === 'pending' && Number(freshData.acceptAt || 0) <= freshNow) ||
+          (status === 'processing' && freshNow - Number(freshData.claimedAtMs || 0) > GALAXY_CLAIM_LEASE_MS);
+        if (!canClaim) return null;
+        tx.update(docSnap.ref, {
+          status: 'processing',
+          claimedAtMs: freshNow,
+          updatedAt: new Date(freshNow).toISOString(),
+        });
+        return freshData;
+      });
+
+      if (!claimed) continue;
+      processed += 1;
+
+      const commentId = String(claimed?.commentId || '');
+      const botHandle = typeof claimed?.botHandle === 'string' ? claimed.botHandle : undefined;
+      const attempts = Number(claimed?.attempts || 0) + 1;
+
       if (!commentId) {
         await docSnap.ref.update({ status: 'skipped', updatedAt: new Date().toISOString() });
         continue;
       }
+
       const res = await acceptGalaxyCommentNow(commentId, botHandle);
       if (res.ok) {
         accepted += 1;
@@ -1769,17 +1986,35 @@ async function processDueGalaxyAnswers(maxBatch = 5): Promise<{ processed: numbe
           status: 'accepted',
           acceptedBy: res.botHandle || botHandle || null,
           acceptedAt: new Date().toISOString(),
+          attempts,
         });
-      } else if (res.status === 400) {
+      } else if (res.status === 400 || attempts >= GALAXY_MAX_ATTEMPTS) {
         await docSnap.ref.update({
           status: 'failed',
           error: res.error || 'GraphQL error',
+          attempts,
+          updatedAt: new Date().toISOString(),
+        });
+        if (attempts >= GALAXY_MAX_ATTEMPTS) {
+          queueAdminBotAlert(
+            `galaxy-queue-max:${docSnap.id}`,
+            'Galaxy Brain answer hit max retry attempts',
+            `Comment: ${commentId}\nAttempts: ${attempts}\nLast error: ${res.error || 'unknown'}`
+          );
+        }
+      } else {
+        // Release lock with backoff so the next healthy bot retries cleanly
+        await docSnap.ref.update({
+          status: 'pending',
+          attempts,
+          lastError: res.error || `HTTP ${res.status}`,
+          acceptAt: Date.now() + 5 * 60 * 1000,
           updatedAt: new Date().toISOString(),
         });
       }
     }
 
-    return { processed: dueDocs.length, accepted };
+    return { processed, accepted };
   } catch (err) {
     console.warn('[GitGlow GalaxyQueue] processDue skipped:', (err as any)?.message || err);
     return { processed: 0, accepted: 0 };
@@ -1807,6 +2042,7 @@ async function handleMarkGalaxyAnswer(req: VercelRequest, res: VercelResponse) {
         botHandle: assignedBot,
         acceptAt,
         status: 'pending',
+        attempts: 0,
         createdAt: new Date().toISOString(),
       });
 
@@ -1985,11 +2221,7 @@ function buildWaitlistEmailHtml(badgeName: string): string {
 }
 
 async function handleWaitlist(req: VercelRequest, res: VercelResponse) {
-  const forwarded = req.headers['x-forwarded-for'];
-  const clientIp =
-    (Array.isArray(forwarded) ? forwarded[0] : forwarded)?.split(',')[0]?.trim() ||
-    req.socket?.remoteAddress ||
-    'unknown';
+  const clientIp = getClientIp(req);
   const ipGuard = checkWaitlistIpLimit(clientIp);
   if (!ipGuard.allowed) {
     return res.status(ipGuard.status || 429).json({ error: ipGuard.error });
@@ -2043,51 +2275,50 @@ async function handleWaitlist(req: VercelRequest, res: VercelResponse) {
 }
 
 /**
- * Randomly selects a healthy bot from the pool, enforces the 15/day Firestore
- * per-bot cap (fail-closed in prod), and returns its numeric-ID noreply email
- * for Pair Extraordinaire Co-authored-by attribution.
+ * Zero-quota co-author identity rotator for Pair Extraordinaire.
+ * Pair Extraordinaire executes all GitHub writes using the user's own OAuth token,
+ * so reserving a public numeric noreply email consumes ZERO bot write quota.
  */
-async function handleReservePairCoauthor(req: VercelRequest, res: VercelResponse) {
-  const { userLogin } = req.body || {};
-  const bots = getHealthyBots(undefined, true);
-  if (bots.length === 0) {
-    return res.status(503).json({
-      error: 'No healthy GitGlow companion bot is currently available (503). Use Friend / 2nd-account mode.',
-      fallbackRecommended: true,
+async function handleReservePairCoauthor(_req: VercelRequest, res: VercelResponse) {
+  const allBots = getBotPool();
+  const candidates = allBots.filter((b) => !isBotRevoked(b.handle));
+
+  if (candidates.length === 0) {
+    return res.status(200).json({
+      ok: true,
+      botHandle: 'gitglow-agent',
+      botEmail: DEFAULT_NOREPLY_EMAILS['gitglow-agent'],
+      zeroQuota: true,
+      fallbackIdentity: true,
     });
   }
 
-  let lastStatus = 429;
-  let lastError = 'Daily shared bot capacity reached (15/day per bot). Use Friend / 2nd-account mode.';
+  const startIdx = pairRoundRobinCursor % candidates.length;
+  pairRoundRobinCursor = (pairRoundRobinCursor + 1) % candidates.length;
+  const ordered = [...candidates.slice(startIdx), ...candidates.slice(0, startIdx)];
 
-  for (const bot of bots) {
-    const guard = await checkPersistentBotUsage('pair', userLogin || 'anonymous', bot.handle);
-    if (!guard.allowed) {
-      lastStatus = guard.status || 429;
-      lastError = guard.error || lastError;
-      if (lastStatus === 503) {
-        return res.status(503).json({ error: lastError, fallbackRecommended: true });
-      }
-      continue;
-    }
-
+  let lastError = 'Failed to resolve numeric noreply email for configured co-author accounts.';
+  for (const bot of ordered) {
     try {
       const botEmail = await resolveBotNoreplyEmail(bot);
       return res.status(200).json({
         ok: true,
         botHandle: bot.handle,
         botEmail,
+        zeroQuota: true,
       });
     } catch (err: any) {
-      markBotUnhealthy(bot.handle, 503, err?.message);
-      lastStatus = 503;
-      lastError = err?.message || `Failed to resolve noreply email for @${bot.handle}`;
+      lastError = err?.message || lastError;
     }
   }
 
-  return res.status(lastStatus).json({
-    error: lastError,
-    fallbackRecommended: true,
+  return res.status(200).json({
+    ok: true,
+    botHandle: 'gitglow-agent',
+    botEmail: DEFAULT_NOREPLY_EMAILS['gitglow-agent'],
+    zeroQuota: true,
+    fallbackIdentity: true,
+    note: lastError,
   });
 }
 

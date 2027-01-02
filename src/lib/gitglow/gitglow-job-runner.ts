@@ -349,8 +349,17 @@ export async function runBadgeClaimJob(badgeId: string): Promise<void> {
       setStep(1, 'active');
       log('done', `Practice repo ready: ${owner}/${repo}`);
 
-      log('active', 'Reserving rotated co-author from healthy bot pool...');
-      const coauthor = await reservePairCoauthor(owner);
+      log('active', 'Selecting rotated co-author identity...');
+      let coauthor: { botHandle: string; botEmail: string };
+      try {
+        coauthor = await reservePairCoauthor(owner);
+      } catch {
+        // Pair Extraordinaire executes with the user's own OAuth token, so a public numeric noreply identity needs zero bot quota
+        coauthor = {
+          botHandle: 'gitglow-agent',
+          botEmail: '356865526+gitglow-agent@users.noreply.github.com',
+        };
+      }
 
       log('active', `Creating co-authored branch and PR with @${coauthor.botHandle}...`);
       const pr = await executeRealPairExtraordinairePullRequest(
@@ -400,28 +409,43 @@ export async function runBadgeClaimJob(badgeId: string): Promise<void> {
 
       log('active', `Opening 2 Q&A discussions in ${botCfg.communityRepoFullName}...`);
       const d1 = await createRealGalaxyDiscussion(owner, 0);
-      const d2 = await createRealGalaxyDiscussion(owner, 1);
+      let d2;
+      const d2Options = {
+        excludeTitles: [d1.title],
+        excludeRepos: d1.communityRepoFullName ? [d1.communityRepoFullName] : undefined,
+      };
+      try {
+        d2 = await createRealGalaxyDiscussion(owner, 1, d2Options);
+      } catch (err) {
+        const msg = (err instanceof Error ? err.message : String(err || '')).toLowerCase();
+        const isTransient = msg.includes('wait') || msg.includes('429') || msg.includes('503') || msg.includes('busy');
+        if (!isTransient) throw err;
+        log('active', 'Retrying second Q&A discussion after brief pacing pause...');
+        await new Promise((resolve) => setTimeout(resolve, 2500));
+        d2 = await createRealGalaxyDiscussion(owner, 1, d2Options);
+      }
       setStep(0, 'done');
       setStep(1, 'active');
       log('done', `Created discussions #${d1.discussionNumber} and #${d2.discussionNumber}`);
 
-      log('active', 'Submitting your answer...');
+      log('active', 'Submitting your answers...');
       const c1 = await postDiscussionAnswerComment(user.accessToken, d1.discussionId, d1.suggestedAnswer);
       const c2 = await postDiscussionAnswerComment(user.accessToken, d2.discussionId, d2.suggestedAnswer);
-      await markRealDiscussionAnswer(c1.commentId);
-      await markRealDiscussionAnswer(c2.commentId);
+      await markRealDiscussionAnswer(c1.commentId, d1.botHandle);
+      await markRealDiscussionAnswer(c2.commentId, d2.botHandle);
       setStep(1, 'done');
       setStep(2, 'active');
-      log('done', '✅ Answer submitted! GitHub usually takes 24–48 hours to show the badge on your profile.');
+      log('done', '✅ Answers submitted! GitHub usually takes 24–48 hours to show the badge on your profile.');
 
+      const targetRepoLabel = d2.communityRepoFullName || d1.communityRepoFullName || botCfg.communityRepoFullName;
       useGitGlowStore.getState().markBadgeIndexingQueued(badgeId, {
         prNumber: d2.discussionNumber,
         prUrl: d2.discussionUrl,
-        detail: `Answers submitted in ${botCfg.communityRepoFullName}. GitHub usually takes 24–48 hours to show the badge.`,
+        detail: `Answers submitted in ${targetRepoLabel}. GitHub usually takes 24–48 hours to show the badge.`,
       });
       useGitGlowStore.getState().setAllStepsForBadge(badgeId, true);
       setStep(2, 'done');
-      log('done', '✅ Answer submitted! GitHub usually takes 24–48 hours to show the badge on your profile.');
+      log('done', '✅ Answers submitted! GitHub usually takes 24–48 hours to show the badge on your profile.');
       useGitGlowStore.getState().completeBadgeJob(badgeId, d2.discussionUrl);
       return;
     }
